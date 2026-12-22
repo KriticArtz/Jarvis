@@ -1,3 +1,4 @@
+import { appViewport } from "@/config/app-viewport";
 import { requireOnboardedUser } from "@/lib/auth";
 import { resolvePersonalization } from "@/lib/personalization";
 import { MobileHeader } from "@/components/app/mobile-header";
@@ -5,6 +6,8 @@ import { NavRail, TabBar } from "@/components/app/nav";
 import { PersonalizationShell } from "@/components/app/personalization";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
+
+export const viewport = appViewport;
 
 /*
  * Signed-in shell. Phones: compact header + bottom tab bar. Tablet and up: a

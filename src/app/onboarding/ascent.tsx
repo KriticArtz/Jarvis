@@ -179,7 +179,7 @@ export function Ascent({ initialStep, name }: { initialStep: number; name: strin
               </MoonRing>
               <h1 className="sr-only">{brand.name}</h1>
               <Wordmark className="mt-8 h-[18px] text-foreground" />
-              <p className="type-display mt-4 text-[22px] italic text-gold-ink">{brand.tagline}</p>
+              <p className="type-display mt-4 text-[22px] italic text-gold-ink">{brand.appTagline}</p>
               <p className="mt-6 max-w-[30ch] text-[15px] text-muted">Your personal operating system for goals, habits, plans and progress.</p>
               <Primary onClick={() => go(1)} className="mt-10">
                 Begin the ascent

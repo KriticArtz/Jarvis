@@ -1,5 +1,8 @@
+import { appViewport } from "@/config/app-viewport";
 import { Logo } from "@/components/logo";
 import { LegalLinks } from "@/components/legal/legal-links";
+
+export const viewport = appViewport;
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (

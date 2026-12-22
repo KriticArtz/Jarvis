@@ -19,13 +19,26 @@ export const EMBLEM_PATHS = [
   "M39.4 62.7L47.4 52L50 54.6L54.6 43.6L64.2 57.5C55 57.8 47 59.6 39.4 62.7ZM54.6 47.6L52 56L54.8 53.4L58.2 57.1Z",
 ] as const;
 
+/**
+ * The mark the public landing page has always shown: two slanted bars over an
+ * open triangle. The landing is outside the redesign, so inside its .landing
+ * wrapper this is drawn instead of the emblem (see globals.css).
+ */
+const LANDING_SYMBOL =
+  "M27.86 11.61L45.18 11.61L10.89 68.75L2.2 54.32ZM72.14 11.61L54.82 11.61L89.11 68.75L97.8 54.32ZM50 27.68L80.86 79.11L75.36 88.39L24.64 88.39L19.14 79.11ZM50 52.68L64.89 77.5L35.11 77.5Z";
+
 /** The bare emblem, in currentColor. */
 export function ArovennaSymbol({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false" fill="currentColor">
-      {EMBLEM_PATHS.map((d) => (
-        <path key={d} d={d} fillRule="evenodd" />
-      ))}
+      <g className="emblem-app">
+        {EMBLEM_PATHS.map((d) => (
+          <path key={d} d={d} fillRule="evenodd" />
+        ))}
+      </g>
+      <g className="emblem-landing">
+        <path d={LANDING_SYMBOL} fillRule="evenodd" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }

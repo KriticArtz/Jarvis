@@ -2106,3 +2106,153 @@ h3 {
       0 0 56px -4px var(--gold);
   }
 }
+
+/* ----------------------------------------------------------------- Landing page: original look */
+/*
+ * The public landing page (src/app/page.tsx) is not part of the app redesign
+ * and must look exactly as it did before it. The app's palette, display face
+ * and emblem changed, so the landing pins the earlier values here, scoped to
+ * its .landing wrappers. These values are frozen on purpose: change the app
+ * palette above, never these.
+ */
+.landing,
+.landing[data-mode="light"],
+.landing [data-mode="light"],
+.landing[data-mode="system"],
+.landing [data-mode="system"] {
+  --background: #f6f1e6;
+  --surface: #fffcf5;
+  --surface-raised: #fffdf9;
+  --surface-2: #efe8d9;
+  --border: #e2dac9;
+  --hairline: rgba(19, 36, 27, 0.09);
+  --foreground: #13241b;
+  --muted: #55655b;
+  --subtle: #7d877f;
+  --accent: #1d5a42;
+  --accent-hover: #174a36;
+  --accent-foreground: #fffcf5;
+  --accent-soft: #e3ece4;
+  --grad-from: #2c7356;
+  --grad-to: #1d5a42;
+  --gold: #94733a;
+  --gold-ink: #7a5c22;
+  --gold-soft: #f1e6cc;
+  --success: #2b7349;
+  --success-soft: #e8f3ec;
+  --warning: #965709;
+  --warning-soft: #fbf0e0;
+  --danger: #b8382f;
+  --danger-soft: #fbecea;
+  /* Text on a solid success/danger fill. */
+  --on-status: #ffffff;
+  --ring: rgba(29, 90, 66, 0.28);
+  --shadow-card: 0 1px 2px rgba(19, 36, 27, 0.05), 0 6px 20px -10px rgba(19, 36, 27, 0.12);
+  --shadow-lift: 0 1px 2px rgba(19, 36, 27, 0.05), 0 22px 44px -22px rgba(19, 36, 27, 0.24);
+  --shadow-sheet: 0 -10px 40px -14px rgba(19, 36, 27, 0.22);
+  --scrim: rgba(10, 19, 16, 0.34);
+  --line: rgba(19, 36, 27, 0.14);
+  --glow-strength: 16%;
+}
+.landing[data-mode="dark"],
+.landing [data-mode="dark"] {
+  --background: #0a1310;
+  --surface: #111d18;
+  --surface-raised: #16241e;
+  --surface-2: #1a2b23;
+  --border: rgba(236, 230, 214, 0.1);
+  --hairline: rgba(236, 230, 214, 0.08);
+  --foreground: #ece6d6;
+  --muted: #a3ad9f;
+  --subtle: #76817a;
+  --accent: #8fcba9;
+  --accent-hover: #a9dbbe;
+  --accent-foreground: #0a1310;
+  --accent-soft: color-mix(in oklab, #8fcba9 13%, var(--surface));
+  --grad-from: #a3d6b8;
+  --grad-to: #5fa883;
+  --gold: #d8be80;
+  --gold-ink: #d8be80;
+  --gold-soft: color-mix(in oklab, #d8be80 13%, var(--surface));
+  --success: #5ccf8c;
+  --success-soft: color-mix(in oklab, #5ccf8c 13%, var(--surface));
+  --warning: #e8b04b;
+  --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
+  --danger: #f07b72;
+  --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
+  --on-status: var(--background);
+  --ring: rgba(216, 190, 128, 0.42);
+  --shadow-card: inset 0 1px 0 rgba(236, 230, 214, 0.04), 0 0 0 1px rgba(236, 230, 214, 0.05);
+  --shadow-lift: inset 0 1px 0 rgba(236, 230, 214, 0.06), 0 0 0 1px rgba(236, 230, 214, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --shadow-sheet: inset 0 1px 0 rgba(236, 230, 214, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(0, 0, 0, 0.58);
+  --line: rgba(236, 230, 214, 0.13);
+  --glow-strength: 30%;
+}
+@media (prefers-color-scheme: dark) {
+  .landing[data-mode="system"],
+  .landing [data-mode="system"] {
+    --background: #0a1310;
+    --surface: #111d18;
+    --surface-raised: #16241e;
+    --surface-2: #1a2b23;
+    --border: rgba(236, 230, 214, 0.1);
+    --hairline: rgba(236, 230, 214, 0.08);
+    --foreground: #ece6d6;
+    --muted: #a3ad9f;
+    --subtle: #76817a;
+    --accent: #8fcba9;
+    --accent-hover: #a9dbbe;
+    --accent-foreground: #0a1310;
+    --accent-soft: color-mix(in oklab, #8fcba9 13%, var(--surface));
+    --grad-from: #a3d6b8;
+    --grad-to: #5fa883;
+    --gold: #d8be80;
+    --gold-ink: #d8be80;
+    --gold-soft: color-mix(in oklab, #d8be80 13%, var(--surface));
+    --success: #5ccf8c;
+    --success-soft: color-mix(in oklab, #5ccf8c 13%, var(--surface));
+    --warning: #e8b04b;
+    --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
+    --danger: #f07b72;
+    --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
+    --on-status: var(--background);
+    --ring: rgba(216, 190, 128, 0.42);
+    --shadow-card: inset 0 1px 0 rgba(236, 230, 214, 0.04), 0 0 0 1px rgba(236, 230, 214, 0.05);
+    --shadow-lift: inset 0 1px 0 rgba(236, 230, 214, 0.06), 0 0 0 1px rgba(236, 230, 214, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+    --shadow-sheet: inset 0 1px 0 rgba(236, 230, 214, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
+    --scrim: rgba(0, 0, 0, 0.58);
+    --line: rgba(236, 230, 214, 0.13);
+    --glow-strength: 30%;
+  }
+}
+.landing,
+.landing [data-mode] {
+  --console-bg: color-mix(in oklab, var(--accent) 20%, #050807);
+  --display-face: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --display-weight: 400;
+  --display-tracking: -0.012em;
+  --brand-forest: #12301f;
+  --brand-gold: #cdae66;
+}
+/* The emblem the landing has always shown (src/components/logo.tsx). */
+.emblem-landing {
+  display: none;
+}
+.landing .emblem-landing {
+  display: inline;
+}
+.landing .emblem-app {
+  display: none;
+}
+/* Progress bars and rings as they were: surface-2 track, no draw-in. */
+.landing .progress-track {
+  background: var(--surface-2);
+}
+.landing .ring-track {
+  stroke: var(--surface-2);
+}
+.landing .ring-arc,
+.landing .bar-fill {
+  animation: none;
+}
