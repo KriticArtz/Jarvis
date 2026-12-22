@@ -5,7 +5,7 @@ The redesign ("Your Life. In Alignment.") follows the Personal Operating System 
 ## Foundations
 - **Tokens:** `src/app/globals.css`. Light is warm ivory with forest-green actions and champagne-gold accents; dark is deep forest with champagne-gold actions, warm cream text and sage secondary text. The two are designed separately, not inverted. Other saved themes (Ocean, Midnight, ...) still work.
 - **Type:** Cormorant Garamond for display and editorial moments (`.type-display`), Geist for UI and data, Geist Mono for clock numerals.
-- **Emblem:** `src/components/logo.tsx` (`EMBLEM_PATHS`): a vector tracing of the approved A-mountain emblem with its crescent sweep. The app's favicons (`src/app/(app)`, `(auth)`, `onboarding`), the install icons (`public/app/`) and the phone app icons (`mobile/assets/`) are rendered from the same paths.
+- **Emblem:** `src/components/logo.tsx` (`EMBLEM_PATHS`): a vector tracing of the approved emblem (updated Dec 22): a serif A framing two mountain peaks and a sweeping path, under a fine open gold ring. The app's favicons (`src/app/(app)`, `(auth)`, `onboarding`), the install icons (`public/app/`) and the phone app icons (`mobile/assets/`) are rendered from the same paths.
 - **The public landing page is outside the redesign.** It keeps its original palette, display face, mark, tagline, favicon and link preview, pinned by the landing block at the end of `globals.css`, `brand.tagline` and the root icon files. Change the app palette freely; never those. Check with a screenshot diff of `/` against production.
 
 ## Brand components (`src/components/brand/`)
