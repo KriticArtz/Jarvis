@@ -57,6 +57,9 @@
   --warning: #965709;
   --warning-soft: #f8ecd8;
   --danger: #b8382f;
+  /* Money: income and spending in charts (validated pair: CVD ΔE ≈ 19). */
+  --money-in: #2f7d4f;
+  --money-out: #8a6fd6;
   --danger-soft: #f8e8e3;
   /* Text on a solid success/danger fill. */
   --on-status: #ffffff;
@@ -102,6 +105,8 @@
   --warning: #e8b04b;
   --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
   --danger: #f07b72;
+  --money-in: #41a86e;
+  --money-out: #8f7ae8;
   --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
   --on-status: var(--background);
   --ring: rgba(214, 184, 122, 0.42);
@@ -145,6 +150,8 @@
     --warning: #e8b04b;
     --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
     --danger: #f07b72;
+    --money-in: #41a86e;
+    --money-out: #8f7ae8;
     --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
     --on-status: var(--background);
     --ring: rgba(214, 184, 122, 0.42);
@@ -669,6 +676,8 @@
 }
 
 @theme inline {
+  --color-money-in: var(--money-in);
+  --color-money-out: var(--money-out);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);

@@ -1,8 +1,8 @@
 /**
  * The seven primary destinations and which URLs belong to each. Existing
  * routes are kept: Plan gathers /plan and /calendar; Progress gathers
- * /progress and the weekly review (/review); Finances answers at /finances
- * (and /money). Settings sits outside the seven, under "You".
+ * /progress and the weekly review (/review); Finances is /money (and its
+ * sub-pages; /finances redirects there). Settings sits outside the seven, under "You".
  */
 export type NavKey = "today" | "goals" | "plan" | "advisor" | "health" | "finances" | "progress" | "settings";
 
@@ -19,7 +19,7 @@ export const NAV: NavEntry[] = [
   { key: "plan", href: "/plan", label: "Plan", match: ["/plan", "/calendar"] },
   { key: "advisor", href: "/assistant", label: "Advisor", match: ["/assistant"] },
   { key: "health", href: "/health", label: "Health", match: ["/health"] },
-  { key: "finances", href: "/finances", label: "Finances", match: ["/finances", "/money"] },
+  { key: "finances", href: "/money", label: "Finances", match: ["/money", "/finances"] },
   { key: "progress", href: "/progress", label: "Progress", match: ["/progress", "/review"] },
 ];
 

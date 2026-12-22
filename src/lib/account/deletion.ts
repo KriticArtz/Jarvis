@@ -19,4 +19,5 @@ export const DELETED_DATA = [
   "Phone number, SMS consent and message history",
   "AI usage records",
   "Connected calendars and fitness sources, their synced events and activity data (we also ask Google to revoke our access)",
+  "Connected bank accounts, their balances and transactions, budgets and money goals (we also ask Plaid to remove the connection)",
 ];
