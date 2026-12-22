@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { appViewport } from "@/config/app-viewport";
+import { appInstallMetadata, appViewport } from "@/config/app-viewport";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getGoals, getProfile } from "@/lib/data/queries";
@@ -8,7 +8,7 @@ import { Ascent } from "./ascent";
 
 export const viewport = appViewport;
 
-export const metadata: Metadata = { title: "The Ascent" };
+export const metadata: Metadata = { ...appInstallMetadata, title: "The Ascent" };
 
 /**
  * First run: The Ascent. Someone who already named themselves resumes at

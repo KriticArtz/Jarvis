@@ -20,6 +20,8 @@ describe("primary navigation", () => {
     expect(activeNav("/review")).toBe("progress");
     expect(activeNav("/progress")).toBe("progress");
     expect(activeNav("/settings")).toBe("settings");
+    expect(activeNav("/notifications")).toBe("notifications");
+    expect(activeNav("/progress/milestones")).toBe("progress");
   });
 
   it("keeps the phone tab bar to destinations that exist", () => {

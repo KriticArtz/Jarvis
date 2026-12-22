@@ -1,4 +1,4 @@
-import { appViewport } from "@/config/app-viewport";
+import { appInstallMetadata, appViewport } from "@/config/app-viewport";
 import { requireOnboardedUser } from "@/lib/auth";
 import { resolvePersonalization } from "@/lib/personalization";
 import { MobileHeader } from "@/components/app/mobile-header";
@@ -8,6 +8,7 @@ import { DemoBanner } from "@/components/demo/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
 
 export const viewport = appViewport;
+export const metadata = appInstallMetadata;
 
 /*
  * Signed-in shell. Phones: compact header + bottom tab bar. Tablet and up: a
@@ -32,7 +33,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <NavRail offsetTop={isDemo} />
         <div className="flex min-h-dvh min-w-0 flex-col md:pl-[88px]">
           <MobileHeader />
-          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[760px] flex-1 has-[[data-layout=wide]]:max-w-[1360px] px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] outline-none sm:px-6 md:px-10 md:pb-16 md:pt-12">
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[760px] flex-1 lg:max-w-[1080px] 2xl:max-w-[1240px] has-[[data-layout=wide]]:max-w-[1360px] has-[[data-layout=narrow]]:max-w-[880px] px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] outline-none sm:px-6 md:px-10 md:pb-16 md:pt-12">
             {children}
           </main>
         </div>

@@ -2,9 +2,9 @@
  * The seven primary destinations and which URLs belong to each. Existing
  * routes are kept: Plan gathers /plan and /calendar; Progress gathers
  * /progress and the weekly review (/review); Finances is /money (and its
- * sub-pages; /finances redirects there). Settings sits outside the seven, under "You".
+ * sub-pages; /finances redirects there). Notifications and Settings sit outside the seven, at the foot of the rail.
  */
-export type NavKey = "today" | "goals" | "plan" | "advisor" | "health" | "finances" | "progress" | "settings";
+export type NavKey = "today" | "goals" | "plan" | "advisor" | "health" | "finances" | "progress" | "notifications" | "settings";
 
 export interface NavEntry {
   key: NavKey;
@@ -23,6 +23,9 @@ export const NAV: NavEntry[] = [
   { key: "progress", href: "/progress", label: "Progress", match: ["/progress", "/review"] },
 ];
 
+/** Reminders and what Arovenna sent: next to Settings, outside the seven. */
+export const NOTIFICATIONS_NAV: NavEntry = { key: "notifications", href: "/notifications", label: "Alerts", match: ["/notifications"] };
+
 export const SETTINGS_NAV: NavEntry = { key: "settings", href: "/settings", label: "Settings", match: ["/settings"] };
 
 /** Phones show four destinations in the tab bar; the rest live in the "More" sheet. */
@@ -34,5 +37,5 @@ export function isActivePath(pathname: string, match: string[]): boolean {
 
 /** The destination a pathname belongs to, or null (e.g. a public page). */
 export function activeNav(pathname: string): NavKey | null {
-  return [...NAV, SETTINGS_NAV].find((n) => isActivePath(pathname, n.match))?.key ?? null;
+  return [...NAV, NOTIFICATIONS_NAV, SETTINGS_NAV].find((n) => isActivePath(pathname, n.match))?.key ?? null;
 }

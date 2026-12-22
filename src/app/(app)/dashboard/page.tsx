@@ -9,7 +9,7 @@ import { isAIConfigured } from "@/lib/ai/client";
 import { summarizeGoalProgress } from "@/lib/progress";
 import { resolvePersonalization } from "@/lib/personalization";
 import { buildTimeline, interpretDay, recommendations, sleepSignal, type DayEvent, type DayTask } from "@/lib/dashboard/day";
-import { addDays, dayPart, formatLongDate, localDate, localMinutesNow, monthStart, weekStart } from "@/lib/time";
+import { addDays, dayPart, formatLongDate, isoWeekday, localDate, localMinutesNow, monthStart, weekStart } from "@/lib/time";
 import { comingUp, dayWindow, weekRhythm, weekSoFar } from "@/lib/dashboard/overview";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadCalendar } from "@/lib/integrations/calendar/context";
@@ -25,10 +25,11 @@ import { DayStrip, type DayMark } from "@/components/today/day-graphic";
 import { AccountabilityStatus, CalendarStatus, ComingUp, GoalRings, PanelHeader, WeekRhythm, panelClass, widePanelClass } from "@/components/today/overview";
 import { loadClimb } from "@/lib/progress/climb";
 import { getConnections } from "@/lib/integrations/connections";
+import { loadReminders, remindersOn } from "@/lib/reminders";
 import { autoProgressAmount } from "@/lib/progress";
 import { ClimbPanel, StreakChip } from "@/components/brand/climb";
 import { ProgressRing } from "@/components/ui/progress-bar";
-import { TodaysFocus, TodaysHabits, type FocusTask, type HabitItem } from "@/components/today/focus";
+import { TodaysFocus, TodaysHabits, TodaysReminders, type FocusTask, type HabitItem } from "@/components/today/focus";
 import { SetupChecklist, type SetupItem } from "@/components/today/setup-checklist";
 import { QuickActions } from "@/components/today/quick-actions";
 import { cn } from "@/lib/cn";
@@ -58,7 +59,7 @@ export default async function DashboardPage() {
 
   const monday = weekStart(today);
   const rangeEnd = [addDays(monday, 6), addDays(today, AHEAD_DAYS)].sort()[1];
-  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, rangeTasks, routines, climb, connections] = await Promise.all([
+  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, rangeTasks, routines, climb, connections, reminders] = await Promise.all([
     getTasksForDate(supabase, userId, today),
     getGoals(supabase, userId, ["active"]),
     getProgressSince(supabase, userId, [monthStart(today), weekStart(today), addDays(today, -1)].sort()[0]),
@@ -74,6 +75,7 @@ export default async function DashboardPage() {
     getCommitments(supabase, userId),
     loadClimb(supabase, userId, today),
     getConnections(supabase, userId),
+    loadReminders(supabase, userId).catch(() => []),
   ]);
 
   // Keep a connected calendar fresh without making the page wait on Google.
@@ -292,6 +294,7 @@ export default async function DashboardPage() {
             }
           />
           <TodaysHabits habits={habits} today={today} />
+          <TodaysReminders reminders={remindersOn(reminders, isoWeekday(today))} nowMinutes={nowMinutes} />
         </section>
 
         <section aria-labelledby="your-day-title" className={cn(widePanelClass, "min-w-0 sm:p-6 xl:col-start-1 xl:row-start-4")}>

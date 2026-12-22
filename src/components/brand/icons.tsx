@@ -117,4 +117,13 @@ export function SettingsIcon(p: IconProps) {
   );
 }
 
+export function NotificationsIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <path d="M6.2 16.4V11a5.8 5.8 0 0 1 11.6 0v5.4l1.5 2H4.7Z" {...fill(p.filled)} />
+      <path d="M10 20.6a2.2 2.2 0 0 0 4 0" />
+    </Base>
+  );
+}
+
 export type NavIcon = (p: IconProps) => React.JSX.Element;

@@ -7,13 +7,14 @@ import { cn } from "@/lib/cn";
 import { brand } from "@/config/brand";
 import { LogoMark } from "@/components/logo";
 import { Sheet } from "@/components/ui/sheet";
-import { isActivePath, MOBILE_TABS, NAV, SETTINGS_NAV, type NavKey } from "@/lib/ui/navigation";
+import { isActivePath, MOBILE_TABS, NAV, NOTIFICATIONS_NAV, SETTINGS_NAV, type NavKey } from "@/lib/ui/navigation";
 import {
   AdvisorIcon,
   FinancesIcon,
   GoalsIcon,
   HealthIcon,
   MoreIcon,
+  NotificationsIcon,
   PlanIcon,
   ProgressIcon,
   SettingsIcon,
@@ -23,8 +24,8 @@ import {
 
 /*
  * Primary navigation: Today · Goals · Plan · Advisor · Health · Finances ·
- * Progress. Desktop and tablet get a rail with all seven (Settings at the
- * foot). Phones get a floating tab bar with Today, Goals, Plan and Advisor
+ * Progress. Desktop and tablet get a rail with all seven (Alerts and
+ * Settings at the foot). Phones get a floating tab bar with Today, Goals, Plan and Advisor
  * plus More, which opens the other destinations, so the bar never crowds.
  * The active destination is marked three ways: a filled icon, a gold
  * underline glow and a bolder label.
@@ -37,6 +38,7 @@ const ICONS: Record<NavKey, NavIcon> = {
   health: HealthIcon,
   finances: FinancesIcon,
   progress: ProgressIcon,
+  notifications: NotificationsIcon,
   settings: SettingsIcon,
 };
 
@@ -48,7 +50,7 @@ interface Item {
   active: boolean;
 }
 
-function useNav(): { items: Item[]; settings: Item } {
+function useNav(): { items: Item[]; settings: Item; alerts: Item } {
   const pathname = usePathname();
   const map = (n: (typeof NAV)[number]): Item => ({
     id: n.key,
@@ -57,12 +59,12 @@ function useNav(): { items: Item[]; settings: Item } {
     Icon: ICONS[n.key],
     active: isActivePath(pathname, n.match),
   });
-  return { items: NAV.map(map), settings: map(SETTINGS_NAV) };
+  return { items: NAV.map(map), settings: map(SETTINGS_NAV), alerts: map(NOTIFICATIONS_NAV) };
 }
 
 /** Desktop and tablet: a slim rail, icons over small labels. */
 export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
-  const { items, settings } = useNav();
+  const { items, settings, alerts } = useNav();
   return (
     <nav
       aria-label="Main"
@@ -85,6 +87,7 @@ export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
           </li>
         ))}
       </ul>
+      <RailLink {...alerts} />
       <RailLink {...settings} />
     </nav>
   );
@@ -111,10 +114,10 @@ function RailLink({ href, label, Icon, active }: Item) {
 
 /** Phones: a floating tab bar. */
 export function TabBar() {
-  const { items, settings } = useNav();
+  const { items, settings, alerts } = useNav();
   const [more, setMore] = useState(false);
   const tabs = items.filter((i) => MOBILE_TABS.includes(i.id));
-  const rest = [...items.filter((i) => !MOBILE_TABS.includes(i.id)), settings];
+  const rest = [...items.filter((i) => !MOBILE_TABS.includes(i.id)), alerts, settings];
   const moreActive = rest.some((i) => i.active);
   return (
     <>

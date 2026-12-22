@@ -2,13 +2,14 @@
 
 import { useActionState, useOptimistic, useTransition } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Plus } from "lucide-react";
+import { BellRing, Check, ChevronRight, Plus } from "lucide-react";
 import { setTaskStatus } from "@/lib/actions/tasks";
 import { logProgress } from "@/lib/actions/goals";
 import type { ActionResult } from "@/lib/actions/result";
 import { useToast } from "@/components/ui/toast";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { formatTime12 } from "@/lib/time";
+import { formatTime12, timeToMinutes } from "@/lib/time";
+import type { Reminder } from "@/lib/reminders";
 import { cn } from "@/lib/cn";
 
 export interface FocusTask {
@@ -158,5 +159,34 @@ function QuickLog({ goalId, title, today }: { goalId: string; title: string; tod
         <Plus className="size-4" strokeWidth={2.4} aria-hidden />
       </button>
     </form>
+  );
+}
+
+/** Today's reminders under the habits: past ones dimmed, the next one marked. */
+export function TodaysReminders({ reminders, nowMinutes }: { reminders: Reminder[]; nowMinutes: number }) {
+  if (!reminders.length) return null;
+  const next = reminders.find((r) => timeToMinutes(r.remindAt) >= nowMinutes)?.id ?? null;
+  return (
+    <div className="mt-4 border-t border-hairline pt-3">
+      <div className="mb-1.5 flex items-center justify-between">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">Reminders</h3>
+        <Link href="/notifications" className="text-[12.5px] font-medium text-muted hover:text-foreground">
+          Manage
+        </Link>
+      </div>
+      <ul className="flex flex-col">
+        {reminders.map((r) => {
+          const past = timeToMinutes(r.remindAt) < nowMinutes;
+          return (
+            <li key={r.id} className={cn("flex items-center gap-2.5 py-1.5 text-[14px]", past && "text-muted")}>
+              <BellRing className={cn("size-4 shrink-0", r.id === next ? "text-gold-ink" : "text-subtle")} aria-hidden />
+              <span className="type-num w-[68px] shrink-0 text-[13px]">{formatTime12(r.remindAt)}</span>
+              <span className={cn("min-w-0 flex-1 truncate", r.id === next && "font-medium")}>{r.title}</span>
+              {r.id === next ? <span className="text-[11.5px] font-semibold text-gold-ink">Next</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

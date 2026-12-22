@@ -13,8 +13,9 @@ export function validateDeletionRequest(input: { confirmation: string; password:
 /** Everything removed when an account is deleted (shown to the user and in the Privacy Policy). */
 export const DELETED_DATA = [
   "Your profile, schedule and preferences",
-  "Goals, progress history, tasks and daily plans",
-  "Check-ins, weekly reviews and assistant notes",
+  "Goals, progress history, saved milestones, tasks, daily plans and reminders",
+  "Health information you logged yourself (sleep, activity and recovery)",
+  "Check-ins, weekly reviews, monthly and annual reflections, and assistant notes",
   "All conversations with your assistant, including text messages and email check-ins",
   "Phone number, SMS consent and message history",
   "AI usage records",

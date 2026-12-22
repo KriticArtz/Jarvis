@@ -77,19 +77,22 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
   const subtitle = current ? (summaries.find((s) => s.id === current.id)?.title ?? "Conversation") : `${personalityTitle} · your accountability partner`;
 
   return (
-    <Chat
-      key={current?.id ?? (fresh ? "fresh" : "new")}
-      conversationId={current?.id ?? null}
-      initialMessages={messages.map((m) => ({ id: m.id, role: m.role, content: m.content, actions: actionsByMessage.get(m.id) }))}
-      firstName={profile.display_name?.trim().split(/\s+/)[0] ?? null}
-      aiConfigured={isAIConfigured()}
-      initialPrompt={prompt}
-      focusTaskId={prompt ? focusTaskId : null}
-      opening={opening}
-      subtitle={subtitle}
-      conversations={summaries}
-      today={localDate(tz)}
-      belowBanner={isDemo}
-    />
+    // The conversation reads best as one column, even on wide screens.
+    <div data-layout="narrow" className="contents">
+      <Chat
+        key={current?.id ?? (fresh ? "fresh" : "new")}
+        conversationId={current?.id ?? null}
+        initialMessages={messages.map((m) => ({ id: m.id, role: m.role, content: m.content, actions: actionsByMessage.get(m.id) }))}
+        firstName={profile.display_name?.trim().split(/\s+/)[0] ?? null}
+        aiConfigured={isAIConfigured()}
+        initialPrompt={prompt}
+        focusTaskId={prompt ? focusTaskId : null}
+        opening={opening}
+        subtitle={subtitle}
+        conversations={summaries}
+        today={localDate(tz)}
+        belowBanner={isDemo}
+      />
+    </div>
   );
 }

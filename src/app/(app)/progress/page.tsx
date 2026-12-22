@@ -207,13 +207,21 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         </section>
       </div>
 
-      <Link href="/review" className="flex items-center justify-between gap-3 rounded-panel bg-surface-2/70 p-5 hover:bg-surface-2">
-        <span>
-          <span className="block font-semibold">Weekly review</span>
-          <span className="text-[14px] text-muted">A written look back at your week, with what to adjust.</span>
-        </span>
-        <ArrowUpRight className="size-5 text-muted" aria-hidden />
-      </Link>
+      <div className="grid gap-3 md:grid-cols-3">
+        {[
+          { href: "/progress/milestones", title: "Milestones", body: "The moments you've kept, and the ones waiting to be saved." },
+          { href: "/review", title: "Weekly review", body: "A written look back at your week, with what to adjust." },
+          { href: "/progress/reviews", title: "Monthly & annual review", body: "Your month or year in numbers, and your own reflection." },
+        ].map((l) => (
+          <Link key={l.href} href={l.href} className="flex items-center justify-between gap-3 rounded-panel bg-surface-2/70 p-5 hover:bg-surface-2">
+            <span>
+              <span className="block font-semibold">{l.title}</span>
+              <span className="text-[14px] text-muted">{l.body}</span>
+            </span>
+            <ArrowUpRight className="size-5 shrink-0 text-muted" aria-hidden />
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

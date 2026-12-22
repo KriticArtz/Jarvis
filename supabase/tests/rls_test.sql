@@ -656,6 +656,61 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- Saved milestones, manual health entries, reminders: own rows only, and
+-- never linked to someone else's goal.
+-- ---------------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000031', 'h1@example.com'),
+  ('00000000-0000-0000-0000-000000000032', 'h2@example.com');
+insert into public.goals (id, user_id, title, goal_type, period) values
+  ('50000000-0000-0000-0000-000000000032', '00000000-0000-0000-0000-000000000032', 'Theirs', 'recurring', 'week');
+insert into public.health_entries (user_id, entry_date, kind, sleep_minutes)
+  values ('00000000-0000-0000-0000-000000000032', current_date, 'sleep', 400);
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000031', false);
+insert into public.health_entries (user_id, entry_date, kind, sleep_minutes, sleep_quality)
+  values ('00000000-0000-0000-0000-000000000031', current_date, 'sleep', 450, 4);
+insert into public.saved_milestones (user_id, kind, title) values ('00000000-0000-0000-0000-000000000031', 'personal', 'First 5k');
+insert into public.reminders (user_id, title, remind_at) values ('00000000-0000-0000-0000-000000000031', 'Stretch', '07:30');
+do $$ begin
+  if (select count(*) from public.health_entries) <> 1 then raise exception 'H1 sees other health entries'; end if;
+  if (select count(*) from public.saved_milestones) <> 1 then raise exception 'H1 cannot read own milestones'; end if;
+  if (select count(*) from public.reminders) <> 1 then raise exception 'H1 cannot read own reminders'; end if;
+  begin
+    insert into public.health_entries (user_id, entry_date, kind, sleep_minutes)
+      values ('00000000-0000-0000-0000-000000000032', current_date, 'sleep', 1);
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.saved_milestones (user_id, goal_id, kind, title)
+      values ('00000000-0000-0000-0000-000000000031', '50000000-0000-0000-0000-000000000032', 'goal', 'x');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.reminders (user_id, title, remind_at, goal_id)
+      values ('00000000-0000-0000-0000-000000000031', 'x', '08:00', '50000000-0000-0000-0000-000000000032');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.health_entries (user_id, entry_date, kind)
+      values ('00000000-0000-0000-0000-000000000031', current_date, 'sleep');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when check_violation then null;
+  end;
+end $$;
+delete from public.health_entries;
+reset role;
+do $$ begin
+  if (select count(*) from public.health_entries where user_id = '00000000-0000-0000-0000-000000000032') <> 1 then
+    raise exception 'H1 deleted H2 health entry';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- Account deletion: every user table, discovered from the schema
 -- ---------------------------------------------------------------------------
 -- Seeds one row in each table that references auth.users for a user who is
@@ -706,6 +761,10 @@ begin
   insert into public.financial_goals (user_id, name, target_amount) values (uid, 'Emergency fund', 1000);
   insert into public.financial_budgets (user_id, category, monthly_amount) values (uid, 'food', 400);
   insert into public.financial_income_profile (user_id) values (uid);
+  insert into public.saved_milestones (user_id, goal_id, kind, title) values (uid, g, 'goal', 'Read · halfway');
+  insert into public.health_entries (user_id, entry_date, kind, sleep_minutes) values (uid, current_date, 'sleep', 450);
+  insert into public.reminders (user_id, title, remind_at, goal_id) values (uid, 'Stretch', '07:30', g);
+  insert into public.period_reviews (user_id, period, period_start, went_well) values (uid, 'month', date_trunc('month', current_date)::date, 'ok');
 end
 $f$;
 
@@ -728,8 +787,8 @@ declare
     'ai_usage_events', 'assistant_actions', 'calendar_events', 'conversation_messages', 'conversations', 'daily_check_ins',
     'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'financial_accounts', 'financial_budgets', 'financial_connections',
     'financial_credentials', 'financial_goals', 'financial_income_profile', 'financial_transactions', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
-    'goals', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
-    'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'tasks', 'user_memories', 'weekly_reviews'];
+    'goals', 'health_entries', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
+    'period_reviews', 'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'tasks', 'user_memories', 'weekly_reviews'];
   found text[];
   r record;
   n int;
