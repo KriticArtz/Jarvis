@@ -21,7 +21,7 @@
  * OS. The landing page pins its own tokens (see the .landing section).
  *
  * Scales (use these, not arbitrary values, in new code):
- *   faces   Instrument Serif (display) · Geist (UI, assistant voice) · Geist Mono (clock numerals)
+ *   faces   Cormorant Garamond (display) · Geist (UI, assistant voice) · Geist Mono (clock numerals)
  *   type    micro 11 · caption 13 · body 15 · lead 17 · title 20 · headline 28 · display 36 · hero 48
  *   radius  chip 8 · control 12 · tile 18 · panel 24 · sheet 28 · full
  *   space   4px grid; semantic: gutter 20 · block 24 · section 40
@@ -30,116 +30,136 @@
 
 /* ---------------------------------------------------------------- ivory (light) */
 /* Arovenna: warm ivory paper, forest ink, forest actions, champagne gold for meaning. */
+/* Arovenna: warm ivory paper, deep forest ink and actions, champagne gold for meaning. */
 :root,
 [data-mode="light"],
 [data-mode="system"] {
-  --background: #f6f1e6;
-  --surface: #fffcf5;
-  --surface-raised: #fffdf9;
-  --surface-2: #efe8d9;
-  --border: #e2dac9;
-  --hairline: rgba(19, 36, 27, 0.09);
-  --foreground: #13241b;
-  --muted: #55655b;
-  --subtle: #7d877f;
-  --accent: #1d5a42;
-  --accent-hover: #174a36;
-  --accent-foreground: #fffcf5;
-  --accent-soft: #e3ece4;
-  --grad-from: #2c7356;
-  --grad-to: #1d5a42;
-  --gold: #94733a;
+  --background: #f5efe2;
+  --surface: #fbf7ee;
+  --surface-raised: #fffbf3;
+  --surface-2: #ede5d3;
+  --border: #ded3bd;
+  --hairline: rgba(21, 40, 31, 0.09);
+  --foreground: #15281f;
+  --muted: #536458;
+  --subtle: #7c8679;
+  --accent: #1f4d3a;
+  --accent-hover: #183f2f;
+  --accent-foreground: #fbf7ee;
+  --accent-soft: #e2e9dc;
+  --grad-from: #c49d55;
+  --grad-to: #8b6a2e;
+  --gold: #9a7638;
   --gold-ink: #7a5c22;
-  --gold-soft: #f1e6cc;
+  --gold-soft: #f1e5c8;
   --success: #2b7349;
-  --success-soft: #e8f3ec;
+  --success-soft: #e6f0e4;
   --warning: #965709;
-  --warning-soft: #fbf0e0;
+  --warning-soft: #f8ecd8;
   --danger: #b8382f;
-  --danger-soft: #fbecea;
+  --danger-soft: #f8e8e3;
   /* Text on a solid success/danger fill. */
   --on-status: #ffffff;
-  --ring: rgba(29, 90, 66, 0.28);
-  --shadow-card: 0 1px 2px rgba(19, 36, 27, 0.05), 0 6px 20px -10px rgba(19, 36, 27, 0.12);
-  --shadow-lift: 0 1px 2px rgba(19, 36, 27, 0.05), 0 22px 44px -22px rgba(19, 36, 27, 0.24);
-  --shadow-sheet: 0 -10px 40px -14px rgba(19, 36, 27, 0.22);
+  --ring: rgba(31, 77, 58, 0.28);
+  --shadow-card: 0 1px 2px rgba(21, 40, 31, 0.05), 0 8px 24px -12px rgba(60, 46, 20, 0.16);
+  --shadow-lift: 0 1px 2px rgba(21, 40, 31, 0.05), 0 22px 44px -22px rgba(60, 46, 20, 0.28);
+  --shadow-sheet: 0 -10px 40px -14px rgba(21, 40, 31, 0.22);
   --scrim: rgba(10, 19, 16, 0.34);
-  --line: rgba(19, 36, 27, 0.14);
+  --line: rgba(21, 40, 31, 0.14);
   --glow-strength: 16%;
+  /* The mountain scene (components/brand/mountain.tsx). */
+  --sky-top: #e9d6ad;
+  --sky-bottom: #f7efdf;
+  --ridge-far: #d3c39f;
+  --ridge-mid: #6d8470;
+  --ridge-near: #1f4d3a;
+  --summit-light: #b98c3e;
 }
 
 /* ---------------------------------------------------------------- forest (dark) */
-/* Arovenna's night: forest-ink surfaces, ivory text, sage actions, champagne gold. */
+/* Arovenna's night: deep forest surfaces, warm cream text, champagne gold actions, sage secondary text. */
 [data-mode="dark"] {
-  --background: #0a1310;
-  --surface: #111d18;
-  --surface-raised: #16241e;
-  --surface-2: #1a2b23;
-  --border: rgba(236, 230, 214, 0.1);
-  --hairline: rgba(236, 230, 214, 0.08);
-  --foreground: #ece6d6;
-  --muted: #a3ad9f;
-  --subtle: #76817a;
-  --accent: #8fcba9;
-  --accent-hover: #a9dbbe;
-  --accent-foreground: #0a1310;
-  --accent-soft: color-mix(in oklab, #8fcba9 13%, var(--surface));
-  --grad-from: #a3d6b8;
-  --grad-to: #5fa883;
-  --gold: #d8be80;
-  --gold-ink: #d8be80;
-  --gold-soft: color-mix(in oklab, #d8be80 13%, var(--surface));
-  --success: #5ccf8c;
-  --success-soft: color-mix(in oklab, #5ccf8c 13%, var(--surface));
+  --background: #0b1913;
+  --surface: #10221a;
+  --surface-raised: #142a20;
+  --surface-2: #1a3127;
+  --border: rgba(239, 230, 210, 0.1);
+  --hairline: rgba(239, 230, 210, 0.08);
+  --foreground: #efe6d2;
+  --muted: #a8b4a2;
+  --subtle: #7a887d;
+  --accent: #d6b87a;
+  --accent-hover: #e4c991;
+  --accent-foreground: #10201a;
+  --accent-soft: color-mix(in oklab, #d6b87a 14%, var(--surface));
+  --grad-from: #eed49c;
+  --grad-to: #b88f4c;
+  --gold: #d6b87a;
+  --gold-ink: #d6b87a;
+  --gold-soft: color-mix(in oklab, #d6b87a 14%, var(--surface));
+  --success: #7fcf9c;
+  --success-soft: color-mix(in oklab, #7fcf9c 13%, var(--surface));
   --warning: #e8b04b;
   --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
   --danger: #f07b72;
   --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
   --on-status: var(--background);
-  --ring: rgba(216, 190, 128, 0.42);
-  --shadow-card: inset 0 1px 0 rgba(236, 230, 214, 0.04), 0 0 0 1px rgba(236, 230, 214, 0.05);
-  --shadow-lift: inset 0 1px 0 rgba(236, 230, 214, 0.06), 0 0 0 1px rgba(236, 230, 214, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
-  --shadow-sheet: inset 0 1px 0 rgba(236, 230, 214, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
+  --ring: rgba(214, 184, 122, 0.42);
+  --shadow-card: inset 0 1px 0 rgba(239, 230, 210, 0.05), 0 0 0 1px rgba(214, 184, 122, 0.09), 0 18px 40px -28px rgba(0, 0, 0, 0.7);
+  --shadow-lift: inset 0 1px 0 rgba(239, 230, 210, 0.07), 0 0 0 1px rgba(214, 184, 122, 0.14), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --shadow-sheet: inset 0 1px 0 rgba(239, 230, 210, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
   --scrim: rgba(0, 0, 0, 0.58);
-  --line: rgba(236, 230, 214, 0.13);
-  --glow-strength: 30%;
+  --line: rgba(239, 230, 210, 0.13);
+  --glow-strength: 26%;
+  --sky-top: #0a1712;
+  --sky-bottom: #183025;
+  --ridge-far: #1f392d;
+  --ridge-mid: #152a21;
+  --ridge-near: #0c1a14;
+  --summit-light: #e8c987;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode]),
   [data-mode="system"] {
-    --background: #0a1310;
-    --surface: #111d18;
-    --surface-raised: #16241e;
-    --surface-2: #1a2b23;
-    --border: rgba(236, 230, 214, 0.1);
-    --hairline: rgba(236, 230, 214, 0.08);
-    --foreground: #ece6d6;
-    --muted: #a3ad9f;
-    --subtle: #76817a;
-    --accent: #8fcba9;
-    --accent-hover: #a9dbbe;
-    --accent-foreground: #0a1310;
-    --accent-soft: color-mix(in oklab, #8fcba9 13%, var(--surface));
-    --grad-from: #a3d6b8;
-    --grad-to: #5fa883;
-    --gold: #d8be80;
-    --gold-ink: #d8be80;
-    --gold-soft: color-mix(in oklab, #d8be80 13%, var(--surface));
-    --success: #5ccf8c;
-    --success-soft: color-mix(in oklab, #5ccf8c 13%, var(--surface));
+    --background: #0b1913;
+    --surface: #10221a;
+    --surface-raised: #142a20;
+    --surface-2: #1a3127;
+    --border: rgba(239, 230, 210, 0.1);
+    --hairline: rgba(239, 230, 210, 0.08);
+    --foreground: #efe6d2;
+    --muted: #a8b4a2;
+    --subtle: #7a887d;
+    --accent: #d6b87a;
+    --accent-hover: #e4c991;
+    --accent-foreground: #10201a;
+    --accent-soft: color-mix(in oklab, #d6b87a 14%, var(--surface));
+    --grad-from: #eed49c;
+    --grad-to: #b88f4c;
+    --gold: #d6b87a;
+    --gold-ink: #d6b87a;
+    --gold-soft: color-mix(in oklab, #d6b87a 14%, var(--surface));
+    --success: #7fcf9c;
+    --success-soft: color-mix(in oklab, #7fcf9c 13%, var(--surface));
     --warning: #e8b04b;
     --warning-soft: color-mix(in oklab, #e8b04b 13%, var(--surface));
     --danger: #f07b72;
     --danger-soft: color-mix(in oklab, #f07b72 13%, var(--surface));
     --on-status: var(--background);
-    --ring: rgba(216, 190, 128, 0.42);
-    --shadow-card: inset 0 1px 0 rgba(236, 230, 214, 0.04), 0 0 0 1px rgba(236, 230, 214, 0.05);
-    --shadow-lift: inset 0 1px 0 rgba(236, 230, 214, 0.06), 0 0 0 1px rgba(236, 230, 214, 0.06), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
-    --shadow-sheet: inset 0 1px 0 rgba(236, 230, 214, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
+    --ring: rgba(214, 184, 122, 0.42);
+    --shadow-card: inset 0 1px 0 rgba(239, 230, 210, 0.05), 0 0 0 1px rgba(214, 184, 122, 0.09), 0 18px 40px -28px rgba(0, 0, 0, 0.7);
+    --shadow-lift: inset 0 1px 0 rgba(239, 230, 210, 0.07), 0 0 0 1px rgba(214, 184, 122, 0.14), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+    --shadow-sheet: inset 0 1px 0 rgba(239, 230, 210, 0.07), 0 -12px 48px -12px rgba(0, 0, 0, 0.7);
     --scrim: rgba(0, 0, 0, 0.58);
-    --line: rgba(236, 230, 214, 0.13);
-    --glow-strength: 30%;
+    --line: rgba(239, 230, 210, 0.13);
+    --glow-strength: 26%;
+    --sky-top: #0a1712;
+    --sky-bottom: #183025;
+    --ridge-far: #1f392d;
+    --ridge-mid: #152a21;
+    --ridge-near: #0c1a14;
+    --summit-light: #e8c987;
   }
 }
 
@@ -641,10 +661,10 @@
   --console-bg: color-mix(in oklab, var(--accent) 20%, #050807);
   --console-accent: color-mix(in oklab, var(--accent) 55%, #ffffff);
   --console-ink: #0b1210;
-  /* Type system: Instrument Serif for display, Geist for UI and the assistant's voice, Geist Mono for clock numerals. */
-  --display-face: var(--font-instrument), Georgia, "Times New Roman", serif;
-  --display-weight: 400;
-  --display-tracking: -0.012em;
+  /* Type system: Cormorant Garamond for display, Geist for UI and the assistant's voice, Geist Mono for clock numerals. */
+  --display-face: var(--font-serif), Georgia, "Times New Roman", serif;
+  --display-weight: 500;
+  --display-tracking: -0.01em;
   --voice-face: var(--font-ui);
 }
 
@@ -866,7 +886,7 @@ h3 {
 
 /* Arovenna's console is forest and champagne gold, in light and dark alike. */
 [data-theme="arovenna"] {
-  --console-bg: #08130e;
+  --console-bg: #0c1d16;
   --console-accent: #d4b46c;
   --console-ink: #1a1408;
 }
@@ -921,8 +941,8 @@ h3 {
  * In the components layer so utilities (size, hidden, responsive display) still apply.
  */
 :root {
-  --brand-forest: #12301f;
-  --brand-gold: #cdae66;
+  --brand-forest: #10261c;
+  --brand-gold: #d6b87a;
 }
 @layer components {
   .brand-mark {
@@ -1731,5 +1751,293 @@ h3 {
   .landing .loop-node,
   .landing .scan[data-on="true"]::after {
     animation: none;
+  }
+}
+
+/* --------------------------------------------------------------- The mountain */
+/*
+ * components/brand/mountain.tsx. --mtn-light (0..1) comes from the user's real
+ * climb; the summit glow, the lit face and the rim follow it. On first paint
+ * the light rises into place once; reduced motion shows the end state.
+ */
+.mountain .mountain-glow {
+  opacity: calc(var(--mtn-light, 0.5) * 0.9);
+}
+.mountain .mountain-face {
+  opacity: var(--mtn-light, 0.5);
+}
+.mountain .mountain-rim {
+  stroke-opacity: calc(0.15 + var(--mtn-light, 0.5) * 0.7);
+}
+.mountain .mountain-stars {
+  opacity: 0;
+}
+[data-mode="dark"] .mountain .mountain-stars {
+  opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  [data-mode="system"] .mountain .mountain-stars,
+  :root:not([data-mode]) .mountain .mountain-stars {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mountain .mountain-glow,
+  .mountain .mountain-face {
+    animation: mountain-illuminate 1600ms var(--ease-soft) both;
+  }
+  .mountain .mountain-climber-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: climber-arrive 1800ms var(--ease-soft) 600ms both;
+  }
+  .moon-ring svg {
+    animation: moon-rise 1400ms var(--ease-soft) both;
+  }
+}
+@keyframes mountain-illuminate {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes climber-arrive {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes moon-rise {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg);
+  }
+}
+
+/* -------------------------------------------------------------- Brand surfaces */
+/* A hero panel with the mountain behind its content (Today, Progress, celebrations). */
+.vista {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--sky-bottom);
+  box-shadow: var(--shadow-card);
+}
+.vista > .mountain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.vista::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--sky-top) 70%, transparent) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+/* Gold hairline frame, the concept's signature edge for raised cards in dark mode. */
+.frame-gold {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gold) 26%, transparent),
+    var(--shadow-card);
+}
+
+/* Celebration: a gold bloom and a check that draws itself. */
+.celebrate-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .celebrate-check path {
+    animation: draw-check 700ms var(--ease-soft) 250ms both;
+  }
+  .celebrate-bloom {
+    animation: bloom 1400ms var(--ease-soft) both;
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Gentle step transitions for The Ascent. */
+@media (prefers-reduced-motion: no-preference) {
+  .ascent-step {
+    animation: ascent-in 560ms var(--ease-soft) both;
+  }
+}
+@keyframes ascent-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(2px);
+  }
+}
+
+/* -------------------------------------------------------------- Navigation */
+.nav-pill-active {
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 30%, transparent);
+}
+.nav-pill-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+.tabbar {
+  background: color-mix(in oklab, var(--surface-raised) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gold) 22%, transparent),
+    0 18px 40px -16px rgba(0, 0, 0, 0.45);
+}
+
+/* Progress rings draw in from empty on first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .ring-arc {
+    animation: ring-draw 1100ms var(--ease-soft) both;
+  }
+  .bar-fill {
+    animation: bar-grow 900ms var(--ease-soft) both;
+    transform-origin: left center;
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-c);
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/*
+ * Paper: the concept's cream card. In dark mode it is a warm ivory sheet with
+ * forest ink (Today's Focus stands out as the one thing to act on); in light
+ * mode it is the raised surface with a gold hairline. Tokens are redefined
+ * inside, so controls in it need no special cases.
+ */
+.paper {
+  color: var(--foreground);
+  background: var(--surface-raised);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gold) 22%, transparent),
+    var(--shadow-card);
+}
+[data-mode="dark"] .paper {
+  color-scheme: light;
+  --foreground: #1a2a21;
+  --muted: #5d6a5f;
+  --subtle: #87907f;
+  --hairline: rgba(26, 42, 33, 0.1);
+  --line: rgba(26, 42, 33, 0.28);
+  --surface-2: #e6dcc6;
+  --accent: #1f4d3a;
+  --accent-foreground: #f3ead6;
+  --accent-soft: #dfe2cf;
+  --gold-soft: #ead9b0;
+  --gold-ink: #7a5c22;
+  --ring: rgba(31, 77, 58, 0.3);
+  background: linear-gradient(180deg, #f3ead6, #e9dec5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(214, 184, 122, 0.5),
+    0 24px 48px -28px rgba(0, 0, 0, 0.8);
+}
+@media (prefers-color-scheme: dark) {
+  [data-mode="system"] .paper {
+    color-scheme: light;
+    --foreground: #1a2a21;
+    --muted: #5d6a5f;
+    --subtle: #87907f;
+    --hairline: rgba(26, 42, 33, 0.1);
+    --line: rgba(26, 42, 33, 0.28);
+    --surface-2: #e6dcc6;
+    --accent: #1f4d3a;
+    --accent-foreground: #f3ead6;
+    --accent-soft: #dfe2cf;
+    --gold-soft: #ead9b0;
+    --gold-ink: #7a5c22;
+    --ring: rgba(31, 77, 58, 0.3);
+    background: linear-gradient(180deg, #f3ead6, #e9dec5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 0 1px rgba(214, 184, 122, 0.5),
+      0 24px 48px -28px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Goal category tile: a small lit window onto the mountain's gold. */
+.category-tile {
+  background:
+    radial-gradient(120% 100% at 30% 0%, color-mix(in oklab, var(--gold) 26%, transparent), transparent 70%),
+    var(--surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 24%, transparent);
+}
+
+.tab-active {
+  color: var(--accent-foreground);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, #fff), var(--accent));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 14px -8px var(--accent);
+}
+
+/* The Advisor's orb: the seal with a moonlit halo, as on the concept's Advisor screen. */
+.advisor-orb {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 22%, transparent), transparent);
+}
+.advisor-orb::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+}
+
+/* Charts: bars rise into place; the latest is lit. */
+.chart-bar-lit {
+  box-shadow: 0 0 18px -4px var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart-bar {
+    transform-origin: bottom;
+    animation: bar-rise 700ms var(--ease-soft) both;
+  }
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
   }
 }

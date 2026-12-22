@@ -8,6 +8,7 @@ import { loadCalendarPage } from "@/lib/integrations/calendar/page-data";
 import { syncIfStale } from "@/lib/integrations/calendar/sync";
 import { parseCalendarParams, viewRange } from "@/lib/integrations/calendar/view";
 import { CalendarApp } from "@/components/calendar/calendar-app";
+import { PlanNav } from "@/components/plan/plan-nav";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -29,6 +30,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   }
 
   return (
+    <>
+    <PlanNav className="mb-4" />
     <CalendarApp
       view={view}
       date={date}
@@ -40,5 +43,6 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       isDemo={isDemo}
       configured={Boolean(googleOAuthConfig() && integrationsEncryptionKey() && supabaseServiceKey())}
     />
+    </>
   );
 }

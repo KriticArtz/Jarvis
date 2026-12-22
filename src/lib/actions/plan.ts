@@ -35,7 +35,7 @@ export async function generatePlan(_prev: PlanActionResult, formData: FormData):
   }
   try {
     const result = await planDay(session.supabase, session.userId, parsed.data);
-    revalidatePath("/plan");
+    revalidatePath("/plan", "layout");
     return { ok: true, result };
   } catch (err) {
     logError("plan", "generate failed", errorInfo(err));
@@ -118,6 +118,6 @@ export async function discardPlan(planId: string): Promise<ActionResult> {
   if (!session) return NOT_SIGNED_IN;
   if (!uuid.safeParse(planId).success) return GENERIC_ERROR;
   await session.supabase.from("daily_plans").update({ status: "discarded" }).eq("id", planId).eq("user_id", session.userId).eq("status", "draft");
-  revalidatePath("/plan");
+  revalidatePath("/plan", "layout");
   return { ok: true };
 }

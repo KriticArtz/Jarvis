@@ -2,148 +2,186 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CircleUserRound, Sprout, Sun, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { brand } from "@/config/brand";
 import { LogoMark } from "@/components/logo";
-import { Presence } from "@/components/ui/presence";
-import { isActivePath, NAV, type NavKey } from "@/lib/ui/navigation";
-import { usePersonalization } from "./personalization";
+import { Sheet } from "@/components/ui/sheet";
+import { isActivePath, MOBILE_TABS, NAV, SETTINGS_NAV, type NavKey } from "@/lib/ui/navigation";
+import {
+  AdvisorIcon,
+  FinancesIcon,
+  GoalsIcon,
+  HealthIcon,
+  MoreIcon,
+  PlanIcon,
+  ProgressIcon,
+  SettingsIcon,
+  TodayIcon,
+  type NavIcon,
+} from "@/components/brand/icons";
 
 /*
- * Primary navigation: Today | Calendar | Assistant | Progress | You.
- * Quiet by design — neutral icons and labels, no colored tiles. Today leads;
- * the assistant is the Presence orb at the center; the rest are supporting
- * spaces. Existing URLs stay as they are: Progress gathers /goals and
- * /review, You is /settings.
+ * Primary navigation: Today · Goals · Plan · Advisor · Health · Finances ·
+ * Progress. Desktop and tablet get a rail with all seven (Settings at the
+ * foot). Phones get a floating tab bar with Today, Goals, Plan and Advisor
+ * plus More, which opens the other destinations, so the bar never crowds.
+ * The active destination is marked three ways: a filled icon, a gold
+ * underline glow and a bolder label.
  */
-interface NavItem {
+const ICONS: Record<NavKey, NavIcon> = {
+  today: TodayIcon,
+  goals: GoalsIcon,
+  plan: PlanIcon,
+  advisor: AdvisorIcon,
+  health: HealthIcon,
+  finances: FinancesIcon,
+  progress: ProgressIcon,
+  settings: SettingsIcon,
+};
+
+interface Item {
+  id: NavKey;
   href: string;
   label: string;
-  icon: LucideIcon | null;
+  Icon: NavIcon;
+  active: boolean;
 }
 
-/** null = the assistant: drawn as the Presence and labelled with the name the user gave it. */
-const ICONS: Record<NavKey, LucideIcon | null> = { today: Sun, calendar: CalendarDays, assistant: null, progress: Sprout, you: CircleUserRound };
-
-function useNav() {
+function useNav(): { items: Item[]; settings: Item } {
   const pathname = usePathname();
-  const { assistantName } = usePersonalization();
-  return NAV.map((n) => ({
+  const map = (n: (typeof NAV)[number]): Item => ({
+    id: n.key,
     href: n.href,
-    icon: ICONS[n.key],
-    label: n.key === "assistant" ? assistantName : n.label,
+    label: n.label,
+    Icon: ICONS[n.key],
     active: isActivePath(pathname, n.match),
-  }));
+  });
+  return { items: NAV.map(map), settings: map(SETTINGS_NAV) };
 }
 
 /** Desktop and tablet: a slim rail, icons over small labels. */
 export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
-  const items = useNav();
+  const { items, settings } = useNav();
   return (
     <nav
       aria-label="Main"
       className={cn(
-        "fixed bottom-0 left-0 z-30 hidden w-[84px] flex-col items-center border-r border-hairline bg-background/70 pb-6 backdrop-blur-xl md:flex",
+        "fixed bottom-0 left-0 z-30 hidden w-[88px] flex-col items-center border-r border-hairline bg-background/75 pb-5 backdrop-blur-xl md:flex",
         offsetTop ? "top-10" : "top-0",
       )}
     >
       <Link
         href="/dashboard"
         aria-label={`${brand.name} — Today`}
-        className="mt-6 mb-8 rounded-[30%] transition-transform duration-(--dur-2) ease-soft hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="mb-6 mt-6 rounded-[30%] transition-transform duration-(--dur-2) ease-soft hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
       >
-        <LogoMark className="size-8" />
+        <LogoMark className="size-9" />
       </Link>
-      <ul className="flex flex-col items-center gap-2">
+      <ul className="no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto">
         {items.map((item) => (
-          <li key={item.href}>
+          <li key={item.id}>
             <RailLink {...item} />
           </li>
         ))}
       </ul>
+      <RailLink {...settings} />
     </nav>
   );
 }
 
-function RailLink({ href, label, icon: Icon, active }: NavItem & { active: boolean }) {
+function RailLink({ href, label, Icon, active }: Item) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className="group flex w-[72px] flex-col items-center gap-1 rounded-tile py-1.5 focus-visible:outline-none"
-    >
-      {Icon ? (
-        <span
-          className={cn(
-            "flex h-9 w-12 items-center justify-center rounded-full transition-[background-color,color] duration-(--dur-2) ease-soft",
-            "group-focus-visible:ring-4 group-focus-visible:ring-ring",
-            active ? "bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)] text-foreground" : "text-subtle group-hover:bg-surface-2 group-hover:text-foreground",
-          )}
-        >
-          <Icon className="size-[20px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
-        </span>
-      ) : (
-        <span className="flex h-12 items-center justify-center rounded-full group-focus-visible:ring-4 group-focus-visible:ring-ring">
-          {/* Being on the Assistant page isn't assistant activity: the seal stays idle here. */}
-          <Presence size={active ? 38 : 34} className="transition-[width,height] duration-(--dur-3) ease-soft" />
-        </span>
-      )}
+    <Link href={href} aria-current={active ? "page" : undefined} className="group flex w-[76px] flex-col items-center gap-1 rounded-tile py-1.5 focus-visible:outline-none">
       <span
         className={cn(
-          "max-w-full truncate px-1 text-[11px] leading-tight transition-colors duration-(--dur-2)",
-          active ? "font-semibold text-foreground" : "font-medium text-muted group-hover:text-foreground",
+          "nav-pill relative flex h-10 w-12 items-center justify-center rounded-[14px] transition-[background-color,color,box-shadow] duration-(--dur-2) ease-soft",
+          "group-focus-visible:ring-4 group-focus-visible:ring-ring",
+          active ? "nav-pill-active text-accent" : "text-subtle group-hover:bg-surface-2 group-hover:text-foreground",
         )}
       >
+        <Icon className="size-[22px]" filled={active} />
+      </span>
+      <span className={cn("max-w-full truncate px-1 text-[11px] leading-tight transition-colors duration-(--dur-2)", active ? "font-semibold text-foreground" : "font-medium text-muted group-hover:text-foreground")}>
         {label}
       </span>
     </Link>
   );
 }
 
-/** Phones: a bottom tab bar with the Presence raised in the middle. */
+/** Phones: a floating tab bar. */
 export function TabBar() {
-  const items = useNav();
+  const { items, settings } = useNav();
+  const [more, setMore] = useState(false);
+  const tabs = items.filter((i) => MOBILE_TABS.includes(i.id));
+  const rest = [...items.filter((i) => !MOBILE_TABS.includes(i.id)), settings];
+  const moreActive = rest.some((i) => i.active);
   return (
-    <nav
-      aria-label="Main"
-      className="app-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
-    >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {items.map(({ href, label, icon: Icon, active }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className="group flex h-[60px] flex-col items-center justify-end gap-1 pb-2 focus-visible:outline-none"
+    <>
+      <nav aria-label="Main" className="app-bottom-nav fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] md:hidden">
+        <ul className="tabbar mx-auto grid max-w-md grid-cols-5 rounded-[26px] px-1.5 py-1.5">
+          {tabs.map((t) => (
+            <li key={t.id}>
+              <TabLink {...t} />
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={() => setMore(true)}
+              aria-haspopup="dialog"
+              aria-expanded={more}
+              className="group flex h-[58px] w-full flex-col items-center justify-center gap-1 rounded-[20px] focus-visible:outline-none"
             >
-              {Icon ? (
-                <span
-                  className={cn(
-                    "flex h-7 w-11 items-center justify-center rounded-full transition-[color,transform] duration-(--dur-2) ease-soft group-active:scale-90",
-                    "group-focus-visible:ring-4 group-focus-visible:ring-ring",
-                    active ? "text-foreground" : "text-subtle",
-                  )}
-                >
-                  <Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
-                </span>
-              ) : (
-                <span className="-mt-5 flex size-[52px] items-center justify-center rounded-full bg-background shadow-[0_0_0_1px_var(--hairline)] transition-transform duration-(--dur-2) ease-soft group-active:scale-90 group-focus-visible:ring-4 group-focus-visible:ring-ring">
-                  <Presence size={40} />
-                </span>
-              )}
-              <span
+              <TabGlyph Icon={MoreIcon} active={moreActive} />
+              <span className={cn("text-[10.5px] leading-none", moreActive ? "font-semibold text-foreground" : "font-medium text-muted")}>More</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <Sheet open={more} onClose={() => setMore(false)} title="More" size="sm">
+        <ul className="grid grid-cols-2 gap-2.5 pb-2">
+          {rest.map((i) => (
+            <li key={i.id}>
+              <Link
+                href={i.href}
+                onClick={() => setMore(false)}
+                aria-current={i.active ? "page" : undefined}
                 className={cn(
-                  "max-w-full truncate px-1 text-[10.5px] leading-none transition-colors duration-(--dur-2)",
-                  active ? "font-semibold text-foreground" : "font-medium text-muted",
+                  "flex min-h-[88px] flex-col justify-between rounded-tile p-4 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring",
+                  i.active ? "bg-accent-soft text-foreground frame-gold" : "bg-surface-2/70 hover:bg-surface-2",
                 )}
               >
-                {label}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+                <i.Icon className={cn("size-6", i.active ? "text-accent" : "text-gold-ink")} filled={i.active} />
+                <span className="text-[15px] font-semibold">{i.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+    </>
+  );
+}
+
+function TabGlyph({ Icon, active }: { Icon: NavIcon; active: boolean }) {
+  return (
+    <span
+      className={cn(
+        "relative flex h-8 w-12 items-center justify-center rounded-full transition-[color,transform,background-color] duration-(--dur-2) ease-soft group-active:scale-90",
+        "group-focus-visible:ring-4 group-focus-visible:ring-ring",
+        active ? "nav-pill-active text-accent" : "text-subtle",
+      )}
+    >
+      <Icon className="size-[22px]" filled={active} />
+    </span>
+  );
+}
+
+function TabLink({ href, label, Icon, active }: Item) {
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined} className="group flex h-[58px] flex-col items-center justify-center gap-1 rounded-[20px] focus-visible:outline-none">
+      <TabGlyph Icon={Icon} active={active} />
+      <span className={cn("max-w-full truncate px-1 text-[10.5px] leading-none transition-colors duration-(--dur-2)", active ? "font-semibold text-foreground" : "font-medium text-muted")}>{label}</span>
+    </Link>
   );
 }

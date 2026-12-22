@@ -22,7 +22,15 @@ import { PlanSheetProvider } from "@/components/today/plan-sheet";
 import { PlanButton, RecommendationCard } from "@/components/today/recommendation";
 import { CheckInPrompt } from "@/components/today/check-in-prompt";
 import { DayStrip, type DayMark } from "@/components/today/day-graphic";
-import { AccountabilityStatus, CalendarStatus, ComingUp, GoalRings, PanelHeader, VitalsRow, WeekRhythm, panelClass, vitals, widePanelClass } from "@/components/today/overview";
+import { AccountabilityStatus, CalendarStatus, ComingUp, GoalRings, PanelHeader, WeekRhythm, panelClass, widePanelClass } from "@/components/today/overview";
+import { loadClimb } from "@/lib/progress/climb";
+import { getConnections } from "@/lib/integrations/connections";
+import { autoProgressAmount } from "@/lib/progress";
+import { ClimbPanel, StreakChip } from "@/components/brand/climb";
+import { ProgressRing } from "@/components/ui/progress-bar";
+import { TodaysFocus, TodaysHabits, type FocusTask, type HabitItem } from "@/components/today/focus";
+import { SetupChecklist, type SetupItem } from "@/components/today/setup-checklist";
+import { QuickActions } from "@/components/today/quick-actions";
 import { cn } from "@/lib/cn";
 import { ArrowUpRight } from "lucide-react";
 import { Presence } from "@/components/ui/presence";
@@ -50,7 +58,7 @@ export default async function DashboardPage() {
 
   const monday = weekStart(today);
   const rangeEnd = [addDays(monday, 6), addDays(today, AHEAD_DAYS)].sort()[1];
-  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, rangeTasks, routines] = await Promise.all([
+  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, rangeTasks, routines, climb, connections] = await Promise.all([
     getTasksForDate(supabase, userId, today),
     getGoals(supabase, userId, ["active"]),
     getProgressSince(supabase, userId, [monthStart(today), weekStart(today), addDays(today, -1)].sort()[0]),
@@ -64,6 +72,8 @@ export default async function DashboardPage() {
     loadFitnessSummary(supabase, userId, { tz, today, days: 8 }).catch(() => null),
     getTasksBetween(supabase, userId, monday, rangeEnd),
     getCommitments(supabase, userId),
+    loadClimb(supabase, userId, today),
+    getConnections(supabase, userId),
   ]);
 
   // Keep a connected calendar fresh without making the page wait on Google.
@@ -141,7 +151,32 @@ export default async function DashboardPage() {
     routines,
     limit: 6,
   });
-  const glance = vitals({ tasks: dayTasks, events: dayEvents.filter((e) => !e.allDay).length, goals: [...summaries.values()] });
+  // Today's progress: tasks finished out of tasks still meant for today (skipped ones don't count against you).
+  const counted = dayTasks.filter((t) => t.status !== "skipped");
+  const doneToday = counted.filter((t) => t.status === "done").length;
+  const dayRatio = counted.length ? doneToday / counted.length : null;
+  const focus: FocusTask[] = [...dayTasks]
+    .filter((t) => t.status !== "skipped")
+    .sort((a, b) => Number(b.isPriority) - Number(a.isPriority) || Number(a.status === "done") - Number(b.status === "done") || (a.start ?? "99").localeCompare(b.start ?? "99") || a.sortOrder - b.sortOrder)
+    .map((t) => ({ id: t.id, title: t.title, status: t.status, start: t.start, isPriority: t.isPriority, goalTitle: t.goalTitle }));
+  const habits: HabitItem[] = [...goals]
+    .filter((g) => g.goal_type === "recurring")
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 4)
+    .map((g) => {
+      const s = summaries.get(g.id)!;
+      return { id: g.id, title: g.title, label: s.label, ratio: s.ratio, pace: s.pace, quickLog: autoProgressAmount(g, null) === 1 };
+    });
+  const connected = (p: string) => connections.some((c) => c.provider === p);
+  const setup: SetupItem[] = [
+    { key: "rhythm", title: "Your daily rhythm", body: "Wake, sleep and work hours, so plans fit real life.", href: "/settings#schedule", done: Boolean(profile.wake_time && profile.sleep_time) },
+    { key: "goals", title: "Another goal or habit", body: "Arovenna works best with two or three.", href: "/goals?new=1", done: goals.length >= 2 },
+    { key: "calendar", title: "Connect your calendar", body: "Plan around what's already booked.", href: "/settings#integrations", done: connected("google_calendar") },
+    { key: "health", title: "Health data", body: "Steps, sleep and workouts from your phone.", href: "/health", done: connected("apple_health") || connected("health_connect") },
+    { key: "checkins", title: "Check-ins", body: `Let ${assistantName} reach you by text or email.`, href: "/settings#email-checkins", done: Boolean(prefs?.email_enabled) || canReceiveSms(profile, prefs, { requireVerified: false }) },
+    { key: "advisor", title: "Meet your Advisor", body: "Give it a name and a voice that suits you.", href: "/settings#your-ai", done: Boolean(profile.assistant_name || profile.assistant_personality) },
+    { key: "appearance", title: "Light or dark", body: "Choose how Arovenna looks.", href: "/settings#appearance", done: Boolean(profile.appearance) },
+  ];
   const smsOn = !isDemo && canReceiveSms(profile, prefs, { requireVerified: requirePhoneVerification() });
   const replan = plan?.status === "accepted";
   const waiting = activity.pending.length;
@@ -181,33 +216,58 @@ export default async function DashboardPage() {
       }}
     >
       {/*
-       * The assistant's console holds the right column for the whole page; the
-       * day reads down the left. On phones the console follows the greeting, so
-       * the next useful action comes first. data-layout="wide" lets the app
-       * shell give Today a wider canvas; every other page keeps its column.
+       * Today answers three questions, top to bottom: what have I done (the
+       * climb and today's progress), what matters today (focus, habits, the
+       * day), and what's next (the Advisor's recommendation). On wide screens
+       * the Advisor's console holds the right column. data-layout="wide" lets
+       * the app shell give Today a wider canvas.
        */}
       <div data-layout="wide" className="grid items-start gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,410px)]">
         <header className="min-w-0 pt-1 xl:col-start-1 xl:row-start-1">
           <div className="flex items-center justify-between gap-3">
             <p className="type-eyebrow">{formatLongDate(today)}</p>
-            <PlanButton replan={replan} />
+            <div className="flex items-center gap-2">
+              <StreakChip streak={climb.streak} />
+              <PlanButton replan={replan} />
+            </div>
           </div>
           <div className="mt-3">{greetingBlock}</div>
         </header>
 
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:col-start-1 xl:row-start-2">
+          <ClimbPanel climb={climb}>
+            <ProgressRing value={dayRatio} size={92} stroke={7} label="Today's progress">
+              <span className="flex flex-col items-center leading-none">
+                <span className="type-display text-[26px]">{dayRatio == null ? "–" : `${Math.round(dayRatio * 100)}%`}</span>
+                <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">Today</span>
+              </span>
+            </ProgressRing>
+          </ClimbPanel>
+          <section aria-labelledby="focus-title" className="paper flex flex-col rounded-panel p-5 sm:p-6">
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+              <h2 id="focus-title" className="type-display text-[24px] leading-tight">
+                Today&apos;s Focus
+              </h2>
+              <span className="type-num text-[13px] text-muted">{counted.length ? `${doneToday} of ${counted.length} complete` : "Nothing yet"}</span>
+            </div>
+            <TodaysFocus tasks={focus} />
+          </section>
+        </div>
+
         <aside
           aria-label={assistantName}
-          className="console flex flex-col gap-6 rounded-[28px] p-5 sm:p-7 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-4 xl:row-start-1"
+          className="console flex flex-col gap-6 rounded-[28px] p-5 sm:p-7 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-5 xl:row-start-1"
         >
           <div className="flex items-center gap-3.5">
             <Presence size={44} />
             <div className="min-w-0 flex-1">
-              <p className="type-display truncate text-[24px] leading-none">{assistantName}</p>
-              <p className="mt-1.5 text-[13px] text-muted">{waiting ? `${waiting === 1 ? "One change is" : `${waiting} changes are`} waiting for your OK` : "Nothing is waiting for your OK"}</p>
+              <p className="type-display truncate text-[26px] leading-none">{assistantName}</p>
+              <p className="mt-1.5 text-[13px] text-muted">{waiting ? `${waiting === 1 ? "One change is" : `${waiting} changes are`} waiting for your OK` : "Your accountability partner"}</p>
             </div>
           </div>
           <RecommendationCard candidates={candidates} assistantName={assistantName} bare />
           {checkInKind ? <CheckInPrompt kind={checkInKind} assistantName={assistantName} /> : null}
+          <QuickActions assistantName={assistantName} />
           {/* Momentum (only when there's real progress to show) belongs to the console on desktop; on phones it follows the day (below). */}
           {momentum.length ? (
             <>
@@ -221,21 +281,35 @@ export default async function DashboardPage() {
           </div>
         </aside>
 
-        <section aria-label="Today at a glance" className={cn(panelClass, "flex flex-col gap-6 p-5 sm:p-6 xl:col-start-1 xl:row-start-2")}>
-          <VitalsRow items={glance} />
-          <DayStrip marks={marks} window={span} timezone={tz} initialNow={nowMinutes} />
+        <section aria-labelledby="habits-title" className={cn(panelClass, "p-5 sm:p-6 xl:col-start-1 xl:row-start-3")}>
+          <PanelHeader
+            id="habits-title"
+            title="Today's habits"
+            action={
+              <Link href="/goals" className="-my-3 inline-flex min-h-11 items-center gap-1 rounded-full text-[13px] font-medium text-muted hover:text-foreground">
+                All goals <ArrowUpRight className="size-3.5" aria-hidden />
+              </Link>
+            }
+          />
+          <TodaysHabits habits={habits} today={today} />
         </section>
 
-        <section aria-labelledby="your-day-title" className={cn(widePanelClass, "min-w-0 sm:p-6 xl:col-start-1 xl:row-start-3")}>
+        <section aria-labelledby="your-day-title" className={cn(widePanelClass, "min-w-0 sm:p-6 xl:col-start-1 xl:row-start-4")}>
           {dayHeader}
-          {day}
+          <DayStrip marks={marks} window={span} timezone={tz} initialNow={nowMinutes} />
+          <div className="mt-6">{day}</div>
         </section>
 
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:col-start-1 xl:row-start-4">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:col-start-1 xl:row-start-5">
           <WeekRhythm days={week} total={weekSoFar(week)} className={cn(panelClass, "p-5 sm:p-6")} />
           <ComingUp items={ahead} today={today} days={AHEAD_DAYS} className={cn(panelClass, "p-5 sm:p-6")} />
         </div>
         {momentum.length ? <GoalRings items={momentum} id="momentum-title-narrow" className={cn(panelClass, "p-5 sm:p-6 xl:hidden")} /> : null}
+        {isDemo ? null : (
+          <div className="xl:col-start-1">
+            <SetupChecklist items={setup} />
+          </div>
+        )}
       </div>
     </PlanSheetProvider>
   );

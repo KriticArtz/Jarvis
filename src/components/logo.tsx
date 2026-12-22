@@ -3,23 +3,34 @@ import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
 
 /*
- * The Arovenna mark: two slanted bars over an open triangle, all edges at one
- * angle. Flat, one colour, no fine detail, so it reads from 16 px up. It draws
- * in currentColor; the tile (LogoMark) is champagne gold on forest green.
+ * The Arovenna emblem: a serif A whose crossbar is a rising, crescent-shaped
+ * sweep with a mountain peak standing on it. A clean vector tracing of the
+ * approved emblem (see the brand reference), drawn in currentColor on a
+ * 100×100 grid. The mountain's facet is a cut-out, so it reads on any ground.
  */
-const SYMBOL =
-  "M27.86 11.61L45.18 11.61L10.89 68.75L2.2 54.32ZM72.14 11.61L54.82 11.61L89.11 68.75L97.8 54.32ZM50 27.68L80.86 79.11L75.36 88.39L24.64 88.39L19.14 79.11ZM50 52.68L64.89 77.5L35.11 77.5Z";
+export const EMBLEM_PATHS = [
+  // The A: hairline left stroke, heavy right stroke, pointed apex.
+  "M48.2 5H52.4L89 88H76.4L50.4 22.5L19.6 88H12.6Z",
+  // Foot serifs.
+  "M5.5 91.5H26.5L24.6 87.6H9.2ZM69.5 91.5H95L92.6 87.6H72.2Z",
+  // The crescent sweep (the crossbar).
+  "M15.2 86.5C22 70 40.5 58 67 55.4L71.4 65.8C53.5 60.4 34.5 66.8 23.2 88Z",
+  // The mountain, with its lit facet cut out.
+  "M39.4 62.7L47.4 52L50 54.6L54.6 43.6L64.2 57.5C55 57.8 47 59.6 39.4 62.7ZM54.6 47.6L52 56L54.8 53.4L58.2 57.1Z",
+] as const;
 
-/** The bare symbol, in currentColor. Corners are softened by a hairline stroke in the same colour. */
+/** The bare emblem, in currentColor. */
 export function ArovennaSymbol({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
-      <path d={SYMBOL} fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false" fill="currentColor">
+      {EMBLEM_PATHS.map((d) => (
+        <path key={d} d={d} fillRule="evenodd" />
+      ))}
     </svg>
   );
 }
 
-/** The app mark: the symbol in champagne gold on a forest-green tile. Works on light and dark grounds. */
+/** The app mark: the emblem in champagne gold on a forest-green tile. Works on light and dark grounds. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span className={cn("brand-mark size-8", className)} aria-hidden="true">

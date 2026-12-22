@@ -29,7 +29,7 @@ import { DeleteAccount } from "@/components/settings/delete-account";
 import { PhoneVerification } from "@/components/settings/phone-verification";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "You" };
+export const metadata: Metadata = { title: "Settings" };
 
 const MODE_COPY = {
   live: { label: "Live", tone: "success", body: "Texts are delivered through Twilio." },
@@ -91,7 +91,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <>
-      <PageHeader title="You" subtitle={`Your AI, your account, and how ${personalization.assistantName} works with you.`} />
+      <PageHeader title="Settings" subtitle={`Your AI, your account, and how ${personalization.assistantName} works with you.`} />
       <div className="flex flex-col gap-5">
         <Card id="your-ai" className="bg-assistant">
           <CardHeader title="Your AI" subtitle="Name your assistant and choose how it talks to you. Changes apply everywhere — chat, plans, reviews and texts." />
@@ -171,7 +171,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <ProfileForm name={profile.display_name ?? ""} email={email ?? profile.email} timezone={profile.timezone} timezones={timezones} />
         </Card>
 
-        <Card>
+        <Card id="schedule">
           <CardHeader title="Typical schedule" subtitle={`${personalization.assistantName} never plans over these.`} />
           <ScheduleForm profile={profile} />
           <div className="mt-6 border-t border-hairline pt-5">

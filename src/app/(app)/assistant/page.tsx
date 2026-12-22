@@ -13,7 +13,7 @@ import { Chat } from "@/components/assistant/chat";
 import type { ConversationSummary } from "@/components/assistant/history-sheet";
 import { PERSONALITY_OPTIONS, resolvePersonalization } from "@/lib/personalization";
 
-export const metadata: Metadata = { title: "Assistant" };
+export const metadata: Metadata = { title: "Advisor" };
 
 function when(iso: string, tz: string): string {
   const d = new Date(iso);
