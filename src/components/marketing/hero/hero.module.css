@@ -1,0 +1,434 @@
+/*
+ * Landing page navigation and hero ("Your life. In alignment.").
+ * Scoped to this module so nothing here reaches the app or the rest of the
+ * landing page. Colours are the brand's: near-black emerald, deep forest and
+ * champagne gold. Motion is a short entrance and a slight scroll parallax;
+ * both are off when the visitor prefers reduced motion.
+ */
+
+/* ---------------------------------------------------------------- navigation */
+.nav {
+  --nav-ink: #ece6d6;
+  --nav-muted: rgba(236, 230, 214, 0.72);
+  --nav-gold: #d8be80;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  color: var(--nav-ink);
+  transition:
+    background-color 320ms ease,
+    border-color 320ms ease,
+    backdrop-filter 320ms ease;
+  border-bottom: 1px solid transparent;
+}
+/* Over the hero the bar is clear; once the page scrolls it becomes solid forest glass. */
+.nav[data-scrolled="true"] {
+  background: rgba(5, 12, 9, 0.94);
+  border-bottom-color: rgba(236, 230, 214, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.nav[data-open="true"] {
+  background: rgba(5, 12, 9, 0.97);
+  border-bottom-color: rgba(236, 230, 214, 0.08);
+}
+.navInner {
+  margin: 0 auto;
+  display: flex;
+  max-width: 88rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 1.25rem;
+  height: 4.25rem;
+}
+@media (min-width: 640px) {
+  .nav[data-open="true"] {
+  background: rgba(5, 12, 9, 0.97);
+  border-bottom-color: rgba(236, 230, 214, 0.08);
+}
+.navInner {
+    padding: 0 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .nav[data-open="true"] {
+  background: rgba(5, 12, 9, 0.97);
+  border-bottom-color: rgba(236, 230, 214, 0.08);
+}
+.navInner {
+    padding: 0 3rem;
+    height: 5rem;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  border-radius: 0.5rem;
+  color: var(--nav-ink);
+}
+.brandMark {
+  height: 2.125rem;
+  width: auto;
+}
+.brandWord {
+  height: 0.7rem;
+  width: auto;
+}
+@media (min-width: 1024px) {
+  .brandMark {
+    height: 2.5rem;
+  }
+  .brandWord {
+    height: 0.8rem;
+  }
+}
+
+.links {
+  display: none;
+  align-items: center;
+  gap: 2.25rem;
+}
+@media (min-width: 900px) {
+  .links {
+    display: flex;
+  }
+}
+.link {
+  position: relative;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  color: var(--nav-muted);
+  transition: color 200ms ease;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.4rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms ease;
+}
+.link:hover {
+  color: var(--nav-ink);
+}
+.link:hover::after {
+  transform: scaleX(1);
+}
+
+.focusable:focus-visible {
+  outline: 2px solid var(--nav-gold);
+  outline-offset: 4px;
+}
+
+/* Buttons shared by the bar and the hero */
+.cta,
+.ctaQuiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+.cta {
+  background: #d8be80;
+  color: #0a1310;
+}
+.cta:hover {
+  background: #e4cf9b;
+}
+.ctaQuiet {
+  border: 1px solid rgba(216, 190, 128, 0.42);
+  color: #ece6d6;
+  background: rgba(5, 12, 9, 0.28);
+}
+.ctaQuiet:hover {
+  border-color: rgba(216, 190, 128, 0.8);
+  background: rgba(216, 190, 128, 0.08);
+}
+.cta:active,
+.ctaQuiet:active {
+  transform: scale(0.98);
+}
+.cta:focus-visible,
+.ctaQuiet:focus-visible {
+  outline: 2px solid #d8be80;
+  outline-offset: 3px;
+}
+.ctaArrow {
+  transition: transform 220ms ease;
+}
+.cta:hover .ctaArrow,
+.ctaQuiet:hover .ctaArrow {
+  transform: translateX(2px);
+}
+.navCta {
+  height: 2.5rem;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+}
+
+/* Small screens: a menu button and a panel under the bar */
+.menuButton {
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--nav-ink);
+}
+.menuButton:hover {
+  background: rgba(236, 230, 214, 0.06);
+}
+@media (min-width: 900px) {
+  .menuButton,
+  .panel {
+    display: none !important;
+  }
+}
+.panel {
+  border-top: 1px solid rgba(236, 230, 214, 0.08);
+  padding: 0.75rem 1.25rem 1.5rem;
+}
+.panel[hidden] {
+  display: none;
+}
+.panelList {
+  display: flex;
+  flex-direction: column;
+}
+.panelLink {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  border-bottom: 1px solid rgba(236, 230, 214, 0.07);
+  font-size: 1.0625rem;
+  color: var(--nav-ink);
+}
+.panelCta {
+  margin-top: 1.25rem;
+  height: 3.25rem;
+  width: 100%;
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- hero */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: max(100svh, 40rem);
+  overflow: hidden;
+  background: #030806;
+  color: #ece6d6;
+}
+@media (min-width: 1024px) {
+  .hero {
+    min-height: max(100svh, 44rem);
+    max-height: 70rem;
+  }
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.artImg {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+@media (orientation: landscape) and (min-width: 768px) {
+  .artImg {
+    /* Keep the summit in frame on narrower landscape screens. */
+    object-position: 62% 50%;
+  }
+}
+
+/* Legibility: darkness where the words sit, the landscape left open elsewhere. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(3, 8, 6, 0.55) 0%, rgba(3, 8, 6, 0) 18%),
+    linear-gradient(to top, rgba(3, 8, 6, 0.96) 0%, rgba(3, 8, 6, 0.78) 30%, rgba(3, 8, 6, 0) 58%);
+}
+@media (orientation: landscape) and (min-width: 768px) {
+  .scrim {
+    background:
+      linear-gradient(to bottom, rgba(3, 8, 6, 0.6) 0%, rgba(3, 8, 6, 0) 20%),
+      /* Most of the left-side darkening is baked into the wide image (dithered, so it doesn't band). */
+      linear-gradient(to right, rgba(3, 8, 6, 0.45) 0%, rgba(3, 8, 6, 0) 42%),
+      linear-gradient(to top, rgba(3, 8, 6, 0.7) 0%, rgba(3, 8, 6, 0) 30%);
+  }
+}
+
+.content {
+  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  max-width: 88rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 7rem 1.25rem 2.25rem;
+}
+@media (min-width: 640px) {
+  .content {
+    padding: 7rem 2rem 4rem;
+  }
+}
+@media (orientation: landscape) and (min-width: 768px) {
+  .content {
+    justify-content: center;
+    padding: 7rem 2rem 4rem;
+  }
+}
+@media (min-width: 1024px) {
+  .content {
+    padding: 8rem 3rem 5rem;
+  }
+}
+.copy {
+  max-width: 36rem;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d8be80;
+}
+.eyebrow::before {
+  content: "";
+  height: 1px;
+  width: 1.5rem;
+  flex: none;
+  background: currentColor;
+  opacity: 0.7;
+}
+@media (max-width: 359px) {
+  .eyebrow {
+    letter-spacing: 0.14em;
+  }
+}
+@media (min-width: 640px) {
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.32em;
+  }
+  .eyebrow::before {
+    width: 2rem;
+  }
+}
+
+/* Beats `.landing h1` (globals.css) so the hero keeps its own serif. */
+.hero .title {
+  margin-top: 1.4rem;
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(2.9rem, 6.6vw + 0.4rem, 6.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.012em;
+  color: #f3ede0;
+  text-wrap: balance;
+}
+.titleSecond {
+  display: block;
+  font-style: italic;
+  color: #e0c991;
+}
+
+.lede {
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 0.5vw + 1rem, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: #ece6d6;
+}
+.body {
+  margin-top: 0.9rem;
+  max-width: 31rem;
+  font-size: clamp(0.95rem, 0.3vw + 0.9rem, 1.0625rem);
+  line-height: 1.6;
+  color: rgba(236, 230, 214, 0.76);
+}
+
+.actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+@media (min-width: 480px) {
+  .actions {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.heroCta {
+  height: 3.25rem;
+  padding: 0 1.75rem;
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- motion */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+  }
+  .artImg {
+    animation: settle 2600ms cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  /* A slight parallax: the landscape drifts slower than the page as it scrolls away. */
+  @supports (animation-timeline: view()) {
+    .art {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.045);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(18%);
+  }
+}

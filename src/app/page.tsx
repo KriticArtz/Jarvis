@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, MessageCircle, Play, Target, TrendingUp } from "lucide-react";
 import { brand } from "@/config/brand";
-import { Logo, LogoMark, Wordmark } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { PERSONALITY_OPTIONS } from "@/lib/personalization";
 import { Reveal } from "@/components/marketing/landing/reveal";
 import { delay } from "@/components/marketing/landing/parts";
-import { HeroScene } from "@/components/marketing/landing/hero-scene";
 import { ContextScene } from "@/components/marketing/landing/context-scene";
 import { ActionScene } from "@/components/marketing/landing/action-scene";
 import { SmsScene } from "@/components/marketing/landing/sms-scene";
@@ -16,6 +15,8 @@ import { BiggerPictureScene } from "@/components/marketing/landing/bigger-pictur
 import { PersonalityScene } from "@/components/marketing/landing/personality-scene";
 import { CompareScene } from "@/components/marketing/landing/compare-scene";
 import { AppearanceToggle, appearanceBootScript } from "@/components/marketing/landing/appearance-toggle";
+import { SiteNav } from "@/components/marketing/hero/site-nav";
+import { AscentHero } from "@/components/marketing/hero/ascent-hero";
 
 export const metadata: Metadata = { title: { absolute: `${brand.name} — ${brand.tagline}` }, alternates: { canonical: "/" } };
 
@@ -52,9 +53,10 @@ function DemoNudge({ text }: { text: string }) {
 }
 
 /**
- * Public landing page. The header and hero are always Arovenna's dark forest;
- * the sections that explain the product are warm ivory by default (the
- * visitor can switch them with the toggle, remembered in this browser).
+ * Public landing page. The navigation and hero are Arovenna's moonlit forest
+ * (src/components/marketing/hero); the sections that explain the product are
+ * warm ivory by default (the visitor can switch them with the toggle in the
+ * footer, remembered in this browser).
  * Product name and taglines come from src/config/brand.ts.
  */
 export default function LandingPage() {
@@ -66,62 +68,24 @@ export default function LandingPage() {
         <style>{`.landing .r{opacity:1!important;transform:none!important}.landing .typing{display:none}`}</style>
       </noscript>
 
-      <header data-mode="dark" className="landing landing-header sticky top-0 z-30 border-b border-hairline bg-background/80 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label={`${brand.name} home`}>
-            <LogoMark className="size-8" />
-            <Wordmark className="hidden h-[11px] text-foreground sm:block" />
-          </Link>
-          <nav className="flex items-center gap-1.5 sm:gap-2" aria-label="Main">
-            <AppearanceToggle />
-            <span className="hidden sm:block">
-              <ButtonLink href="/login" variant="ghost" size="sm" className="text-foreground">
-                Log in
-              </ButtonLink>
-            </span>
-            <ButtonLink href="/demo" size="sm" className="h-10 sm:h-9">
-              Try the Demo
-            </ButtonLink>
-          </nav>
-        </div>
-      </header>
+      {/* Navigation and hero: the Arovenna redesign, phase 1 (src/components/marketing/hero). */}
+      <SiteNav />
 
       <main>
-        {/* 1 — Hero: always forest */}
-        <section data-mode="dark" className="landing landing-hero relative" aria-labelledby="hero-title">
-          <div aria-hidden className="grid-fade pointer-events-none absolute inset-x-0 top-0 h-[720px]" />
-          <Reveal threshold={0} className="relative mx-auto max-w-6xl px-5 pb-16 pt-8 text-center sm:px-8 sm:pt-14 md:pb-24 md:pt-16">
-            <p className="r text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-ink">Your {brand.category}</p>
-            <h1 id="hero-title" className="r mx-auto mt-4 max-w-4xl text-[44px] leading-[1.02] sm:text-[72px] md:text-[88px]" style={delay(80)}>
-              Turn what you want to do into what you <span className="text-gradient">actually</span> do.
-            </h1>
-            <p className="r mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[20px]" style={delay(160)}>
-              Tell it what you&apos;re trying to accomplish. {brand.name} understands your calendar, goals, and routines — it helps you plan your time, checks
-              in when it matters, and helps you actually follow through.
-            </p>
-            <div className="r mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={delay(240)}>
-              {/* The one place gold is a fill: the primary conversion. */}
-              <ButtonLink href="/demo" size="lg" className="landing-cta w-full sm:w-auto">
-                <Play className="size-4 fill-current" aria-hidden /> Try the Demo
-              </ButtonLink>
-            </div>
-            <p className="r mt-4 text-[13.5px] text-muted" style={delay(300)}>
-              No sign-up needed.{" "}
-              <Link href="/signup" className="font-medium text-foreground underline-offset-4 hover:underline">
-                Or create your account
-              </Link>
-            </p>
-            <HeroScene />
-          </Reveal>
-        </section>
+        {/* 1 — Hero */}
+        <AscentHero />
 
-        {/* 2 — The difference */}
-        <CompareScene />
+        {/* 2 — The difference ("Our Philosophy" in the bar) */}
+        <div id="philosophy" className="scroll-mt-24">
+          <CompareScene />
+        </div>
 
         <Thread label="It starts with context" />
 
-        {/* 3 — Context */}
-        <ContextScene />
+        {/* 3 — Context ("The Platform" in the bar) */}
+        <div id="platform" className="scroll-mt-24">
+          <ContextScene />
+        </div>
 
         <Thread label="Then it acts" />
 
@@ -209,6 +173,8 @@ export default function LandingPage() {
               <Link href="/signup" className="hover:text-foreground hover:underline">
                 Sign up
               </Link>
+              {/* Light / dark for the sections below the hero (moved here from the old header). */}
+              <AppearanceToggle />
             </span>
           </div>
           <LegalLinks className="border-t border-hairline pt-5 text-[13.5px] [&_ul]:justify-start" />
