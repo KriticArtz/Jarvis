@@ -84,7 +84,7 @@ export function EventDetailsView({
       <div className="flex items-start gap-3">
         <span className="mt-2 size-3.5 shrink-0 rounded-[5px]" style={{ background: color }} aria-hidden />
         <div className="min-w-0">
-          <h2 className="break-words text-[22px] font-bold leading-tight">{event.title}</h2>
+          <h2 className="type-display break-words text-[26px] leading-tight">{event.title}</h2>
           {event.tentative ? <p className="mt-0.5 text-[13px] text-muted">Tentative</p> : null}
         </div>
       </div>

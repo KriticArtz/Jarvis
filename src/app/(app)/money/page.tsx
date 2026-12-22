@@ -17,7 +17,7 @@ import { TransactionList } from "@/components/money/transactions";
 import { AccountsSection } from "@/components/money/accounts";
 import { ConnectBankButton } from "@/components/money/connect-bank";
 
-export const metadata: Metadata = { title: "Money" };
+export const metadata: Metadata = { title: "Finances" };
 
 /**
  * Money: the financial command center. Where you are (overview, this month),
@@ -44,7 +44,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
 
   return (
     <>
-      <PageHeader title="Money" subtitle="Your financial life, understood in one place." />
+      <PageHeader title="Finances" subtitle="Your financial life, understood in one place. Read-only, from accounts you connect." />
       <MoneyNav />
 
       <div className="flex flex-col gap-14">

@@ -16,7 +16,6 @@ import { Check, CalendarPlus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { uuid } from "@/lib/validation/schemas";
 import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/card";
-import { ProgressBar } from "@/components/ui/progress-bar";
 import { LogProgressForm } from "@/components/goals/log-progress-form";
 import { DeleteProgressButton, GoalStatusActions } from "@/components/goals/goal-actions";
 import { EditGoal } from "@/components/goals/edit-goal";

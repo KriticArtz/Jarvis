@@ -16,7 +16,7 @@ export const brand = {
    * (Twilio console) must match it before live texts go out.
    */
   smsBrandName: NAME,
-  tagline: "Your AI should know your life.",
+  tagline: "Your Life. In Alignment.",
   /** The product category, used on the landing page and in metadata. */
   category: "AI accountability partner",
   /** The core promise, phrased in different ways across the landing page. */

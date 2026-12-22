@@ -52,7 +52,7 @@ export function ClimbPanel({ climb, href = "/progress", className, children }: {
           </div>
           {children}
         </div>
-        <div className="rounded-tile bg-[color-mix(in_oklab,var(--surface-raised)_78%,transparent)] p-3.5 backdrop-blur-md">
+        <div className="rounded-tile bg-[color-mix(in_oklab,var(--surface-raised)_52%,transparent)] p-3.5 shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur-[6px]">
           <div className="mb-2.5 flex items-baseline justify-between gap-3 text-[13px]">
             <span className="font-semibold">
               <span className="type-num">{climb.activeDays}</span> active {climb.activeDays === 1 ? "day" : "days"} <span className="font-normal text-muted">in the last 4 weeks</span>

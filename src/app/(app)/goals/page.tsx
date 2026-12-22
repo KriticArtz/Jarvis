@@ -12,7 +12,7 @@ import { Badge, EmptyState, PageHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { TabLinks } from "@/components/ui/tab-links";
 import { GoalsToolbar } from "@/components/goals/new-goal-panel";
-import { CategoryTile, categoryIcon } from "@/components/goals/category";
+import { CategoryIcon, CategoryTile } from "@/components/goals/category";
 import { Mountain } from "@/components/brand/mountain";
 import { cn } from "@/lib/cn";
 
@@ -96,7 +96,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/goals">) {
             {ideas.map((t) => (
               <li key={t.label}>
                 <Link href="/goals?new=1" scroll={false} className="inline-flex h-10 items-center gap-2 rounded-full bg-surface-raised px-4 text-[14px] font-medium shadow-card hover:bg-surface-2">
-                  <IdeaIcon category={t.category} />
+                  <CategoryIcon category={t.category} className="size-4 text-gold-ink" aria-hidden />
                   {t.label}
                 </Link>
               </li>
@@ -161,9 +161,4 @@ function GoalCard({ goal, rank, s, today, next }: { goal: Goal; rank: number | n
       ) : null}
     </Link>
   );
-}
-
-function IdeaIcon({ category }: { category: string }) {
-  const Icon = categoryIcon(category);
-  return <Icon className="size-4 text-gold-ink" aria-hidden />;
 }

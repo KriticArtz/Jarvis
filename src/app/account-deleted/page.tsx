@@ -13,7 +13,7 @@ export default function AccountDeletedPage() {
       </header>
       <main className="flex flex-1 items-start justify-center px-5 pb-16 pt-6 sm:items-center sm:pt-0">
         <div className="w-full max-w-[420px] animate-rise rounded-[32px] bg-surface p-8 text-center shadow-lift">
-          <h1 className="text-[26px] font-bold leading-tight">Your account has been deleted</h1>
+          <h1 className="type-display text-[32px] leading-tight">Your account has been deleted</h1>
           <p className="mt-3 leading-relaxed text-muted">
             Your {brand.name} account and all of its data have been permanently removed. Thanks for giving it a try.
           </p>
