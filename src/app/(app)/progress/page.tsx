@@ -98,7 +98,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
       <ProgressNav />
       <PageHeader title="Progress" subtitle="What you've actually done, and where it's taking you." action={<TabLinks label="Range" items={tabs} />} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section aria-labelledby="follow-title" className="flex flex-col items-center justify-center gap-4 rounded-panel bg-surface-raised p-6 text-center shadow-card">
           <h2 id="follow-title" className="type-eyebrow">
             Follow-through {rangeLabel}
@@ -121,7 +121,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         <Stat label="Active goals" value={String(active.length)} />
       </section>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="trend-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <h2 id="trend-title" className="type-eyebrow mb-4">
             Consistency · active days per {range === "year" ? "month" : "week"}
@@ -154,7 +154,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         </section>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="habits-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <h2 id="habits-title" className="type-eyebrow mb-4">
             Habit consistency

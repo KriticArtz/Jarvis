@@ -1,10 +1,46 @@
 # Arovenna mobile (iOS + Android)
 
-A small Expo (React Native) companion app whose only job is health data: it
-signs in with the user's existing Arovenna account, reads **Apple Health**
-(HealthKit, iOS) or **Health Connect** (Android) with the user's permission,
-and syncs daily totals and workout summaries to the existing Arovenna backend.
-Everything else stays in the web app.
+The Arovenna app for phones: a **native shell around the same redesigned app
+as the desktop**, so every feature ships once for every platform. The native
+layer does what a browser can't:
+
+- **Sign-in** with the user's Arovenna account, branded and native. The
+  session lives in the iOS Keychain / Android Keystore (`expo-secure-store`).
+- **The app itself** (Today, Goals, Plan, Advisor, Health, Finances, Progress,
+  Notifications, Settings) in a full-screen web view, signed in through a
+  one-time web session (see "Signing in the web view").
+- **Health sync**: reads **Apple Health** (HealthKit, iOS) or **Health
+  Connect** (Android) with the user's permission and syncs daily totals and
+  workout summaries to the backend. Opened natively from Health → "Health sync
+  on this phone", which only appears inside the app.
+- Android back button, pull to refresh, and links to other sites open in the
+  system browser.
+
+## Screens
+
+| Screen | File | States |
+|---|---|---|
+| Sign in | `src/screens/SignInScreen.tsx` | idle, signing in, wrong password, offline; links to sign-up and password reset on the web |
+| App | `src/screens/AppScreen.tsx` | branded loading, loaded, offline / server error with retry |
+| Health sync | `src/screens/HealthScreen.tsx` | loading, not supported, not connected, syncing, connected, needs attention, status unavailable |
+
+Colours and the emblem match the web app (`src/ui/theme.ts`, `src/ui/brand.tsx`).
+
+## Signing in the web view
+
+The native refresh token is never handed to the web view (both sides rotating
+one refresh token would sign the user out). Instead:
+
+```
+native session ──POST /api/native/web-session (Bearer access token, { next })──▶ server
+server: verify token → admin.generateLink(magiclink) → { path: "/auth/callback?token_hash=…&type=magiclink&next=/dashboard" }
+web view loads that path → /auth/callback verifies it once → its own web session → /dashboard
+```
+
+No email is sent; the token is one-time and short-lived. If the web session
+later ends (`/login`), the shell hands over again (up to 3 times). Logging out
+in the app lands on `/`, which signs the phone out too. Routing rules are pure
+and tested: `src/shell/routes.ts`.
 
 ## What it reads (read-only)
 
@@ -50,7 +86,7 @@ App opens / returns to foreground (≥30 min since last sync)
 cd mobile
 cp .env.example .env          # public values only — see the file
 npm install
-npx expo install --fix        # align native module versions with the Expo SDK
+npx expo install --fix        # align native module versions (incl. react-native-webview, react-native-svg) with the Expo SDK
 npx expo prebuild             # generates ios/ and android/ (gitignored)
 npx expo run:ios              # needs macOS + Xcode, and a real iPhone for Health data
 npx expo run:android          # needs Android Studio; Health Connect on Android 8+

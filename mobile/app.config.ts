@@ -1,7 +1,8 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /**
- * Arovenna iOS/Android app. Health access is READ-ONLY and limited to the five
+ * Arovenna iOS/Android app: a native shell (sign-in, health sync) around the
+ * same redesigned app as the desktop, shown in a web view. Health access is READ-ONLY and limited to the five
  * data types Arovenna uses (steps, active energy, distance, sleep, workouts).
  *
  * Set the bundle id / package name to identifiers you own before the first
@@ -15,12 +16,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: "0.1.0",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
+  // The approved emblem on brand forest (generated from src/app/(app)/icon.svg).
+  icon: "./assets/icon.png",
+  backgroundColor: "#0b1913",
   ios: {
     bundleIdentifier: process.env.JARVIS_IOS_BUNDLE_ID ?? "com.jarvis.app",
     supportsTablet: false,
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#10261c" },
     package: process.env.JARVIS_ANDROID_PACKAGE ?? "com.jarvis.app",
     // Health Connect: read-only, exactly the five types Arovenna uses.
     permissions: [

@@ -19,6 +19,7 @@ import { ProgressRing, ProgressBar } from "@/components/ui/progress-bar";
 import { Badge, PageHeader } from "@/components/ui/card";
 import { HealthLogForm } from "@/components/health/log-form";
 import { HealthEntryList } from "@/components/health/entry-list";
+import { NativeHealthLink } from "@/components/health/native-health-link";
 import { IntegrationList } from "@/components/brand/integration-list";
 import { buttonClass } from "@/components/ui/button";
 
@@ -126,7 +127,7 @@ export default async function HealthPage() {
         </p>
       </section>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="sleep-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <div className="mb-4 flex items-baseline justify-between gap-3">
             <h2 id="sleep-title" className="type-eyebrow flex items-center gap-2">
@@ -147,7 +148,7 @@ export default async function HealthPage() {
         </section>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="recovery-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <div className="mb-4 flex items-baseline justify-between gap-3">
             <h2 id="recovery-title" className="type-eyebrow flex items-center gap-2">
@@ -218,7 +219,7 @@ export default async function HealthPage() {
         </section>
       ) : null}
 
-      <div id="log" className="grid scroll-mt-24 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div id="log" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section aria-labelledby="log-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 id="log-title" className="type-eyebrow">
@@ -270,6 +271,7 @@ export default async function HealthPage() {
       </section>
 
       <section id="connections" aria-labelledby="sources-title" className="scroll-mt-24 rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
+        <NativeHealthLink />
         <HealthSettings sources={sources} isDemo={isDemo} />
         <h3 id="sources-title" className="type-eyebrow mb-3 mt-6">
           More sources

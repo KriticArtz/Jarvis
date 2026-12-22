@@ -84,7 +84,7 @@ export default async function PeriodReviewPage({ searchParams }: PageProps<"/pro
         ) : null}
       </nav>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section aria-labelledby="ft-title" className="flex flex-col items-center justify-center gap-4 rounded-panel bg-surface-raised p-6 text-center shadow-card">
           <h2 id="ft-title" className="type-eyebrow">
             Follow-through
@@ -110,7 +110,7 @@ export default async function PeriodReviewPage({ searchParams }: PageProps<"/pro
         </section>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="focus-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
           <h2 id="focus-title" className="type-eyebrow mb-3">
             Where your effort went

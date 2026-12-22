@@ -49,4 +49,6 @@ export const api = {
   report: (provider: HealthProvider, issue: "permission_denied" | "sync_failed") =>
     call<{ reported: boolean }>("/api/integrations/fitness/status", { method: "POST", body: { provider, issue } }),
   disconnect: (provider: HealthProvider) => call<{ disconnected: boolean }>("/api/integrations/fitness/disconnect", { method: "POST", body: { provider } }),
+  /** A one-time path on the site that signs the web view in as the same user (its own web session). */
+  webSession: (next: string) => call<{ path: string }>("/api/native/web-session", { method: "POST", body: { next } }),
 };

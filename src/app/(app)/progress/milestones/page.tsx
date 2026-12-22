@@ -35,7 +35,7 @@ export default async function MilestonesPage() {
       <ProgressNav />
       <PageHeader title="Milestones" subtitle="The moments worth keeping on the way up." />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="trail-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-7">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 id="trail-title" className="type-eyebrow">
@@ -76,7 +76,7 @@ export default async function MilestonesPage() {
                       <Icon className="size-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium">{c.title}</p>
+                      <p className="text-[14px] font-medium leading-snug">{c.title}</p>
                       <p className="text-[12.5px] text-muted">{c.detail}</p>
                     </div>
                     <SaveCandidate kind={c.kind} title={c.title} goalId={c.goalId} />
