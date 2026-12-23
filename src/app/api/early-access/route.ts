@@ -44,7 +44,10 @@ export async function POST(request: NextRequest) {
   if (parsed.data[HONEYPOT_FIELD]) return NextResponse.json({ ok: true });
 
   const ip = clientIp(request.headers);
-  if (!(await verifyTurnstile(parsed.data.turnstileToken, ip))) return error(EARLY_ACCESS_ERRORS.verification, 400);
+  const expectedHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!(await verifyTurnstile({ token: parsed.data.turnstileToken, ip, expectedHost }))) {
+    return error(EARLY_ACCESS_ERRORS.verification, 400);
+  }
 
   const result = await registerSignup(parsed.data, ip);
   if (result === "rate_limited") return error(EARLY_ACCESS_ERRORS.rateLimited, 429);

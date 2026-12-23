@@ -19,21 +19,53 @@ export function hashIp(ip: string, secret: string): string {
   return createHmac("sha256", secret).update(`waitlist-ip:${ip}`).digest("hex");
 }
 
-/** Verify a Cloudflare Turnstile token. Returns true when Turnstile isn't configured. */
-export async function verifyTurnstile(token: string | null | undefined, ip: string): Promise<boolean> {
+export const TURNSTILE_ACTION = "early-access";
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+/** Cloudflare's published test secrets always answer for hostname "example.com". */
+function isTurnstileTestSecret(secret: string): boolean {
+  return /^[123]x0{22,}A{2}$/.test(secret);
+}
+
+let warnedTurnstileMissing = false;
+
+export interface TurnstileCheck {
+  token: string | null | undefined;
+  ip: string;
+  /** Host the visitor submitted from (the request's Host header), checked against Cloudflare's answer. */
+  expectedHost: string | null;
+}
+
+/**
+ * Verify a Cloudflare Turnstile token server-side (siteverify). The token must
+ * be valid, unused, for this form's action and issued on this site's host.
+ * Fails closed on any error. Returns true only when Turnstile isn't configured,
+ * in which case the honeypot and rate limits still apply.
+ */
+export async function verifyTurnstile({ token, ip, expectedHost }: TurnstileCheck, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   const secret = turnstileSecretKey();
-  if (!secret) return true;
-  if (!token) return false;
+  if (!secret) {
+    if (!warnedTurnstileMissing && process.env.VERCEL_ENV === "production") {
+      warnedTurnstileMissing = true;
+      logWarn("waitlist", "Turnstile is not configured: early-access form relies on honeypot and rate limits only");
+    }
+    return true;
+  }
+  if (!token || token.length > 2048) return false;
   try {
     const body = new URLSearchParams({ secret, response: token });
     if (ip !== "unknown") body.set("remoteip", ip);
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body,
-      signal: AbortSignal.timeout(5000),
-    });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
+    const res = await fetchImpl(TURNSTILE_VERIFY_URL, { method: "POST", body, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean; action?: string; hostname?: string; "error-codes"?: string[] };
+    if (data.success !== true) {
+      logWarn("waitlist", "turnstile rejected a submission", { errors: data["error-codes"] ?? [] });
+      return false;
+    }
+    if (isTurnstileTestSecret(secret)) return true;
+    if (data.action !== TURNSTILE_ACTION) return false;
+    const host = expectedHost?.split(":")[0]?.toLowerCase();
+    return !host || data.hostname?.toLowerCase() === host;
   } catch (err) {
     logWarn("waitlist", "turnstile verification failed", { message: (err as Error).message });
     return false;
