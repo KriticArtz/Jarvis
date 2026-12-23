@@ -639,4 +639,49 @@ begin
 end $$;
 drop table user_fk_tables;
 
+-- Early-access waitlist: server-only. Public roles can't read, write or call it.
+do $$
+declare
+  role_name text;
+begin
+  foreach role_name in array array['anon', 'authenticated'] loop
+    if has_table_privilege(role_name, 'public.waitlist_signups', 'SELECT')
+       or has_table_privilege(role_name, 'public.waitlist_signups', 'INSERT')
+       or has_table_privilege(role_name, 'public.waitlist_attempts', 'SELECT') then
+      raise exception '% can access waitlist tables', role_name;
+    end if;
+    if has_function_privilege(role_name, 'public.waitlist_register(text, text, text, text, text, integer, interval, integer, interval)', 'EXECUTE')
+       or has_function_privilege(role_name, 'public.waitlist_trend(text, text, integer)', 'EXECUTE') then
+      raise exception '% can execute waitlist functions', role_name;
+    end if;
+  end loop;
+end $$;
+
+-- Register, de-duplicate (case-insensitive) and rate-limit per IP hash.
+do $$
+declare
+  results text[] := array[]::text[];
+begin
+  results := results || public.waitlist_register(' Wait@Example.com ', 'Ann', 'consent', 'hero', 'iphash-test-000001');
+  results := results || public.waitlist_register('wait@example.com', '', 'consent', 'nav', 'iphash-test-000001');
+  results := results || public.waitlist_register('w2@example.com', null, 'consent', 'nav', 'iphash-test-000001');
+  results := results || public.waitlist_register('w3@example.com', null, 'consent', 'nav', 'iphash-test-000001');
+  results := results || public.waitlist_register('w4@example.com', null, 'consent', 'nav', 'iphash-test-000001');
+  results := results || public.waitlist_register('w5@example.com', null, 'consent', 'nav', 'iphash-test-000001');
+  results := results || public.waitlist_register('w5@example.com', null, 'consent', 'nav', 'iphash-test-000002');
+  if results <> array['joined', 'duplicate', 'joined', 'joined', 'joined', 'rate_limited', 'joined'] then
+    raise exception 'waitlist_register returned %', results;
+  end if;
+  if (select count(*) from public.waitlist_signups) <> 5 then raise exception 'waitlist rows wrong'; end if;
+  if (select first_name from public.waitlist_signups where email = 'wait@example.com') <> 'Ann' then
+    raise exception 'duplicate signup overwrote the original';
+  end if;
+  if (select sum(signups) from public.waitlist_trend('day', 'UTC', 30)) <> 5
+     or (select count(*) from public.waitlist_trend('week', 'America/New_York', 12)) <> 12 then
+    raise exception 'waitlist_trend wrong';
+  end if;
+end $$;
+delete from public.waitlist_signups;
+delete from public.waitlist_attempts;
+
 select 'RLS checks passed' as result;
