@@ -1,0 +1,58 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: 1.5rem 1.25rem 2rem;
+  color: #ece6d6;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, rgba(216, 190, 128, 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 85% 110%, rgba(40, 92, 70, 0.45), transparent 70%),
+    linear-gradient(180deg, #0f241b 0%, #0b1913 60%, #08130e 100%);
+}
+
+.header {
+  width: 100%;
+  max-width: 72rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  color: #ece6d6;
+}
+
+.demo {
+  color: #ece6d6;
+  font-size: 0.9rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 190, 128, 0.4);
+  text-decoration: none;
+}
+
+.demo:hover {
+  border-color: #d8be80;
+}
+
+.card {
+  align-self: center;
+  width: 100%;
+  max-width: 32rem;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(216, 190, 128, 0.2);
+  background: rgba(11, 25, 19, 0.6);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: rgba(236, 230, 214, 0.55);
+}

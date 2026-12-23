@@ -254,3 +254,19 @@ export function resendApiBaseUrl(): string {
 export function designPreviewEnabled(): boolean {
   return process.env.NODE_ENV !== "production" || read("DESIGN_PREVIEW") === "true";
 }
+
+/**
+ * Emails allowed to open the owner-only waitlist dashboard (comma-separated,
+ * case-insensitive). Unset means nobody can open it.
+ */
+export function waitlistOwnerEmails(): string[] {
+  return (read("WAITLIST_OWNER_EMAILS") ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Cloudflare Turnstile secret for the early-access form. Optional: without it the form relies on the honeypot and rate limits. */
+export function turnstileSecretKey(): string | undefined {
+  return read("TURNSTILE_SECRET_KEY");
+}
