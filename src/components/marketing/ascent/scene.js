@@ -259,15 +259,21 @@ function terrainMesh(half, res, drop, inner) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = height(x, z, half === DETAIL_HALF);
     if (inner && Math.max(Math.abs(x), Math.abs(z)) < inner - 40) y -= drop; p.setY(i, y); }
-  g.computeVertexNormals(); bakeAO(g); return new THREE.Mesh(g, terrainMaterial());
+  g.computeVertexNormals(); bakeAO(g);
+  if (inner) {   // the finer mesh covers the middle: drop the hidden triangles instead of drawing them twice
+    const I = g.index.array, keep = [], inside = (v) => Math.max(Math.abs(p.getX(v)), Math.abs(p.getZ(v))) < inner - 80;
+    for (let t = 0; t < I.length; t += 3) if (!(inside(I[t]) && inside(I[t + 1]) && inside(I[t + 2]))) keep.push(I[t], I[t + 1], I[t + 2]);
+    g.setIndex(keep);
+  }
+  return new THREE.Mesh(g, terrainMaterial());
 }
-const detailMesh = terrainMesh(DETAIL_HALF, PHONE ? 420 : 760, 0, 0); detailMesh.castShadow = detailMesh.receiveShadow = true; scene.add(detailMesh);
-const nearMesh = terrainMesh(NEAR.half, PHONE ? 360 : 520, 14, DETAIL_HALF); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
+const detailMesh = terrainMesh(DETAIL_HALF, PHONE ? 340 : 600, 0, 0); detailMesh.castShadow = detailMesh.receiveShadow = true; scene.add(detailMesh);
+const nearMesh = terrainMesh(NEAR.half, PHONE ? 320 : 440, 14, DETAIL_HALF); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
 const farMesh = terrainMesh(FAR.half, PHONE ? 220 : 300, 30, NEAR.half); scene.add(farMesh);
 
 // instanced boulders on the scree and talus near the climb: lit, shadowed, wearing the same rock and snow
 (() => {
-  const geo = new THREE.IcosahedronGeometry(1, 2), pp = geo.attributes.position;
+  const geo = new THREE.IcosahedronGeometry(1, 1), pp = geo.attributes.position;
   for (let i = 0; i < pp.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(pp, i); const k = .75 + .5 * vnoise(v.x * 2.1 + 3, v.y * 2.3 + v.z * 1.7); v.multiplyScalar(k).multiply(new THREE.Vector3(1, .62, .9)); pp.setXYZ(i, v.x, v.y, v.z); }
   geo.computeVertexNormals(); geo.setAttribute("aAO", new THREE.BufferAttribute(new Float32Array(pp.count).fill(.85), 1));
   const N = PHONE ? 500 : 1100, mesh = new THREE.InstancedMesh(geo, terrainMaterial(), N), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
