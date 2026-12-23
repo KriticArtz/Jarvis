@@ -1,4 +1,4 @@
-// Arovenna landing page: the 3D environment behind the whole page, built from real alpine elevation data.
+// Arovenna landing page: the 3D environment: a real alpine environment behind the whole page.
 // Terrain is built from public elevation data (an alpine massif and the ranges around it), lit by a shadow-casting
 // moon or sun with physically based materials. Scroll gives a story position t (0..1); everything is a pure function
 // of t, the theme blend and a slow clock for drifting cloud, so scrolling back up replays the journey in reverse.
@@ -44,13 +44,19 @@ function metres(x, z) {
   return near + (far - near) * k;
 }
 const EX = 1.25;   // a little vertical drama, as a long lens gives
-function height(x, z) {
+function height(x, z, fine) {
   const m = metres(x, z), y = (m - 1500) / 2 * EX;
   // sub-grid detail on the steep ground: crags, buttresses and gullies that the survey grid is too coarse to hold
   const d = 14, gx = metres(x + d, z) - metres(x - d, z), gz = metres(x, z + d) - metres(x, z - d);
   const steep = Math.min(1, Math.max(0, (Math.hypot(gx, gz) / (4 * d) - .35) / .6));
   const hi = Math.min(1, Math.max(0, (y - 200) / 600));
-  return y + (26 * (ridged(x / 110, z / 110, 4) - .42) + 12 * (ridged(x / 38, z / 38, 3) - .42)) * steep * hi + 4 * (ridged(x / 70, z / 70, 2) - .45) * hi;
+  let h = y + (26 * (ridged(x / 110, z / 110, 4) - .42) + 12 * (ridged(x / 38, z / 38, 3) - .42)) * steep * hi + 4 * (ridged(x / 70, z / 70, 2) - .45) * hi;
+  if (fine) {
+    // close to the climb: fractures, ledges where the strata outcrop, and sharper crests
+    const f = ridged(x / 13, z / 13, 2), band = h / 7 + vnoise(x / 40, z / 40) * 2.2, ledge = band - Math.floor(band);
+    h += (3.2 * (f - .45) + 2.6 * (ledge * ledge - .33)) * steep * hi + 1.4 * (ridged(x / 22, z / 22, 2) - .45) * hi;
+  }
+  return h;
 }
 const SUMMIT_Y = height(0, 0);
 
@@ -90,84 +96,143 @@ scene.add(key, key.target);
 const hemi = new THREE.HemisphereLight(0x1d3b30, 0x050a08, 1); scene.add(hemi);
 
 // ---------------------------------------------------------------- terrain material (physically based, with procedural rock, scree, snow, forest)
-// photo-scanned surface detail (Poly Haven, CC0): cliff strata, cracked rock, snow, alpine meadow with stones
+// Photo-scanned surfaces (Poly Haven, CC0), triplanar-mapped so steep faces never stretch:
+//   cliff strata + cracked granite (luminance and normals, tinted to alpine gneiss), grey scree, wind-packed snow,
+//   alpine grass, a meadow-with-stones aerial scan for distance, and lichen/moss for sparse high vegetation.
+// The same geography wears two seasons: winter (dark appearance) and summer (light appearance), blended by uTheme.
 const TL = new THREE.TextureLoader();
-async function tex(url, srgb) { const t = await TL.loadAsync(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; }
-const [TLUM, TCLIFFN, TROCKN, TMEADOW] = await Promise.all([tex(assets + "tex-lum.jpg"), tex(assets + "tex-cliff-n.jpg"), tex(assets + "tex-rock-n.jpg"), tex(assets + "tex-meadow.jpg", true)]);
-Object.assign(U, { tLum: { value: TLUM }, tCliffN: { value: TCLIFFN }, tRockN: { value: TROCKN }, tMeadow: { value: TMEADOW } });
+async function tex(url, srgb) { const t = await TL.loadAsync(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; }
+const TEX = Object.fromEntries(await Promise.all([
+  ["tLum", "tex-lum.jpg"], ["tCliffN", "tex-cliff-n.jpg"], ["tRockN", "tex-rock-n.jpg"], ["tScree", "tex-scree.jpg", 1], ["tScreeN", "tex-scree-n.jpg"],
+  ["tSnowN", "tex-snow-n.jpg"], ["tGrass", "tex-grass.jpg", 1], ["tGrassN", "tex-grass-n.jpg"], ["tMeadow", "tex-meadow.jpg", 1], ["tMoss", "tex-moss.jpg", 1],
+].map(async ([k, f, s]) => [k, await tex(assets + f, s)])));
+for (const [k, t] of Object.entries(TEX)) U[k] = { value: t };
 
-// terrain material: physically based, triplanar-mapped scans blended by altitude, slope and exposure
+const TERRAIN_GLSL = /* glsl */`
+  uniform sampler2D tLum, tCliffN, tRockN, tScree, tScreeN, tSnowN, tGrass, tGrassN, tMeadow, tMoss; uniform vec3 uLamp; uniform float uLampOn;
+  varying float vAO; varying vec3 vW; varying vec3 vNw;
+  vec3 TW; float camD;
+  vec4 tri(sampler2D t, float s){ return texture2D(t, vW.zy/s)*TW.x + texture2D(t, vW.xz/s)*TW.y + texture2D(t, vW.xy/s)*TW.z; }
+  vec4 triMix(sampler2D t, float s){ return mix(tri(t, s), tri(t, s*4.7), .4); }          // two scales: no visible tiling
+  vec3 triN(sampler2D t, float s){
+    vec3 a = texture2D(t, vW.zy/s).xyz*2.-1., b = texture2D(t, vW.xz/s).xyz*2.-1., c = texture2D(t, vW.xy/s).xyz*2.-1.;
+    return vec3(0., a.y, a.x)*TW.x + vec3(b.x, 0., b.y)*TW.y + vec3(c.x, c.y, 0.)*TW.z;
+  }
+  float cloudShadow(vec3 p){                                                                 // moving shadows of the cloud layer
+    vec2 q = p.xz / 2600. + uLightDir.xz * .25 + vec2(uTime * .0035, uTime * .0015);
+    vec2 w = vec2(fbm(q*.7 + 3.1), fbm(q*.7 - 5.2)) - .5; q += w * 1.3;
+    return smoothstep(.5, .72, fbm(q) * .7 + fbm(q*2.6 + 11.) * .3);
+  }
+`;
 function terrainMaterial() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, metalness: 0 });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = "attribute float aAO; varying float vAO; varying vec3 vW; varying vec3 vNw;\n" + sh.vertexShader.replace("#include <project_vertex>",
-      "#include <project_vertex>\n vW = (modelMatrix * vec4(transformed,1.)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal); vAO = aAO;");
-    sh.fragmentShader = GLSL_COMMON + `
-      uniform sampler2D tLum, tCliffN, tRockN, tMeadow; uniform vec3 uLamp; uniform float uLampOn;
-      varying float vAO; varying vec3 vW; varying vec3 vNw;
-      vec3 TW; float camD;
-      // triplanar sample; strata run horizontally on both vertical projections
-      vec4 tri(sampler2D t, float s){ return texture2D(t, vW.zy/s)*TW.x + texture2D(t, vW.xz/s)*TW.y + texture2D(t, vW.xy/s)*TW.z; }
-      vec4 tri2(sampler2D t, float s){ return mix(tri(t, s), tri(t, s*4.3), .45); }   // two scales break up tiling
-      vec3 triN(sampler2D t, float s){
-        vec3 a = texture2D(t, vW.zy/s).xyz*2.-1., b = texture2D(t, vW.xz/s).xyz*2.-1., c = texture2D(t, vW.xy/s).xyz*2.-1.;
-        return vec3(0., a.y, a.x)*TW.x + vec3(b.x, 0., b.y)*TW.y + vec3(c.x, c.y, 0.)*TW.z;
-      }
-    ` + sh.fragmentShader
+    sh.vertexShader = "uniform float uTheme; attribute float aAO; varying float vAO; varying vec3 vW; varying vec3 vNw;\n" + sh.vertexShader.replace("#include <project_vertex>",
+      `#include <project_vertex>
+      #ifdef USE_INSTANCING
+        transformed.y -= (1. - uTheme) * .5;                      // in winter the boulders are half buried in snow
+        mvPosition = modelViewMatrix * instanceMatrix * vec4(transformed, 1.); gl_Position = projectionMatrix * mvPosition;
+        vW = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz; vNw = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
+      #else
+        vW = (modelMatrix * vec4(transformed,1.)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal);
+      #endif
+      vAO = aAO;`);
+    sh.fragmentShader = GLSL_COMMON + TERRAIN_GLSL + sh.fragmentShader
       .replace("#include <color_fragment>", /* glsl */`#include <color_fragment>
         vec3 Nw = normalize(vNw); float slope = 1. - Nw.y; camD = length(uCam - vW);
         TW = pow(abs(Nw), vec3(5.)); TW /= TW.x + TW.y + TW.z;
         float hm = vW.y*2./1.25 + 1500.;                                     // metres above sea level
-        float n1 = fbm(vW.xz/140.), n2 = fbm(vW.xz/37. + 4.);
-        float lodFar = smoothstep(2500., 7000., camD);
-        vec4 L1 = tri2(tLum, 70.), L2 = tri(tLum, 18.);
-        float cl = mix(L1.r, .5, lodFar*.5), rk = mix(L2.g*.6 + L1.g*.4, .5, lodFar*.5);
-        // rock: grey gneiss and darker amphibolite bands, warm oxidised patches; the scan gives the strata and cracks
-        vec3 rockA = mix(vec3(.36,.35,.33), vec3(.46,.43,.39), n2), rockB = vec3(.25,.25,.24);
-        vec3 rock = mix(rockA, rockB, smoothstep(.5, .75, n1 + (L1.r-.5)*.3));
-        rock = mix(rock, vec3(.46,.37,.28), smoothstep(.62, .8, fbm(vW.xz/60. + 9.))*.35);
-        float cliff = smoothstep(.38, .62, slope + (cl-.5)*.15);
-        vec3 alb = rock * mix(.55 + .95*rk, .5 + 1.0*cl, cliff);
-        // scree fans and talus below the cliffs
-        float scree = (1.-cliff) * smoothstep(.18, .32, slope) * smoothstep(.45, .6, n2 + .1);
-        alb = mix(alb, vec3(.47,.45,.42) * (.7 + .6*rk), scree*.6);
-        // alpine meadow and forest low down, from a scanned meadow, thinning with height
-        vec3 meadow = texture2D(tMeadow, vW.xz/90.).rgb * .55 + texture2D(tMeadow, vW.xz/23.).rgb * .45;
-        meadow = mix(meadow, vec3(dot(meadow, vec3(.33))), .25) * .85;
-        float veg = (1. - smoothstep(2100., 2650., hm + n1*300.)) * (1. - cliff*.9);
-        float trees = (1. - smoothstep(1650., 2150., hm + n1*250.)) * smoothstep(.35, .6, n2 + .1) * (1.-cliff);
-        alb = mix(alb, mix(meadow, vec3(.06,.11,.08) * (.7 + .6*rk), trees), veg);
-        // snow: holds on gentle slopes and in hollows, wind-scoured on ridges, thin on steep faces, with a soft edge
-        float hollow = clamp((vAO - .5) * 2., -1., 1.);
-        float snowLine = 3050. + (n1 - .5)*500. - hollow*220.;
-        float gully = fbm(vec2(vW.x/17. + vW.z/23., vW.y/55.))*.5 + fbm(vec2(vW.z/17. - vW.x/23., vW.y/55. + 5.))*.5;              // couloirs and ribs run downslope
-        float snow = smoothstep(snowLine, snowLine + 350., hm) * smoothstep(.36, .2, slope + (gully-.5)*.22 + (rk-.5)*.08 - hollow*.12);
-        snow = max(snow, smoothstep(3900., 4250., hm) * smoothstep(.5, .32, slope + (gully-.5)*.25 + (cl-.5)*.15) * .9);
-        snow = max(snow, smoothstep(2900., 3300., hm) * smoothstep(.58, .66, gully - hollow*.2) * smoothstep(.75, .45, slope) * .85);   // snow-filled couloirs on steeper faces
-        snow *= smoothstep(.0, .25, snow + (L2.b - .5) * .4);                    // broken edge where rock pokes through
-        alb = mix(alb, vec3(.92,.93,.95) * (.94 + .1*(L2.b-.5)), snow);
-        diffuseColor.rgb = pow(clamp(alb, 0., 1.), vec3(2.2));
-        float vSnow = snow, vCliff = cliff;`)
+        float n1 = fbm(vW.xz/150.), n2 = fbm(vW.xz/41. + 4.), n3 = fbm(vW.xz/9. - 2.);
+        float far = smoothstep(2500., 8000., camD);
+        float hollow = clamp((vAO - .5) * 2., -1., 1.);                       // + open crest, - sheltered hollow
+        vec4 L1 = triMix(tLum, 68.), L2 = tri(tLum, 17.);
+        float cl = mix(L1.r, .5, far*.5), rk = mix(L2.g*.6 + L1.g*.4, .5, far*.5);
+        float gully = fbm(vec2(vW.x/17. + vW.z/23., vW.y/55.))*.5 + fbm(vec2(vW.z/17. - vW.x/23., vW.y/55. + 5.))*.5;
+        // rock: grey gneiss and dark amphibolite bands, a little oxidised; strata and cracks come from the scans
+        vec3 rockA = mix(vec3(.37,.36,.34), vec3(.48,.45,.41), n2), rockB = vec3(.22,.22,.22);
+        vec3 rock = mix(rockA, rockB, smoothstep(.48, .74, n1 + (L1.r-.5)*.35));
+        rock = mix(rock, vec3(.47,.37,.28), smoothstep(.62, .8, fbm(vW.xz/60. + 9.))*.3);
+        rock = mix(rock * vec3(.95,.97,1.), rock * vec3(.8,.85,.9), 1. - uTheme);                 // winter granite reads darker and colder
+        float cliff = smoothstep(.36, .6, slope + (cl-.5)*.16);
+        vec3 alb = rock * mix(.55 + .95*rk, .48 + 1.05*cl, cliff);
+        // scree fans and talus below cliffs
+        float scree = (1.-cliff) * smoothstep(.17, .3, slope) * smoothstep(.42, .62, n2 + (1.-vAO)*.25);
+        vec3 screeC = triMix(tScree, 26.).rgb * vec3(.92,.94,.97);
+        alb = mix(alb, screeC, scree * .85);
+
+        // ---- summer: grass on the gentle lower ground, meadow-with-stones further away, lichen and moss higher up
+        float gentle = 1. - smoothstep(.36, .58, slope + (n3-.5)*.16 + (rk-.5)*.1);
+        float grassLine = 3350. + (n1-.5)*450. - hollow*150.;
+        float grassK = gentle * (1. - smoothstep(grassLine - 150., grassLine + 200., hm)) * (1.-scree*.7);
+        vec3 grassNear = mix(tri(tGrass, 11.).rgb, tri(tGrass, 47.).rgb, .45);
+        vec3 grassFar = mix(tri(tMeadow, 170.).rgb, tri(tMeadow, 731.).rgb, .5);
+        vec3 grass = mix(grassNear, grassFar, smoothstep(600., 3500., camD));
+        { // the scans carry the structure (blades, clumps, stones); an alpine summer palette carries the colour,
+          // since the only CC0 grass scans are late-season and dry. Lush in hollows and low down, drier on crests.
+          float gl = clamp(dot(grass, vec3(.3,.59,.11)) / .13, 0., 2.2);   // scan luminance around 1 (textures arrive linear)
+          gl = mix(gl, .95 + .25*(n2-.5), smoothstep(1500., 7000., camD) * .75);   // far away the scan's pattern would tile: let it settle
+          float lush = clamp(.55 + hollow*.6 - (hm - 2200.)/2600. + (n2-.5)*.5, 0., 1.);
+          vec3 pal = mix(vec3(.46,.46,.22), vec3(.29,.41,.13), lush) * mix(.9, 1.06, n3);
+          grass = mix(grass, pal * gl, .85); }
+        grass *= mix(.85, 1.12, n2) * mix(1., .8, smoothstep(.6, .8, n1));    // drier and lusher patches
+        float trees = (1. - smoothstep(1650., 2100., hm + n1*250.)) * smoothstep(.36, .6, n2 + .1) * gentle;
+        grass = mix(grass, vec3(.05,.1,.065) * (.7 + .6*rk), trees * .9);
+        float mossK = (1.-grassK) * (1. - cliff*.7) * smoothstep(.15, .5, 1. - slope) * (1. - smoothstep(2700., 3400., hm + n1*300.)) * smoothstep(.45, .65, n3 + hollow*.2);
+        vec3 summer = mix(alb, tri(tMoss, 9.).rgb * .85, mossK * .55);
+        summer = mix(summer, grass, grassK);
+        float glacier = smoothstep(3650., 3950., hm + (n1-.5)*300.) * smoothstep(.36, .2, slope + (gully-.5)*.2) * smoothstep(-.1, .4, -hollow + .3);
+        float sSnow = glacier * .9;                                            // only the highest sheltered ice survives summer
+
+        // ---- winter: snow settles on ledges, gentle ground, gullies and everything high; wind scours ridges and steep faces
+        float snowLine = 1700. + (n1 - .5)*400.;
+        float hold = smoothstep(.52, .34, slope + (gully-.5)*.55 + (rk-.5)*.05 - hollow*.1 - smoothstep(2600., 4000., hm)*.08);
+        float wSnow = smoothstep(snowLine, snowLine + 300., hm) * hold;
+        wSnow = max(wSnow, smoothstep(.58, .68, gully - hollow*.25) * smoothstep(.85, .5, slope) * smoothstep(2200., 2600., hm) * .9);  // couloirs
+        wSnow *= 1. - smoothstep(.15, .45, hollow) * smoothstep(.22, .42, slope) * .85;                 // scoured crests
+        float edge = L2.b;                                                                          // scan of snow breaking over rock
+        wSnow = smoothstep(.25, .5, wSnow + (edge - .5) * .16 + (n3 - .5) * .1);
+        float trW = trees * (1. - smoothstep(.15, .5, slope));
+        vec3 snowC = mix(vec3(.84,.88,.95), vec3(.95,.97,1.), smoothstep(.4, .7, n3)) * (.92 + .14*(edge-.5));
+        snowC = mix(snowC, snowC * vec3(.8,.85,.93), smoothstep(.0, .6, -hollow) * .5 * (1.-uTheme));          // wind-packed, bluer snow in the hollows
+        vec3 winter = mix(alb, snowC, wSnow);
+        winter = mix(winter, vec3(.05,.09,.07), trW * (1. - wSnow*.6) * .85);                      // dark conifers poke through
+
+        float snow = mix(wSnow, sSnow, uTheme);
+        vec3 col = mix(winter, mix(summer, snowC, sSnow), uTheme);
+        diffuseColor.rgb = pow(clamp(col, 0., 1.), vec3(2.2));
+        float vSnow = snow, vCliff = cliff, vGrass = grassK * uTheme, vScree = scree;`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = mix(.92, .55, vSnow);`)
+        roughnessFactor = mix(mix(.9, .82, vGrass), .42 + .25*fbm(vW.xz/3.), vSnow);`)
       .replace("#include <normal_fragment_maps>", /* glsl */`#include <normal_fragment_maps>
-        { float near = 1. - smoothstep(1200., 6000., camD);
-          vec3 pn = triN(tCliffN, 70.) * vCliff + triN(tRockN, 18.) * (1. - vCliff) * .8;
-          pn += vec3(.5 - fbm(vW.xz/26.), 0., .5 - fbm(vW.zx/24.)) * .5;              // larger undulations the grid misses
-          pn *= mix(1., .25, vSnow) * (.35 + .65*near) * 1.1;
+        { float near = 1. - smoothstep(900., 6000., camD);
+          vec3 pn = triN(tCliffN, 68.) * vCliff + triN(tRockN, 17.) * (1. - vCliff) * .8;
+          pn = mix(pn, triN(tScreeN, 26.), vScree * .8);
+          pn = mix(pn, triN(tGrassN, 11.) * .6, vGrass);
+          pn = mix(pn, triN(tSnowN, 14.) * .45, vSnow);
+          { float sw = vW.x*.62 + vW.z*.78 + fbm(vW.xz/7.)*6.;               // sastrugi: wind-carved ripples, one prevailing wind
+            pn += vec3(.62, 0., .78) * sin(sw*1.3) * .09 * smoothstep(.4, .7, fbm(vW.xz/19.)) * vSnow * (1.-uTheme) * near; }
+          pn += vec3(.5 - fbm(vW.xz/26.), 0., .5 - fbm(vW.zx/24.)) * .45 * (1. - vSnow*.5);
+          pn *= (.35 + .65*near) * 1.15;
           normal = normalize(normal + (viewMatrix * vec4(pn, 0.)).xyz); }`)
+      .replace("#include <lights_fragment_end>", /* glsl */`#include <lights_fragment_end>
+        { float cs = cloudShadow(vW) * mix(.5, .42, uTheme);
+          reflectedLight.directDiffuse *= 1. - cs; reflectedLight.directSpecular *= 1. - cs; }`)
       .replace("#include <aomap_fragment>", `#include <aomap_fragment>
-        { float ao = clamp(.35 + .9*vAO, 0., 1.); reflectedLight.indirectDiffuse *= ao; reflectedLight.directDiffuse *= mix(1., ao, .45); }`)
+        { float ao = clamp(.32 + .95*vAO, 0., 1.); reflectedLight.indirectDiffuse *= ao; reflectedLight.directDiffuse *= mix(1., ao, .4); }`)
       .replace("#include <fog_fragment>", /* glsl */`
         { vec3 dir = normalize(vW - uCam); float dist = camD;
+          // moonlit snow glints: tiny ice facets catching the light, only close by
+          float gl = step(.9965, h21(floor(vW.xz*2.3) + floor(vW.y*2.3)*7.)) * vSnow * (1.-uTheme) * (1. - smoothstep(200., 1400., dist));
+          gl *= max(dot(normalize(vNw), uLightDir), 0.);
+          gl_FragColor.rgb += vec3(.85,.9,1.) * gl * .5;
           float lamp = length(vW - uLamp); gl_FragColor.rgb += vec3(1.,.83,.55) * exp(-lamp*lamp/(30.*30.)) * .45 * uLampOn * (1.-uTheme*.7);
-          // aerial perspective: distance and height dependent, tinted by the sky toward the light
+          // aerial perspective: thicker low down and with distance, tinted toward the light
           float hF = exp(-max(vW.y + 200., 0.) / 1400.);
-          float fog = 1. - exp(-pow(dist / mix(8000., 12000., uTheme), 1.3) * (.65 + .7*hF));
-          fog = max(fog, (1. - smoothstep(-80., 260., vW.y)) * .5 * (1. - exp(-dist/1800.)));   // valley haze
-          vec3 fc = skyCol(dir) * mix(1.0, .97, uTheme);
-          fc += mix(vec3(.25,.26,.2), vec3(.35,.26,.12), uTheme) * pow(max(dot(dir, normalize(uLightDir)), 0.), 6.) * .25;
+          float fog = 1. - exp(-pow(dist / mix(8200., 16000., uTheme), 1.3) * (.65 + .7*hF));
+          fog = max(fog, (1. - smoothstep(-80., 260., vW.y)) * .5 * (1. - exp(-dist/1800.)));
+          vec3 fc = mix(skyCol(dir), mix(skyCol(dir), vec3(.74,.79,.8), .45 * (1. - hF*.5)), uTheme);   // summer air: pale cool haze in the valleys
+          fc += mix(vec3(.22,.24,.2), vec3(.35,.26,.12), uTheme) * pow(max(dot(dir, normalize(uLightDir)), 0.), 6.) * .25;
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fog); gl_FragColor.rgb += grain(); }`);
   };
   return m;
@@ -175,27 +240,50 @@ function terrainMaterial() {
 // ambient occlusion baked per vertex from the elevation: hollows and gullies darker, crests open to the sky
 function bakeAO(g) {
   const p = g.attributes.position, ao = new Float32Array(p.count);
-  const R1 = 40, R2 = 160, dirs = 8;
+  const R1 = 40, R2 = 160, dirs = 8, C = [], S = [];
+  for (let k = 0; k < dirs; k++) { C.push(Math.cos(k / dirs * Math.PI * 2)); S.push(Math.sin(k / dirs * Math.PI * 2)); }
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = p.getY(i); let occ = 0;
     for (let k = 0; k < dirs; k++) {
-      const a = k / dirs * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-      const h1 = (metres(x + c * R1, z + s * R1) - 1500) / 2 * EX, h2 = (metres(x + c * R2, z + s * R2) - 1500) / 2 * EX;
+      const h1 = (metres(x + C[k] * R1, z + S[k] * R1) - 1500) / 2 * EX, h2 = (metres(x + C[k] * R2, z + S[k] * R2) - 1500) / 2 * EX;
       occ += Math.max(0, Math.atan2(h1 - y, R1)) * .6 + Math.max(0, Math.atan2(h2 - y, R2)) * .4;
     }
     ao[i] = Math.max(0, 1 - occ / dirs * 1.6);
   }
   g.setAttribute("aAO", new THREE.BufferAttribute(ao, 1));
 }
-function terrainMesh(half, res, drop, mask) {
+// three nested levels of detail: a fine mesh around the mountain the camera climbs, the surveyed massif, the far ranges
+const DETAIL_HALF = 1750;
+function terrainMesh(half, res, drop, inner) {
   const g = new THREE.PlaneGeometry(half * 2, half * 2, res, res); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = height(x, z);
-    if (mask && Math.max(Math.abs(x), Math.abs(z)) < NEAR.half - 60) y -= drop; p.setY(i, y); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = height(x, z, half === DETAIL_HALF);
+    if (inner && Math.max(Math.abs(x), Math.abs(z)) < inner - 40) y -= drop; p.setY(i, y); }
   g.computeVertexNormals(); bakeAO(g); return new THREE.Mesh(g, terrainMaterial());
 }
-const nearMesh = terrainMesh(NEAR.half, PHONE ? 420 : 620, 0, false); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
-const farMesh = terrainMesh(FAR.half, PHONE ? 220 : 300, 30, true); scene.add(farMesh);
+const detailMesh = terrainMesh(DETAIL_HALF, PHONE ? 420 : 760, 0, 0); detailMesh.castShadow = detailMesh.receiveShadow = true; scene.add(detailMesh);
+const nearMesh = terrainMesh(NEAR.half, PHONE ? 360 : 520, 14, DETAIL_HALF); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
+const farMesh = terrainMesh(FAR.half, PHONE ? 220 : 300, 30, NEAR.half); scene.add(farMesh);
+
+// instanced boulders on the scree and talus near the climb: lit, shadowed, wearing the same rock and snow
+(() => {
+  const geo = new THREE.IcosahedronGeometry(1, 2), pp = geo.attributes.position;
+  for (let i = 0; i < pp.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(pp, i); const k = .75 + .5 * vnoise(v.x * 2.1 + 3, v.y * 2.3 + v.z * 1.7); v.multiplyScalar(k).multiply(new THREE.Vector3(1, .62, .9)); pp.setXYZ(i, v.x, v.y, v.z); }
+  geo.computeVertexNormals(); geo.setAttribute("aAO", new THREE.BufferAttribute(new Float32Array(pp.count).fill(.85), 1));
+  const N = PHONE ? 500 : 1100, mesh = new THREE.InstancedMesh(geo, terrainMaterial(), N), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  let n = 0, tries = 0;
+  while (n < N && tries < N * 40) {
+    tries++;
+    const a = Math.random() * Math.PI * 2, r = 120 + Math.sqrt(Math.random()) * 1500, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const y = height(x, z, true), sx = height(x + 6, z, true) - height(x - 6, z, true), sz = height(x, z + 6, true) - height(x, z - 6, true);
+    const sl = Math.hypot(sx, sz) / 12;
+    if (sl < .4 || sl > 1.0 || vnoise(x / 82, z / 82) < .5) continue;
+    const s = 2.2 + Math.pow(Math.random(), 2.4) * 9;
+    e.set(Math.random() * .6, Math.random() * 6.3, Math.random() * .6); q.setFromEuler(e);
+    M.compose(new THREE.Vector3(x, y + s * .25, z), q, new THREE.Vector3(s, s, s)); mesh.setMatrixAt(n++, M);
+  }
+  mesh.count = n; mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); return mesh;
+})();
 
 // a horizon of further ranges, so the land never simply ends
 function ring(radius, amp, base, seed, fogK) {
@@ -267,14 +355,14 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
       vec2 p = d.xz / (el + .12) * 1.7 + vec2(drift * 6., drift * 2.5);
       float cov = mix(.5, .53, uTheme);
       float den = cden(p);
-      float a = smoothstep(cov, cov + .22, den);
+      float a = smoothstep(cov, cov + .26, den);
       // light: denser toward the body means a darker base; edges facing it glow
       vec2 toL = normalize(uMoonDir.xz + 1e-4) * .18;
       float shadowed = smoothstep(cov, cov + .35, cden(p + toL));
       float sunSide = pow(max(dot(d, uMoonDir), 0.), 6.);
       vec3 cTop = mix(mix(vec3(.30,.40,.36), vec3(.92,.80,.64), uDawn), mix(vec3(1.,.98,.94), vec3(1.,.9,.76), uDawn), uTheme);
       vec3 cBase = mix(mix(vec3(.07,.13,.11), vec3(.42,.36,.32), uDawn), mix(vec3(.70,.70,.68), vec3(.72,.62,.54), uDawn), uTheme);
-      vec3 cc = mix(cTop, cBase, shadowed * .85);
+      vec3 cc = mix(cTop, cBase, clamp(shadowed * .85 + (den - cov) * .6, 0., 1.));   // deeper cloud is darker: volume
       cc += mix(vec3(.55,.56,.48), vec3(1.,.86,.62), uTheme) * (1. - a) * sunSide * 1.2;    // silver lining on thin edges near the light
       float far = smoothstep(.0, .22, d.y);
       cc = mix(skyCol(d) * 1.02, cc, far * .8 + .2);                                        // aerial perspective
@@ -282,6 +370,21 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
       a *= mix(1., .3, smoothstep(1.4, .9, rr));                                           // thin cloud over the body lets it shine through
       cc = mix(cc, mix(vec3(.78,.8,.72), vec3(1.,.95,.84), uTheme), exp(-outA/.07) * .85);  // forward scattering: cloud near the light glows                                                      // keep the body itself mostly clear
       c = mix(c, cc, a);
+
+      // heaped cumulus low over the far ranges: billowed bodies with lit crowns and shaded, flatter bases
+      float hz = smoothstep(.0, .03, d.y) * (1. - smoothstep(.09, .2, d.y));
+      if (hz > 0.) {
+        vec2 pc = d.xz / (max(d.y, .0) + .05) * .55 + vec2(drift * 3., 0.) + 40.;   // a cloud field far out, seen in perspective
+        float body = fbm(pc) * .7 + (1. - abs(fbm(pc * 2.4 + 7.) * 2. - 1.)) * .3;   // billows
+        body -= smoothstep(.03, .17, d.y) * .35;                                                   // rounded tops
+        float ca = smoothstep(.52, .66, body) * hz;
+        float crown = smoothstep(.0, .12, fbm(pc * 2.4 + vec2(0., -.35)) - fbm(pc * 2.4 + 7.) + .05); // light from above
+        vec3 base = mix(mix(vec3(.06,.12,.1), vec3(.4,.34,.3), uDawn), mix(vec3(.74,.72,.68), vec3(.72,.6,.52), uDawn), uTheme);
+        vec3 top = mix(mix(vec3(.24,.33,.3), vec3(.9,.78,.62), uDawn), mix(vec3(1.,.98,.93), vec3(1.,.9,.76), uDawn), uTheme);
+        vec3 cu = mix(base, top, clamp(crown*.7 + smoothstep(.02, .12, d.y)*.4, 0., 1.));
+        cu = mix(skyCol(d), cu, .7);                                                              // distance haze
+        c = mix(c, cu, ca * mix(.7, .6, uTheme));
+      }
     }
     // a faint veil of high cirrus that slides across the body as the page begins
     float streak = smoothstep(.55, .85, fbm(vec2(q.x*.25 + drift*28., q.y*1.3))) * exp(-pow(rr/2.6, 2.)) * uVeil * .4;
@@ -406,9 +509,9 @@ function place(t, th) {
   U.uMistA.value = 0.55 * (1 - smooth(0.6, 0.8, t)); U.uMidA.value = 0.6 * smooth(0.28, 0.42, t) * (1 - smooth(0.68, 0.78, t)); U.uSeaA2.value = smooth(0.74, 0.9, t);
   // lighting: a cool moon over emerald shadow at night; a warm sun and bright sky by day; first light warms both
   const kc = lerp3(lerp3([.72, .8, .86], [1, .8, .58], dawn), lerp3([1, .95, .84], [1, .84, .62], dawn), th);
-  key.color.setRGB(...kc); key.intensity = (3.2 + 1.2 * dawn) * (1 - th) + 3.4 * th;
-  hemi.color.setRGB(...lerp3(lerp3([.2, .4, .32], [.55, .6, .55], dawn), [.78, .8, .82], th)); hemi.groundColor.setRGB(...lerp3([.05, .09, .07], [.3, .27, .22], th));
-  hemi.intensity = (1.15 + .4 * dawn) * (1 - th) + .75 * th;
+  key.color.setRGB(...kc); key.intensity = (3.7 + 1.0 * dawn) * (1 - th) + 3.4 * th;
+  hemi.color.setRGB(...lerp3(lerp3([.2, .4, .32], [.55, .6, .55], dawn), [.74, .82, .9], th)); hemi.groundColor.setRGB(...lerp3([.05, .09, .07], [.3, .27, .22], th));
+  hemi.intensity = (.8 + .45 * dawn) * (1 - th) + .85 * th;
   const ld = new THREE.Vector3().copy(LIGHT_DIR).lerp(new THREE.Vector3(Math.cos(-1.3) * .7, 0.62, Math.sin(-1.3) * .7).normalize(), th).normalize();
   key.position.copy(ld).multiplyScalar(4500).add(new THREE.Vector3(0, SUMMIT_Y * .5, 0)); U.uLightDir.value.copy(ld);
   if (Math.abs(th - lastTheme) > 0.004 || lastTheme < 0) { renderer.shadowMap.needsUpdate = true; lastTheme = th; }
@@ -420,7 +523,7 @@ window.SCENE = { render(t, theme, timeMs) { U.uTime.value = timeMs / 1000; place
 return () => {
   window.removeEventListener("resize", resize); window.SCENE = null;
   scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-  for (const t of [moonTex, TLUM, TCLIFFN, TROCKN, TMEADOW]) t.dispose();
+  for (const t of [moonTex, ...Object.values(TEX)]) t.dispose();
   renderer.dispose();
 };
 }
