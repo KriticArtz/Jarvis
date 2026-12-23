@@ -121,8 +121,8 @@
   overflow: hidden;
 }
 
-.turnstile {
-  min-height: 65px;
+.turnstile:empty {
+  display: none;
 }
 
 .submit {
