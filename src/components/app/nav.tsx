@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { brand } from "@/config/brand";
 import { LogoMark } from "@/components/logo";
 import { Sheet } from "@/components/ui/sheet";
-import { isActivePath, MOBILE_TABS, NAV, NOTIFICATIONS_NAV, SETTINGS_NAV, type NavKey } from "@/lib/ui/navigation";
+import { isActivePath, MOBILE_PRIORITY, NAV, NOTIFICATIONS_NAV, SETTINGS_NAV, type NavKey } from "@/lib/ui/navigation";
 import {
   AdvisorIcon,
   FinancesIcon,
@@ -48,7 +48,8 @@ interface Item {
   active: boolean;
 }
 
-function useNav(): { items: Item[]; settings: Item; alerts: Item } {
+/** Tabs they moved out of the menu (Customize on Home) go under More. */
+function useNav(hidden: readonly string[] = []): { items: Item[]; tucked: Item[]; settings: Item; alerts: Item } {
   const pathname = usePathname();
   const map = (n: (typeof NAV)[number]): Item => ({
     id: n.key,
@@ -57,12 +58,14 @@ function useNav(): { items: Item[]; settings: Item; alerts: Item } {
     Icon: ICONS[n.key],
     active: isActivePath(pathname, n.match),
   });
-  return { items: NAV.map(map), settings: map(SETTINGS_NAV), alerts: map(NOTIFICATIONS_NAV) };
+  const all = NAV.map(map);
+  return { items: all.filter((i) => !hidden.includes(i.id)), tucked: all.filter((i) => hidden.includes(i.id)), settings: map(SETTINGS_NAV), alerts: map(NOTIFICATIONS_NAV) };
 }
 
 /** Desktop and tablet: a slim rail, icons over small labels. */
-export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
-  const { items, settings, alerts } = useNav();
+export function NavRail({ offsetTop = false, hiddenTabs = [] }: { offsetTop?: boolean; hiddenTabs?: readonly string[] }) {
+  const { items, tucked, settings, alerts } = useNav(hiddenTabs);
+  const [more, setMore] = useState(false);
   return (
     <nav
       aria-label="Main"
@@ -84,9 +87,20 @@ export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
             <RailLink {...item} />
           </li>
         ))}
+        {tucked.length ? (
+          <li>
+            <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more} className="group flex w-[76px] flex-col items-center gap-1 rounded-tile py-1.5 focus-visible:outline-none">
+              <span className={cn("nav-pill relative flex h-10 w-12 items-center justify-center rounded-[14px] text-subtle group-hover:bg-surface-2 group-hover:text-foreground group-focus-visible:ring-4 group-focus-visible:ring-ring", tucked.some((i) => i.active) && "nav-pill-active text-accent")}>
+                <MoreIcon className="size-[22px]" />
+              </span>
+              <span className="text-[11px] font-medium leading-tight text-muted group-hover:text-foreground">More</span>
+            </button>
+          </li>
+        ) : null}
       </ul>
       <RailLink {...alerts} />
       <RailLink {...settings} />
+      <MoreSheet open={more} onClose={() => setMore(false)} items={tucked} />
     </nav>
   );
 }
@@ -111,11 +125,13 @@ function RailLink({ href, label, Icon, active }: Item) {
 }
 
 /** Phones: a floating tab bar. */
-export function TabBar() {
-  const { items, settings, alerts } = useNav();
+export function TabBar({ hiddenTabs = [] }: { hiddenTabs?: readonly string[] }) {
+  const { items, tucked, settings, alerts } = useNav(hiddenTabs);
   const [more, setMore] = useState(false);
-  const tabs = items.filter((i) => MOBILE_TABS.includes(i.id));
-  const rest = [...items.filter((i) => !MOBILE_TABS.includes(i.id)), alerts, settings];
+  // Four tabs: the first four they kept, in this order; the rest under More.
+  const barKeys = MOBILE_PRIORITY.filter((k) => items.some((i) => i.id === k)).slice(0, 4);
+  const tabs = barKeys.map((k) => items.find((i) => i.id === k)!);
+  const rest = [...items.filter((i) => !barKeys.includes(i.id)), ...tucked, alerts, settings];
   const moreActive = rest.some((i) => i.active);
   return (
     <>
@@ -140,26 +156,7 @@ export function TabBar() {
           </li>
         </ul>
       </nav>
-      <Sheet open={more} onClose={() => setMore(false)} title="More" size="sm">
-        <ul className="grid grid-cols-2 gap-2.5 pb-2">
-          {rest.map((i) => (
-            <li key={i.id}>
-              <Link
-                href={i.href}
-                onClick={() => setMore(false)}
-                aria-current={i.active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-[88px] flex-col justify-between rounded-tile p-4 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring",
-                  i.active ? "bg-accent-soft text-foreground frame-gold" : "bg-surface-2/70 hover:bg-surface-2",
-                )}
-              >
-                <i.Icon className={cn("size-6", i.active ? "text-accent" : "text-gold-ink")} filled={i.active} />
-                <span className="text-[15px] font-semibold">{i.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Sheet>
+      <MoreSheet open={more} onClose={() => setMore(false)} items={rest} />
     </>
   );
 }
@@ -184,5 +181,30 @@ function TabLink({ href, label, Icon, active }: Item) {
       <TabGlyph Icon={Icon} active={active} />
       <span className={cn("max-w-full truncate px-1 text-[10.5px] leading-none transition-colors duration-(--dur-2)", active ? "font-semibold text-foreground" : "font-medium text-muted")}>{label}</span>
     </Link>
+  );
+}
+
+function MoreSheet({ open, onClose, items }: { open: boolean; onClose: () => void; items: Item[] }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="More" size="sm">
+      <ul className="grid grid-cols-2 gap-2.5 pb-2">
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link
+              href={i.href}
+              onClick={onClose}
+              aria-current={i.active ? "page" : undefined}
+              className={cn(
+                "flex min-h-[88px] flex-col justify-between rounded-tile p-4 transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring",
+                i.active ? "bg-accent-soft text-foreground frame-gold" : "bg-surface-2/70 hover:bg-surface-2",
+              )}
+            >
+              <i.Icon className={cn("size-6", i.active ? "text-accent" : "text-gold-ink")} filled={i.active} />
+              <span className="text-[15px] font-semibold">{i.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   );
 }

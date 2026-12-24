@@ -32,6 +32,9 @@ export const SETTINGS_NAV: NavEntry = { key: "settings", href: "/settings", labe
 /** Phones show four destinations in the tab bar; Health, Finances, Alerts and Settings live in the "More" sheet (and on Home). */
 export const MOBILE_TABS: NavKey[] = ["today", "plan", "advisor", "progress"];
 
+/** Which tabs fill the phone bar when some are moved out (Customize on Home): the first four kept, in this order. */
+export const MOBILE_PRIORITY: NavKey[] = ["today", "plan", "advisor", "progress", "health", "finances"];
+
 export function isActivePath(pathname: string, match: string[]): boolean {
   return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }

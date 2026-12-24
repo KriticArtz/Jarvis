@@ -31,6 +31,8 @@ export interface Profile {
   assistant_personality: "supportive" | "direct" | "motivational" | "tough_love" | "professional" | null;
   theme: "ocean" | "midnight" | "violet" | "rose" | "emerald" | "warm" | null;
   appearance: "light" | "dark" | "system" | null;
+  /** What they chose to see on Home and in the menu (see src/lib/home-layout.ts). Absent before the migration. */
+  home_layout?: unknown;
   onboarding_step: number;
   onboarding_completed_at: string | null;
   created_at: string;

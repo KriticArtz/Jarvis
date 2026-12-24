@@ -54,4 +54,12 @@ describe("climbGoal", () => {
     const list = climbGoals([goal({ id: "b", rank: 2 }), goal({ id: "a", rank: 1 }), goal({ id: "c", status: "paused" as Goal["status"] })], new Map());
     expect(list.map((g) => g.id)).toEqual(["a", "b"]);
   });
+
+  it("puts long-term goals before daily ones", () => {
+    const list = climbGoals([goal({ id: "d", rank: 0, goal_type: "recurring", period: "day" }), goal({ id: "l", rank: 5 })], new Map());
+    expect(list.map((g) => [g.id, g.horizon])).toEqual([
+      ["l", "long_term"],
+      ["d", "daily"],
+    ]);
+  });
 });

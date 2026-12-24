@@ -29,7 +29,7 @@ import { PlanButton, RecommendationCard } from "@/components/today/recommendatio
 import { CheckInPrompt } from "@/components/today/check-in-prompt";
 import { AccountabilityStatus } from "@/components/today/overview";
 import { StageTrack } from "@/components/brand/climb";
-import { TodaysFocus, TodaysReminders, type FocusTask } from "@/components/today/focus";
+import { TodaysFocus, TodaysHabits, TodaysReminders, type FocusTask, type HabitItem } from "@/components/today/focus";
 import { SetupChecklist, type SetupItem } from "@/components/today/setup-checklist";
 import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { AreaCard } from "@/components/home/area-card";
@@ -38,6 +38,8 @@ import { HealthQuickLog } from "@/components/home/health-quick-log";
 import { StreakMilestone, TodayClimbProvider, WeekRidge, type WeekDay } from "@/components/home/today-climb";
 import { SimulatedFinanceMini } from "@/components/home/coming-soon";
 import { GoalClimb } from "@/components/home/goal-climb";
+import { CustomizeHome } from "@/components/home/customize-home";
+import { readHomeLayout, shows } from "@/lib/home-layout";
 import { climbGoals } from "@/lib/dashboard/goal-climb";
 import { sampleRecurring, sampleTransactions } from "@/lib/demo/sample-money";
 import { budgetStatus } from "@/lib/money/summary";
@@ -296,6 +298,17 @@ export default async function HomePage() {
   ];
   const waiting = activity.pending.length;
   const climbs = climbGoals(goals, summaries);
+  const layout = readHomeLayout(profile.home_layout);
+  const show = (k: Parameters<typeof shows>[1]) => shows(layout, k);
+  // Daily goals: the recurring ones (every day, week or month), each one tap to log.
+  const COUNT_UNITS = new Set([null, "times", "sessions", "workouts", "days"]);
+  const habits: HabitItem[] = goals
+    .filter((g) => g.goal_type === "recurring")
+    .sort((a, b) => a.rank - b.rank)
+    .map((g) => {
+      const sm = summaries.get(g.id)!;
+      return { id: g.id, title: g.title, label: sm.label, ratio: sm.ratio, pace: sm.pace, quickLog: COUNT_UNITS.has(g.target_unit) };
+    });
 
   return (
     <PlanSheetProvider
@@ -319,6 +332,7 @@ export default async function HomePage() {
           <div className="flex items-center justify-between gap-3">
             <p className="type-eyebrow">{formatLongDate(today)}</p>
             <div className="flex items-center gap-2">
+              <CustomizeHome layout={layout} />
               <PlanButton replan={plan?.status === "accepted"} />
             </div>
           </div>
@@ -344,7 +358,8 @@ export default async function HomePage() {
               <ArrowUpRight className="size-5 shrink-0 text-gold-ink transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ) : null}
-          <GoalClimb goals={climbs} />
+          {show("climb") ? <GoalClimb goals={climbs} /> : null}
+          {show("today") ? (
           <TodayClimbProvider initialDone={doneToday} initialTotal={counted.length}>
             <section aria-labelledby="focus-title" className="flex flex-col gap-3 rounded-panel bg-surface-raised p-4 shadow-card sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
@@ -365,6 +380,21 @@ export default async function HomePage() {
               </div>
             </section>
           </TodayClimbProvider>
+          ) : null}
+          {show("daily") ? (
+            <section aria-labelledby="daily-title" className="rounded-panel bg-surface-raised p-5 shadow-card">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id="daily-title" className="type-display text-[26px] leading-none">
+                  Daily goals
+                </h2>
+                <Link href="/goals?new=1" className="inline-flex min-h-11 items-center text-[13px] font-medium text-muted hover:text-foreground">
+                  Add a daily goal
+                </Link>
+              </div>
+              <p className="mb-4 mt-1 text-[13px] text-muted">The small things you repeat. Your long-term goals are the mountains above.</p>
+              <TodaysHabits habits={habits} today={today} />
+            </section>
+          ) : null}
         </div>
 
         <aside aria-label={assistantName} className="console flex flex-col gap-5 rounded-[28px] p-5 sm:p-7 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-3 xl:row-start-1">
@@ -383,10 +413,12 @@ export default async function HomePage() {
           <RecommendationCard candidates={candidates} assistantName={assistantName} bare ask={false} tomorrow={addDays(today, 1)} />
           {checkInKind ? <CheckInPrompt kind={checkInKind} assistantName={assistantName} /> : null}
           <AskAdvisor assistantName={assistantName} prompts={prompts} />
+          {show("features") ? (
           <div>
             <p className="text-[12px] font-semibold text-muted">What {assistantName} can do</p>
             <FeatureList items={features.advisor} label={`What ${assistantName} can do`} />
           </div>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline pt-4">
             <AccountabilityStatus assistantName={assistantName} smsOn={smsOn} prefs={prefs} tz={tz} isDemo={isDemo} className="min-w-0 flex-1" />
             <Link href="/assistant" className="-my-3 inline-flex min-h-11 items-center gap-1 rounded-full text-[14px] font-medium text-muted transition-colors hover:text-foreground">
@@ -396,12 +428,12 @@ export default async function HomePage() {
         </aside>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:col-start-1 xl:row-start-3">
-          {areas.map((a) => (
+          {areas.filter((a) => show(a.key)).map((a) => (
             <AreaCard key={a.key} area={a}>
               {a.key === "health" ? <HealthQuickLog today={today} logged={loggedToday} /> : null}
               {a.key === "finances" && simulated ? <SimulatedFinanceMini {...simulated} /> : null}
               {a.key === "progress" ? <StageTrack stage={climb.stage} className="relative z-10 mt-5" /> : null}
-              <FeatureList items={features[a.key]} label={`${a.title}: everything here`} />
+              {show("features") ? <FeatureList items={features[a.key]} label={`${a.title}: everything here`} /> : null}
             </AreaCard>
           ))}
         </div>

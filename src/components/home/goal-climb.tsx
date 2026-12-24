@@ -227,22 +227,33 @@ export function GoalClimb({ goals }: { goals: ClimbGoal[] }) {
           </h2>
         </div>
         {goals.length > 1 ? (
-          <div role="group" aria-label="Your goals" className="pointer-events-auto -mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {goals.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                aria-pressed={g.id === goal?.id}
-                onClick={() => pick(g.id)}
-                className={cn(
-                  "min-h-9 max-w-[16rem] shrink-0 truncate rounded-full px-3.5 text-[13px] backdrop-blur-md transition-colors",
-                  "bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] shadow-[inset_0_0_0_1px_var(--hairline)]",
-                  g.id === goal?.id ? "text-gold-ink shadow-[inset_0_0_0_1px_var(--gold)]" : "text-muted hover:text-foreground",
-                )}
-              >
-                {g.title}
-              </button>
-            ))}
+          <div role="group" aria-label="Your goals" className="pointer-events-auto -mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:max-w-[62%] sm:flex-wrap sm:overflow-visible sm:px-0">
+            {(["long_term", "daily"] as const).map((h) => {
+              const group = goals.filter((g) => g.horizon === h);
+              if (!group.length) return null;
+              return (
+                <span key={h} className="contents">
+                  {goals.some((g) => g.horizon !== h) ? (
+                    <span className="flex min-h-9 shrink-0 items-center pl-1 pr-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{h === "daily" ? "Daily" : "Long-term"}</span>
+                  ) : null}
+                  {group.map((g) => (
+                    <button
+                        key={g.id}
+                        type="button"
+                        aria-pressed={g.id === goal?.id}
+                        onClick={() => pick(g.id)}
+                        className={cn(
+                          "min-h-9 max-w-[16rem] shrink-0 truncate rounded-full px-3.5 text-[13px] backdrop-blur-md transition-colors",
+                          "bg-[color-mix(in_oklab,var(--surface-raised)_72%,transparent)] shadow-[inset_0_0_0_1px_var(--hairline)]",
+                          g.id === goal?.id ? "text-gold-ink shadow-[inset_0_0_0_1px_var(--gold)]" : "text-muted hover:text-foreground",
+                        )}
+                      >
+                        {g.title}
+                      </button>
+                  ))}
+                </span>
+              );
+            })}
           </div>
         ) : null}
         {goal ? (

@@ -6,6 +6,7 @@ import { NavRail, TabBar } from "@/components/app/nav";
 import { PersonalizationShell } from "@/components/app/personalization";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
+import { readHomeLayout } from "@/lib/home-layout";
 
 export const viewport = appViewport;
 export const metadata = appInstallMetadata;
@@ -17,6 +18,7 @@ export const metadata = appInstallMetadata;
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { profile, isDemo } = await requireOnboardedUser();
   const { assistantName, theme, appearance } = resolvePersonalization(profile);
+  const { tabs_hidden } = readHomeLayout(profile.home_layout);
 
   return (
     <PersonalizationShell assistantName={assistantName} theme={theme} appearance={appearance} className="min-h-dvh">
@@ -30,14 +32,14 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {isDemo ? <DemoBanner /> : null}
-        <NavRail offsetTop={isDemo} />
+        <NavRail offsetTop={isDemo} hiddenTabs={tabs_hidden} />
         <div className="flex min-h-dvh min-w-0 flex-col md:pl-[88px]">
           <MobileHeader />
           <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[760px] flex-1 lg:max-w-[1080px] 2xl:max-w-[1240px] has-[[data-layout=wide]]:max-w-[1360px] has-[[data-layout=narrow]]:max-w-[880px] px-4 pb-36 pt-[max(1.5rem,env(safe-area-inset-top))] outline-none sm:px-6 md:px-10 md:pb-16 md:pt-12">
             {children}
           </main>
         </div>
-        <TabBar />
+        <TabBar hiddenTabs={tabs_hidden} />
       </ToastProvider>
     </PersonalizationShell>
   );

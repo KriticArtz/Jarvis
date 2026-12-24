@@ -25,6 +25,8 @@ export interface ClimbGoal {
   /** The line beside it: "to the summit · due Mar 31". */
   detail: string;
   pace: GoalProgressSummary["pace"];
+  /** Long-term (one summit) or daily (repeats every day, week or month). */
+  horizon: "long_term" | "daily";
   camps: ClimbCamp[];
 }
 
@@ -32,7 +34,7 @@ const amount = (n: number, unit: string | null) => formatAmount(Math.round(n * 1
 
 export function climbGoal(goal: Goal, s: GoalProgressSummary | undefined): ClimbGoal {
   const target = goal.target_value != null ? Number(goal.target_value) : null;
-  const base = { id: goal.id, title: goal.title, pace: s?.pace ?? "not_applicable" } as const;
+  const base = { id: goal.id, title: goal.title, pace: s?.pace ?? "not_applicable", horizon: goal.goal_type === "recurring" ? "daily" : "long_term" } as const;
 
   if (!s || !target || target <= 0 || s.ratio == null) {
     return {
@@ -76,10 +78,10 @@ export function climbGoal(goal: Goal, s: GoalProgressSummary | undefined): Climb
   };
 }
 
-/** Active goals in the person's own order (rank), each as a climb. */
+/** Active goals, long-term first, each group in the person's own order (rank), each as a climb. */
 export function climbGoals(goals: Goal[], summaries: Map<string, GoalProgressSummary>): ClimbGoal[] {
   return [...goals]
     .filter((g) => g.status === "active")
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => Number(a.goal_type === "recurring") - Number(b.goal_type === "recurring") || a.rank - b.rank)
     .map((g) => climbGoal(g, summaries.get(g.id)));
 }

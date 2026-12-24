@@ -12,6 +12,7 @@ import {
   uuid,
 } from "@/lib/validation/schemas";
 import { updatePersonalization } from "@/lib/data/personalization";
+import { homeLayoutSchema } from "@/lib/home-layout";
 import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
 
 const MAX_STEP = 6;
@@ -145,4 +146,16 @@ export async function completeOnboarding(formData?: FormData): Promise<void> {
   const ask = formData?.get("ask");
   const question = typeof ask === "string" ? ask.trim().slice(0, 500) : "";
   redirect(question ? `/assistant?q=${encodeURIComponent(question)}` : "/dashboard");
+}
+
+/** Save what they chose to see on Home and in the menu. */
+export async function saveHomeLayout(input: unknown): Promise<ActionResult> {
+  const session = await getSessionUser();
+  if (!session) return NOT_SIGNED_IN;
+  const parsed = homeLayoutSchema.safeParse(input);
+  if (!parsed.success) return GENERIC_ERROR;
+  const { error } = await session.supabase.from("profiles").update({ home_layout: parsed.data }).eq("id", session.userId);
+  if (error) return GENERIC_ERROR;
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Saved." };
 }

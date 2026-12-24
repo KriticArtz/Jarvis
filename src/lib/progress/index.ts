@@ -123,7 +123,7 @@ export function describeTarget(goal: Pick<Goal, "goal_type" | "target_value" | "
   if (goal.target_value != null) parts.push(formatAmount(Number(goal.target_value), goal.target_unit ?? "times"));
   if (goal.goal_type === "recurring" && goal.period) parts.push(`per ${goal.period}`);
   if (goal.goal_type === "one_time") {
-    if (parts.length === 0) parts.push("One-time goal");
+    if (parts.length === 0) parts.push("Long-term goal");
     if (goal.due_date) parts.push(`by ${goal.due_date}`);
   }
   return parts.join(" ");

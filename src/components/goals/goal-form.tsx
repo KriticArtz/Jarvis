@@ -124,8 +124,8 @@ export function GoalForm({
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              ["recurring", "Ongoing habit", "e.g. 4 times a week"],
-              ["one_time", "One-time goal", "e.g. save $300"],
+              ["recurring", "Daily goal", "Repeats, e.g. 4 workouts a week"],
+              ["one_time", "Long-term goal", "One summit, e.g. save $1,000"],
             ] as const
           ).map(([value, label, hint]) => (
             <label
