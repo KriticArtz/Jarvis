@@ -71,7 +71,7 @@ Set these with the **Preview** environment ticked only. Ideally scope them to th
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the Preview project's publishable key | yes |
 | `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) | the Preview project's secret key | yes (usage tracking, calendar writes) |
 | `OPENAI_API_KEY` | a real OpenAI key, ideally a separate project key with a spend limit | yes |
-| `OPENAI_MODEL` | the same model as production (default `gpt-5-mini`) | recommended |
+| `OPENAI_MODEL` | the same model as production (default `gpt-6-luna`) | recommended |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `INTEGRATIONS_ENCRYPTION_KEY` | only to test the calendar. Register `https://<preview-url>/api/integrations/google/callback` in Google Cloud and use a Preview-only encryption key | optional |
 
 **Must not be set (or inherited) for Preview.** Check every existing variable's environments in Vercel. Anything that also has "Preview" ticked is inherited by preview deployments.

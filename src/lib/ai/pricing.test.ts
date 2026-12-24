@@ -31,3 +31,19 @@ describe("pricing", () => {
     expect(priceTable("not json")["gpt-5-mini"]).toBeDefined();
   });
 });
+
+describe("current default model", () => {
+  it("has a reference price", async () => {
+    const { DEFAULT_OPENAI_MODEL } = await import("@/lib/env");
+    expect(findPrice(DEFAULT_OPENAI_MODEL)).toEqual({ input: 0.1, cached_input: 0.01, output: 0.5 });
+  });
+});
+
+describe("retired models", () => {
+  it("swaps shut-down models for the current default", async () => {
+    const { currentModel } = await import("@/lib/env");
+    expect(currentModel("gpt-5-mini")).toBe("gpt-6-luna");
+    expect(currentModel("gpt-5-mini-2025-08-07")).toBe("gpt-6-luna");
+    expect(currentModel("gpt-6.1-terra")).toBe("gpt-6.1-terra");
+  });
+});

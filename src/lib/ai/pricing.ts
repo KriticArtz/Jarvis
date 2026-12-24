@@ -15,6 +15,8 @@ export interface ModelPrice {
 }
 
 export const REFERENCE_PRICES: Record<string, ModelPrice> = {
+  "gpt-6-luna": { input: 0.1, cached_input: 0.01, output: 0.5 },
+  "gpt-6.1-terra": { input: 1, cached_input: 0.05, output: 5 },
   "gpt-5": { input: 1.25, cached_input: 0.125, output: 10 },
   "gpt-5-mini": { input: 0.25, cached_input: 0.025, output: 2 },
   "gpt-5-nano": { input: 0.05, cached_input: 0.005, output: 0.4 },
