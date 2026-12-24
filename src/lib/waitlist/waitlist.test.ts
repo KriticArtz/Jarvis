@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { initials, nextMilestone, relativeTime, sourceLabel, weekChange } from "./present";
 import { csvCell, toCsv } from "./csv";
 import { earlyAccessSchema, EARLY_ACCESS_ERRORS } from "./shared";
 import { clientIp, hashIp, sanitizeSearch, TURNSTILE_ACTION, verifyTurnstile } from "./server";
@@ -109,5 +110,37 @@ describe("turnstile verification", () => {
     await withSecret("1x0000000000000000000000000000000AA", async () => {
       expect(await verifyTurnstile(check, ok({ success: true, hostname: "example.com" }))).toBe(true);
     });
+  });
+});
+
+describe("dashboard presentation", () => {
+  it("picks the next round milestone with progress from the previous one", () => {
+    expect(nextMilestone(0)).toEqual({ target: 10, previous: 0, progress: 0 });
+    expect(nextMilestone(1).target).toBe(10);
+    expect(nextMilestone(10)).toMatchObject({ target: 25, previous: 10, progress: 0 });
+    expect(nextMilestone(75).progress).toBe(0.5);
+    expect(nextMilestone(100_000).target).toBe(200_000);
+  });
+
+  it("describes week-over-week change honestly", () => {
+    expect(weekChange(0, 0)).toBeNull();
+    expect(weekChange(3, 0)).toEqual({ direction: "up", text: "new this week" });
+    expect(weekChange(6, 4)).toEqual({ direction: "up", text: "50% more than last week" });
+    expect(weekChange(2, 4)).toEqual({ direction: "down", text: "50% fewer than last week" });
+    expect(weekChange(4, 4)?.direction).toBe("flat");
+  });
+
+  it("formats relative times and initials", () => {
+    const now = new Date("2026-12-24T12:00:00Z");
+    expect(relativeTime("2026-12-24T11:59:40Z", now)).toBe("Just now");
+    expect(relativeTime("2026-12-24T11:30:00Z", now)).toBe("30 min ago");
+    expect(relativeTime("2026-12-24T07:00:00Z", now)).toBe("5 h ago");
+    expect(relativeTime("2026-12-23T10:00:00Z", now)).toBe("Yesterday");
+    expect(relativeTime("2026-12-20T10:00:00Z", now)).toBe("4 days ago");
+    expect(relativeTime("2026-11-02T10:00:00Z", now)).toBe("Nov 2");
+    expect(initials("Ann Lee", "a@b.co")).toBe("AL");
+    expect(initials(null, "zed@b.co")).toBe("Z");
+    expect(sourceLabel("hero")).toBe("Homepage hero");
+    expect(sourceLabel("other")).toBe("other");
   });
 });

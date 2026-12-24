@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseServiceKey, turnstileSecretKey, waitlistOwnerEmails } from "@/lib/env";
 import { logWarn } from "@/lib/observability/log";
 import { isValidTimeZone } from "@/lib/time";
-import { EARLY_ACCESS_COPY, type EarlyAccessInput } from "./shared";
+import { EARLY_ACCESS_COPY, EARLY_ACCESS_SOURCES, type EarlyAccessInput } from "./shared";
 
 export type RegisterResult = "joined" | "duplicate" | "rate_limited" | "unavailable";
 
@@ -140,6 +140,12 @@ export interface WaitlistOverview {
   today: number;
   last7: number;
   last30: number;
+  /** The 7 days before the last 7, for a week-over-week comparison. */
+  prev7: number;
+  /** Signups per place on the site they joined from, largest first. */
+  sources: { source: string; signups: number }[];
+  /** The newest few signups, regardless of search or page. */
+  latest: WaitlistSignupRow[];
   trend: { bucketStart: string; signups: number }[];
   rows: WaitlistSignupRow[];
   matching: number;
@@ -156,9 +162,11 @@ function admin() {
   return client;
 }
 
-async function countSince(since: Date | null): Promise<number> {
+async function countSince(since: Date | null, before?: Date, source?: string): Promise<number> {
   let query = admin().from("waitlist_signups").select("id", { count: "exact", head: true });
   if (since) query = query.gte("created_at", since.toISOString());
+  if (before) query = query.lt("created_at", before.toISOString());
+  if (source) query = query.eq("source", source);
   const { count, error } = await query;
   if (error) throw new Error(error.message);
   return count ?? 0;
@@ -196,22 +204,30 @@ export async function getWaitlistOverview(opts: {
     .range(opts.page * opts.pageSize, opts.page * opts.pageSize + opts.pageSize - 1);
   if (q) rowsQuery = rowsQuery.or(`email.ilike.*${q}*,first_name.ilike.*${q}*`);
 
-  const [total, today, last7, last30, trendRes, rowsRes] = await Promise.all([
+  const weekAgo = new Date(now.getTime() - 7 * day);
+  const [total, today, last7, last30, prev7, sourceCounts, trendRes, rowsRes, latestRes] = await Promise.all([
     countSince(null),
     countSince(startOfToday(opts.timeZone, now)),
-    countSince(new Date(now.getTime() - 7 * day)),
+    countSince(weekAgo),
     countSince(new Date(now.getTime() - 30 * day)),
+    countSince(new Date(now.getTime() - 14 * day), weekAgo),
+    Promise.all(EARLY_ACCESS_SOURCES.map(async (source) => ({ source, signups: await countSince(null, undefined, source) }))),
     admin().rpc("waitlist_trend", { p_bucket: opts.bucket, p_tz: opts.timeZone, p_buckets: TREND_WINDOWS[opts.bucket] }),
     rowsQuery,
+    admin().from("waitlist_signups").select("id, email, first_name, source, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
   if (trendRes.error) throw new Error(trendRes.error.message);
   if (rowsRes.error) throw new Error(rowsRes.error.message);
+  if (latestRes.error) throw new Error(latestRes.error.message);
 
   return {
     total,
     today,
     last7,
     last30,
+    prev7,
+    sources: sourceCounts.filter((s) => s.signups > 0).sort((a, b) => b.signups - a.signups),
+    latest: (latestRes.data ?? []) as WaitlistSignupRow[],
     trend: ((trendRes.data ?? []) as { bucket_start: string; signups: number }[]).map((r) => ({
       bucketStart: r.bucket_start,
       signups: r.signups,
