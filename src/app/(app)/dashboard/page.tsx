@@ -35,13 +35,15 @@ import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { AreaCard } from "@/components/home/area-card";
 import { AskAdvisor } from "@/components/home/ask-advisor";
 import { HealthQuickLog } from "@/components/home/health-quick-log";
-import { StreakMilestone, TodayClimbProvider, TodayRing, WeekRidge, type WeekDay } from "@/components/home/today-climb";
-import { BankPreview, CalendarPreview, DevicePreview, SimulatedFinanceMini } from "@/components/home/coming-soon";
+import { StreakMilestone, TodayClimbProvider, WeekRidge, type WeekDay } from "@/components/home/today-climb";
+import { SimulatedFinanceMini } from "@/components/home/coming-soon";
+import { GoalClimb } from "@/components/home/goal-climb";
+import { climbGoals } from "@/lib/dashboard/goal-climb";
 import { sampleRecurring, sampleTransactions } from "@/lib/demo/sample-money";
 import { budgetStatus } from "@/lib/money/summary";
 import { categoryLabel } from "@/lib/money/categories";
 import { money as usd } from "@/lib/money/format";
-import { Everything, catalogStatus, type EverythingGroup } from "@/components/home/everything";
+import { FeatureList, catalogStatus, type EverythingItem } from "@/components/home/everything";
 import { integrationCatalog } from "@/lib/integrations/catalog";
 import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { Presence } from "@/components/ui/presence";
@@ -145,11 +147,12 @@ export default async function HomePage() {
   const checkInKind =
     part === "morning" && !intention && hasDay ? "morning" : part === "evening" && !checkIns.some((c) => c.kind === "evening" && c.check_in_date === today) ? "evening" : null;
 
+  const taskGoal = new Map(tasks.map((t) => [t.id, t.goal_id]));
   const counted = dayTasks.filter((t) => t.status !== "skipped");
   const doneToday = counted.filter((t) => t.status === "done").length;
   const focus: FocusTask[] = [...counted]
     .sort((a, b) => Number(b.isPriority) - Number(a.isPriority) || Number(a.status === "done") - Number(b.status === "done") || (a.start ?? "99").localeCompare(b.start ?? "99") || a.sortOrder - b.sortOrder)
-    .map((t) => ({ id: t.id, title: t.title, status: t.status, start: t.start, isPriority: t.isPriority, goalTitle: t.goalTitle }));
+    .map((t) => ({ id: t.id, title: t.title, status: t.status, start: t.start, isPriority: t.isPriority, goalTitle: t.goalTitle, goalId: taskGoal.get(t.id) ?? null }));
 
   const now = minutesToTime(nowMinutes);
   const nextEvent = dayEvents.filter((e) => !e.allDay && e.start && e.start >= now).sort((a, b) => a.start!.localeCompare(b.start!))[0];
@@ -196,49 +199,57 @@ export default async function HomePage() {
     const on = key === "plaid" ? banksConnected : key === "sms" ? smsOn : key === "email" ? Boolean(prefs?.email_enabled) && !isDemo : connected(key);
     return { name: name ?? i.name, status: catalogStatus(i, on), href: isDemo ? undefined : i.href };
   };
-  const everything: EverythingGroup[] = [
-    {
-      title: "Life",
-      line: "Your day, your plans and the things you said you'd do.",
-      items: [
-        { name: "Daily plan", status: "ready", href: "/plan" },
-        { name: "Routines and reminders", status: "ready", href: "/plan" },
-        fromCatalog("google_calendar"),
-        fromCatalog("outlook_calendar"),
-        fromCatalog("apple_calendar"),
-      ],
-    },
-    {
-      title: "Advisor",
-      line: `${assistantName} plans with you and checks in.`,
-      items: [fromCatalog("openai", "Conversations and planning"), fromCatalog("sms", "Text check-ins"), fromCatalog("email", "Email check-ins"), fromCatalog("push")],
-    },
-    {
-      title: "Health",
-      line: "Sleep, activity and recovery, as context for your plans.",
-      items: [{ name: "Log by hand", status: "ready", href: "/health#log" }, fromCatalog("apple_health"), fromCatalog("health_connect"), fromCatalog("fitbit"), fromCatalog("garmin"), fromCatalog("oura")],
-    },
-    {
-      title: "Finances",
-      line: "Spending, budgets and savings goals, accurately sourced.",
-      items: [
-        { name: "Savings goals", status: "ready", href: "/money" },
-        { name: "Monthly budget", status: "ready", href: "/money" },
-        fromCatalog("plaid", "Bank accounts"),
-        { name: "Bills and subscriptions", status: banksConnected ? "connected" : caps.plaid ? "connect" : "coming_soon", href: isDemo ? undefined : "/money" },
-        { name: "Investments and net worth", status: "coming_soon" },
-      ],
-    },
-    {
-      title: "Progress",
-      line: "Your climb, goals, milestones and reviews.",
-      items: [
-        { name: "Goals and milestones", status: "ready", href: "/goals" },
-        { name: "Weekly review", status: "ready", href: "/review" },
-        { name: "Monthly review", status: "ready", href: "/progress" },
-      ],
-    },
-  ];
+  // Every planned feature, on Home, with its real state (never "connected" without a connection).
+  const bankState = banksConnected ? "connected" : caps.plaid && !isDemo ? "connect" : "coming_soon";
+  const features: Record<"life" | "health" | "finances" | "progress" | "advisor", EverythingItem[]> = {
+    life: [
+      { name: "Daily plan and time blocks", status: "ready", href: "/plan" },
+      { name: "Tasks and priorities", status: "ready", href: "/plan" },
+      { name: "Routines and habits", status: "ready", href: "/plan/routines" },
+      { name: "Reminders", status: "ready", href: "/plan" },
+      { name: "Weekly planning", status: "ready", href: "/plan" },
+      fromCatalog("google_calendar"),
+      fromCatalog("outlook_calendar"),
+      fromCatalog("apple_calendar"),
+    ],
+    health: [
+      { name: "Log sleep, energy and workouts", status: "ready", href: "/health#log" },
+      { name: "Two-week trends", status: "ready", href: "/health" },
+      { name: "Habits and your body", status: "ready", href: "/health#corr-title" },
+      fromCatalog("apple_health", "Apple Health: steps, sleep, workouts"),
+      fromCatalog("health_connect", "Health Connect: steps, sleep, workouts"),
+      fromCatalog("samsung_health"),
+      fromCatalog("fitbit"),
+      fromCatalog("garmin"),
+      fromCatalog("oura"),
+    ],
+    finances: [
+      { name: "Savings goals", status: "ready", href: "/money" },
+      { name: "Monthly budget", status: "ready", href: "/money" },
+      { name: "Savings what-if", status: "ready", href: "/money#whatif-title" },
+      { name: "Bank accounts (Plaid)", status: bankState, href: isDemo ? undefined : "/money" },
+      { name: "Income and spending", status: bankState },
+      { name: "Bills and upcoming expenses", status: bankState },
+      { name: "Monthly comparisons", status: bankState },
+      { name: "Net worth and investments", status: "coming_soon" },
+    ],
+    progress: [
+      { name: "Goals and milestones", status: "ready", href: "/goals" },
+      { name: "Weekly review", status: "ready", href: "/review" },
+      { name: "Monthly and yearly progress", status: "ready", href: "/progress?range=year" },
+      { name: "Habit consistency", status: "ready", href: "/progress" },
+      { name: "Saved milestones", status: "ready", href: "/progress/milestones" },
+      { name: "Personal development insights", status: "coming_soon" },
+    ],
+    advisor: [
+      fromCatalog("openai", "Conversations and planning"),
+      { name: "Morning and evening check-ins", status: "ready", href: "/assistant" },
+      { name: "Advisor style", status: "ready", href: "/settings#your-ai" },
+      fromCatalog("sms", "Text check-ins"),
+      fromCatalog("email", "Email check-ins"),
+      fromCatalog("push"),
+    ],
+  };
   // The demo's spending, simulated in memory exactly as on its Finances page.
   const simulated = isDemo && !banksConnected && money
     ? (() => {
@@ -251,8 +262,6 @@ export default async function HomePage() {
         };
       })()
     : null;
-  const bankStatus = caps.plaid ? "connect" : "coming_soon";
-  const calendarStatus = caps.google ? "connect" : "coming_soon";
   const loggedToday = entries
     .filter((e) => e.date === today)
     .map((e) => (e.kind === "sleep" ? "sleep" : e.kind === "recovery" ? "energy" : "move"));
@@ -286,6 +295,7 @@ export default async function HomePage() {
     { key: "appearance", title: "Light or dark", body: "Choose how Arovenna looks.", href: "/settings#appearance", done: Boolean(profile.appearance) },
   ];
   const waiting = activity.pending.length;
+  const climbs = climbGoals(goals, summaries);
 
   return (
     <PlanSheetProvider
@@ -334,16 +344,16 @@ export default async function HomePage() {
               <ArrowUpRight className="size-5 shrink-0 text-gold-ink transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ) : null}
+          <GoalClimb goals={climbs} />
           <TodayClimbProvider initialDone={doneToday} initialTotal={counted.length}>
-            <section aria-labelledby="focus-title" className="flex flex-col gap-4 rounded-panel bg-surface-raised p-4 shadow-card sm:p-5">
-              <h2 id="focus-title" className="sr-only">
-                Today&apos;s climb
-              </h2>
-              <TodayRing part={part} />
-              <div className="px-1">
+            <section aria-labelledby="focus-title" className="flex flex-col gap-3 rounded-panel bg-surface-raised p-4 shadow-card sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+                <h2 id="focus-title" className="type-display text-[28px] leading-none">
+                  Today
+                </h2>
                 <WeekRidge days={weekDays} streak={climb.streak} restUsed={restUsed} />
               </div>
-              <div className="border-t border-hairline px-1 pt-2">
+              <div className="px-1">
                 <TodaysFocus tasks={focus} />
                 <TodaysReminders reminders={remindersOn(reminders, dow)} nowMinutes={nowMinutes} />
               </div>
@@ -370,9 +380,13 @@ export default async function HomePage() {
               Welcome{firstName ? `, ${firstName}` : ""}. We&apos;ve established where you want to go. Now let&apos;s work on getting there. I&apos;ll help you organize your time, keep track of your progress and adjust when life doesn&apos;t go according to plan.
             </p>
           ) : null}
-          <RecommendationCard candidates={candidates} assistantName={assistantName} bare ask={false} />
+          <RecommendationCard candidates={candidates} assistantName={assistantName} bare ask={false} tomorrow={addDays(today, 1)} />
           {checkInKind ? <CheckInPrompt kind={checkInKind} assistantName={assistantName} /> : null}
           <AskAdvisor assistantName={assistantName} prompts={prompts} />
+          <div>
+            <p className="text-[12px] font-semibold text-muted">What {assistantName} can do</p>
+            <FeatureList items={features.advisor} label={`What ${assistantName} can do`} />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline pt-4">
             <AccountabilityStatus assistantName={assistantName} smsOn={smsOn} prefs={prefs} tz={tz} isDemo={isDemo} className="min-w-0 flex-1" />
             <Link href="/assistant" className="-my-3 inline-flex min-h-11 items-center gap-1 rounded-full text-[14px] font-medium text-muted transition-colors hover:text-foreground">
@@ -384,33 +398,12 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:col-start-1 xl:row-start-3">
           {areas.map((a) => (
             <AreaCard key={a.key} area={a}>
-              {a.key === "life" && !connected("google_calendar") ? <CalendarPreview status={calendarStatus} /> : null}
               {a.key === "health" ? <HealthQuickLog today={today} logged={loggedToday} /> : null}
-              {a.key === "health" && !isDemo && !(fitness?.sources.length) ? <DevicePreview /> : null}
-              {a.key === "finances" && !banksConnected && !isDemo ? <BankPreview status={bankStatus} /> : null}
               {a.key === "finances" && simulated ? <SimulatedFinanceMini {...simulated} /> : null}
               {a.key === "progress" ? <StageTrack stage={climb.stage} className="relative z-10 mt-5" /> : null}
+              <FeatureList items={features[a.key]} label={`${a.title}: everything here`} />
             </AreaCard>
           ))}
-        </div>
-
-        <div className="xl:col-start-1">
-          <details className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-panel border border-hairline px-5 text-[14px] font-medium hover:border-gold/50 [&::-webkit-details-marker]:hidden">
-              <span>
-                Everything in Arovenna{" "}
-                <span className="font-normal text-muted">
-                  · {everything.flatMap((g) => g.items).filter((i) => i.status === "ready" || i.status === "connected").length} ready now, {everything.flatMap((g) => g.items).filter((i) => i.status === "coming_soon").length} coming
-                </span>
-              </span>
-              <span className="text-muted transition-transform group-open:rotate-180" aria-hidden>
-                ⌄
-              </span>
-            </summary>
-            <div className="mt-4">
-              <Everything groups={everything} isDemo={isDemo} />
-            </div>
-          </details>
         </div>
 
         {isDemo ? null : (

@@ -62,3 +62,23 @@ export function Everything({ groups, isDemo }: { groups: EverythingGroup[]; isDe
     </section>
   );
 }
+
+/** One area's features on Home, each with its real state. Sits inside an area card. */
+export function FeatureList({ items, label }: { items: EverythingItem[]; label: string }) {
+  return (
+    <ul aria-label={label} className="relative z-10 mt-4 flex flex-col border-t border-hairline">
+      {items.map((it) => (
+        <li key={it.name} className="flex min-h-9 items-center justify-between gap-3 border-b border-hairline py-1 last:border-b-0">
+          {it.href ? (
+            <Link href={it.href} className="min-w-0 truncate text-[13px] hover:text-gold-ink">
+              {it.name}
+            </Link>
+          ) : (
+            <span className="min-w-0 truncate text-[13px] text-foreground/80">{it.name}</span>
+          )}
+          <StatusPill status={it.status} />
+        </li>
+      ))}
+    </ul>
+  );
+}

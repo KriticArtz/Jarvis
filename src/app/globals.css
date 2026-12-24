@@ -2417,3 +2417,94 @@ h3 {
 .landing .bar-fill {
   animation: none;
 }
+
+/* Home's goal mountain (src/components/home/goal-climb.tsx). */
+.goal-climb {
+  --gc-sky-top: #efd9a8;
+  --gc-sky-bottom: #f7ead0;
+  --gc-far: #d9c9a3;
+  --gc-mid: #8fa58f;
+  --gc-mid-top: #6f8c78;
+  --gc-near: #2c5442;
+  --gc-snow: #fffaf0;
+  --gc-glow: #fff3cf;
+  background: linear-gradient(180deg, var(--gc-sky-top), var(--gc-sky-bottom));
+}
+[data-mode="dark"] .goal-climb {
+  --gc-sky-top: #08140f;
+  --gc-sky-bottom: #16301f;
+  --gc-far: #17301f;
+  --gc-mid: #22473a;
+  --gc-mid-top: #2c5646;
+  --gc-near: #0c1d15;
+  --gc-snow: #e9e2cf;
+  --gc-glow: #e8d3a2;
+}
+@media (prefers-color-scheme: dark) {
+  [data-mode="system"] .goal-climb {
+    --gc-sky-top: #08140f;
+    --gc-sky-bottom: #16301f;
+    --gc-far: #17301f;
+    --gc-mid: #22473a;
+    --gc-mid-top: #2c5646;
+    --gc-near: #0c1d15;
+    --gc-snow: #e9e2cf;
+    --gc-glow: #e8d3a2;
+  }
+}
+.goal-climb .gc-stars {
+  opacity: 0.45;
+}
+[data-mode="light"] .goal-climb .gc-stars {
+  opacity: 0.2;
+}
+.goal-climb .gc-label {
+  font-size: 13px;
+  font-family: var(--font-sans, inherit);
+  paint-order: stroke;
+  stroke: color-mix(in oklab, var(--surface-raised) 70%, transparent);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+@media (max-width: 639px) {
+  .goal-climb .gc-label {
+    font-size: 19px;
+  }
+}
+.goal-climb .gc-climber-halo {
+  opacity: 0.28;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gc-camp-toast {
+  transform: translate(-50%, -50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goal-climb .gc-climber-halo {
+    animation: gc-breathe 2.4s ease-in-out infinite;
+  }
+  .gc-camp-toast {
+    animation: gc-toast 2.4s ease both;
+  }
+}
+@keyframes gc-breathe {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.18;
+  }
+}
+@keyframes gc-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.95);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}

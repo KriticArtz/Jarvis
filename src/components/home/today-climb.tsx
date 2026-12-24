@@ -64,7 +64,7 @@ export function TodayClimbProvider({ initialDone, initialTotal, children }: { in
               <Check className="size-4" strokeWidth={3} aria-hidden />
               <span className="win-rays" aria-hidden />
             </span>
-            <span className="text-[14px] font-semibold">{burst.summit ? "Today's summit reached" : counts.total - counts.done === 1 ? "Nice. One more to today's summit" : "Nice. Trail climbed"}</span>
+            <span className="text-[14px] font-semibold">{burst.summit ? "Everything for today, done" : counts.total - counts.done === 1 ? "Nice. One left today" : counts.total - counts.done > 1 ? `Nice. ${counts.total - counts.done} left today` : "Nice."}</span>
           </div>
         ) : null}
       </div>,

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useOptimistic, useTransition } from "react";
 import { useTodayClimb } from "@/components/home/today-climb";
+import { showGoalOnClimb } from "@/components/home/goal-climb";
 import Link from "next/link";
 import { BellRing, Check, ChevronRight, Plus } from "lucide-react";
 import { setTaskStatus } from "@/lib/actions/tasks";
@@ -20,6 +21,8 @@ export interface FocusTask {
   start: string | null;
   isPriority: boolean;
   goalTitle: string | null;
+  /** On Home, ticking a goal's task turns the mountain to that goal. */
+  goalId?: string | null;
 }
 
 /**
@@ -46,6 +49,7 @@ export function TodaysFocus({ tasks, limit = 4 }: { tasks: FocusTask[]; limit?: 
       const status = t.status === "done" ? "pending" : "done";
       apply({ id: t.id, status });
       if (status === "done") climb?.win();
+      if (t.goalId) showGoalOnClimb(t.goalId);
       const res = await setTaskStatus(t.id, status);
       if (!res.ok) toast({ title: "Couldn't update that task", description: "Nothing was changed.", tone: "danger" });
       else if (status === "done" && !climb) toast({ title: `Done: ${t.title}`, tone: "success" });
