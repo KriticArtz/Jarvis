@@ -16,6 +16,8 @@ import { describeTarget, summarizeGoalProgress } from "@/lib/progress";
 import { addDays, isoWeekday, localDate, localMinutesNow, minutesToTime, monthStart, weekStart, zonedTimeToUtc } from "@/lib/time";
 import type { Goal, Profile, Task } from "@/lib/types/domain";
 import type { AssistantContext } from "./context-types";
+import { loadMoneyBase } from "@/lib/money/data";
+import { buildMoneyContext, type MoneyContext } from "@/lib/money/ai-context";
 import { loadCalendar } from "@/lib/integrations/calendar/context";
 import { busyEventsForDay } from "@/lib/integrations/calendar/local";
 import { getConnections, PROVIDER_LABEL } from "@/lib/integrations/connections";
@@ -38,7 +40,7 @@ export interface LoadedUserData {
 export async function loadAssistantContext(
   db: DB,
   userId: string,
-  opts: { excludeConversationId?: string; now?: Date; includeChangesToday?: boolean } = {},
+  opts: { excludeConversationId?: string; now?: Date; includeChangesToday?: boolean; includeMoney?: boolean } = {},
 ): Promise<LoadedUserData> {
   const profile = await getProfile(db, userId);
   if (!profile) throw new Error("Profile not found");
@@ -48,7 +50,7 @@ export async function loadAssistantContext(
   const weekAgo = addDays(today, -6);
   const progressSince = [monthStart(today), weekStart(today), weekAgo].sort()[0];
 
-  const [goals, commitments, recentTasks, progress, checkIns, memories, plan, review, convs, calendar, connections] = await Promise.all([
+  const [goals, commitments, recentTasks, progress, checkIns, memories, plan, review, convs, calendar, connections, healthLogged] = await Promise.all([
     getGoals(db, userId, ["active"]),
     getCommitments(db, userId),
     getTasksBetween(db, userId, weekAgo, today),
@@ -72,9 +74,15 @@ export async function loadAssistantContext(
       .limit(4),
     loadCalendar(db, userId, { tz, from: today, days: 3 }),
     getConnections(db, userId),
+    db.from("health_entries").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("entry_date", addDays(today, -14)),
   ]);
-  const changesToday = opts.includeChangesToday ? await loadChangesToday(db, userId, today, tz) : undefined;
-  const fitnessSources = connections.filter((c) => c.kind === "fitness" && c.status === "connected").map((c) => PROVIDER_LABEL[c.provider]);
+  const [changesToday, money] = await Promise.all([
+    opts.includeChangesToday ? loadChangesToday(db, userId, today, tz) : Promise.resolve(undefined),
+    opts.includeMoney ? loadMoneyContext(db, userId, today) : Promise.resolve(undefined),
+  ]);
+  const fitnessSources: string[] = connections.filter((c) => c.kind === "fitness" && c.status === "connected").map((c) => PROVIDER_LABEL[c.provider]);
+  // Sleep, activity and recovery the user logged by hand count as a source too (fetched on demand, like synced data).
+  if ((healthLogged.count ?? 0) > 0) fitnessSources.push("entries the user logged by hand");
 
   const todayTasks = recentTasks.filter((t) => t.task_date === today);
   const weekday = isoWeekday(today);
@@ -151,6 +159,7 @@ export async function loadAssistantContext(
       .slice(0, 3)
       .map((c) => String(c.summary).slice(0, 400)),
     ...(changesToday ? { changesToday } : {}),
+    ...(money ? { money } : {}),
   };
 
   return { profile, today, goals, todayTasks, context };
@@ -178,4 +187,14 @@ async function loadChangesToday(db: DB, userId: string, today: string, tz: strin
         status: a.status === "succeeded" ? ("done" as const) : ("declined" as const),
       };
     });
+}
+
+/** The read-only money summary (null when the user hasn't set anything up). Last ~4 months of transactions at most. */
+async function loadMoneyContext(db: DB, userId: string, today: string): Promise<MoneyContext | null> {
+  try {
+    const base = await loadMoneyBase(db, userId, { since: addDays(`${today.slice(0, 7)}-01`, -124) });
+    return buildMoneyContext(base, today);
+  } catch {
+    return null; // money context is a bonus; never break the conversation over it
+  }
 }

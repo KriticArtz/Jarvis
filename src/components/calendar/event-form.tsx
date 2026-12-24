@@ -78,7 +78,7 @@ export function EventForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <h2 className="text-[22px] font-bold leading-tight">{mode === "create" ? "New event" : "Edit event"}</h2>
+      <h2 className="type-display text-[26px] leading-tight">{mode === "create" ? "New event" : "Edit event"}</h2>
       {recurring ? <p className="-mt-2 text-[14px] text-muted">This is a repeating event — changes apply to this occurrence only.</p> : null}
 
       <Field label="Title" htmlFor="ev-title" error={err("title")}>

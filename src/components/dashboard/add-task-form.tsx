@@ -12,7 +12,18 @@ import { useToast } from "@/components/ui/toast";
  * Quick add, kept quiet: a single row that opens into a short form. Adding
  * closes it again and confirms with a toast; the day refreshes on its own.
  */
-export function AddTaskForm({ goals }: { goals: { id: string; title: string }[] }) {
+export function AddTaskForm({
+  goals,
+  date,
+  defaultGoalId = "",
+  label = "Add a task",
+}: {
+  goals: { id: string; title: string }[];
+  /** Show a day picker starting at this date (YYYY-MM-DD); omitted = today only. */
+  date?: string;
+  defaultGoalId?: string;
+  label?: string;
+}) {
   const [open, setOpen] = useState(false);
   const toast = useToast();
   const [state, action] = useActionState<ActionResult, FormData>(async (prev, formData) => {
@@ -36,7 +47,7 @@ export function AddTaskForm({ goals }: { goals: { id: string; title: string }[] 
             <Plus className="size-3.5" strokeWidth={2.6} aria-hidden />
           </span>
         </span>
-        Add a task
+        {label}
       </button>
     );
   }
@@ -46,6 +57,11 @@ export function AddTaskForm({ goals }: { goals: { id: string; title: string }[] 
       <Field label="Task" htmlFor="task-title" error={state.fieldErrors?.title}>
         <Input id="task-title" name="title" placeholder="e.g. Book the dentist" maxLength={200} autoFocus />
       </Field>
+      {date ? (
+        <Field label="Day" htmlFor="task-date" error={state.fieldErrors?.task_date}>
+          <Input id="task-date" name="task_date" type="date" min={date} defaultValue={date} />
+        </Field>
+      ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Time (optional)" htmlFor="task-time">
           <Input id="task-time" name="scheduled_start" type="time" />
@@ -56,7 +72,7 @@ export function AddTaskForm({ goals }: { goals: { id: string; title: string }[] 
       </div>
       {goals.length ? (
         <Field label="Toward goal" htmlFor="task-goal">
-          <Select id="task-goal" name="goal_id" defaultValue="">
+          <Select id="task-goal" name="goal_id" defaultValue={defaultGoalId}>
             <option value="">None</option>
             {goals.map((g) => (
               <option key={g.id} value={g.id}>

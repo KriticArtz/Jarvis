@@ -115,6 +115,8 @@ npm run db:verify
 3. Deploy, then point Twilio's incoming-message webhook at `https://<your-domain>/api/sms/inbound` (see [Twilio setup](#twilio-setup)).
 4. **Scheduled check-ins are not scheduled on Vercel right now.** Vercel Hobby only allows once-a-day crons, and the dispatcher needs to run every 15 minutes, so `vercel.json` has no cron. Everything else works: manual **Settings → Send a check-in now**, two-way SMS and the webhook. To turn automatic check-ins on, either upgrade to Vercel Pro and add `"crons": [{ "path": "/api/cron/dispatch", "schedule": "*/15 * * * *" }]` to `vercel.json`, or have any external scheduler (e.g. cron-job.org, GitHub Actions) call `GET https://<your-domain>/api/cron/dispatch` every 15 minutes with the header `Authorization: Bearer <CRON_SECRET>`.
 5. Share `https://<your-domain>/demo`.
+   - Guests ("Start your climb") and demo visitors are anonymous users. Abandoned ones (no email, unused for 30 days) are deleted daily by the pg_cron job `cleanup-abandoned-guests` (migration `20261224020000_cleanup_abandoned_guests.sql`).
+   - Preview deployments only work if the Supabase and OpenAI variables above are also enabled for **Preview** in Vercel; otherwise every signed-in page returns a server error.
 6. **Real-model acceptance on a Preview** (before shipping Assistant changes): see [docs/assistant-testing.md](docs/assistant-testing.md#2-real-model-acceptance-on-a-vercel-preview). It covers a separate Preview database, the Preview-only environment variables, and the ten-scenario checklist.
 
 ---

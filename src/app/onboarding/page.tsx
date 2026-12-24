@@ -1,43 +1,32 @@
 import type { Metadata } from "next";
+import { appInstallMetadata, appViewport } from "@/config/app-viewport";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { getCommitments, getGoals, getNotificationPreferences, getProfile } from "@/lib/data/queries";
-import { Logo } from "@/components/logo";
-import { OnboardingFlow } from "./onboarding-flow";
+import { getGoals, getProfile } from "@/lib/data/queries";
+import { resolvePersonalization } from "@/lib/personalization";
+import { Ascent } from "./ascent";
 
-export const metadata: Metadata = { title: "Get set up" };
+export const viewport = appViewport;
 
-export default async function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
-  const { supabase, userId } = await requireUser();
+export const metadata: Metadata = { ...appInstallMetadata, title: "The Ascent" };
+
+/**
+ * First run: The Ascent. Someone who already named themselves resumes at
+ * "what do you want help with"; someone who already has a goal (e.g. from the
+ * previous onboarding) only needs to step in.
+ */
+export default async function OnboardingPage() {
+  const { supabase, userId, isGuest } = await requireUser();
   const profile = await getProfile(supabase, userId);
   if (!profile) redirect("/login");
   if (profile.onboarding_completed_at) redirect("/dashboard");
-
-  const [goals, commitments, prefs] = await Promise.all([
-    getGoals(supabase, userId, ["active", "paused"]),
-    getCommitments(supabase, userId),
-    getNotificationPreferences(supabase, userId),
-  ]);
-
-  const params = await searchParams;
-  const requested = Number(params.step);
-  // Can't jump ahead of saved progress; can go back to any earlier step.
-  const step = Number.isInteger(requested) && requested >= 1 && requested <= profile.onboarding_step ? requested : profile.onboarding_step;
+  const goals = await getGoals(supabase, userId, ["active", "paused"]);
+  const { theme, appearance } = resolvePersonalization(profile);
+  const initialStep = goals.length ? 6 : profile.display_name ? 2 : 0;
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="px-5 py-5 sm:px-8">
-        <Logo href="/onboarding" />
-      </header>
-      <main className="mx-auto w-full max-w-lg flex-1 px-5 pb-16">
-        <OnboardingFlow
-          step={Math.min(Math.max(step, 1), 6)}
-          profile={profile}
-          goals={goals}
-          commitments={commitments}
-          smsConsented={Boolean(prefs?.sms_enabled && prefs.sms_consent_at)}
-        />
-      </main>
+    <div data-theme={theme} data-mode={appearance} className="min-h-dvh bg-background text-foreground">
+      <Ascent initialStep={initialStep} name={profile.display_name ?? ""} isGuest={isGuest} />
     </div>
   );
 }

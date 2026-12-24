@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { disconnectGoogleCalendar, syncGoogleCalendar } from "@/lib/integrations/calendar/sync";
 import { disconnectFitness } from "@/lib/integrations/fitness/store";
 import { fitnessProviderSchema } from "@/lib/integrations/fitness/schema";
-import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
+import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult, SAVE_ACCOUNT_FIRST } from "./result";
 
 const DEMO: ActionResult = { ok: false, error: "Integrations are available in your own account, not the shared demo." };
 const NOT_CONFIGURED: ActionResult = { ok: false, error: "Calendar sync isn't configured on this server yet." };
@@ -16,7 +16,7 @@ const MIN_SYNC_INTERVAL_MS = 20_000;
 export async function syncCalendarNow(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO;
   const admin = createAdminClient();
   if (!admin) return NOT_CONFIGURED;
 
@@ -51,7 +51,7 @@ export async function syncCalendarNow(): Promise<ActionResult> {
 export async function disconnectCalendar(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO;
   const admin = createAdminClient();
   if (!admin) return NOT_CONFIGURED;
   const res = await disconnectGoogleCalendar(admin, session.userId);
@@ -63,7 +63,7 @@ export async function disconnectCalendar(): Promise<ActionResult> {
 export async function disconnectFitnessSource(provider: string): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO;
   const parsed = fitnessProviderSchema.safeParse(provider);
   if (!parsed.success) return GENERIC_ERROR;
   const admin = createAdminClient();

@@ -10,7 +10,7 @@ import { consentConfirmationMessage, eveningMessage, taskReminderMessage } from 
 import { localDate, localMinutesNow, timeToMinutes } from "@/lib/time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fieldErrors, notificationPrefsSchema, phoneSchema } from "@/lib/validation/schemas";
-import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
+import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult, SAVE_ACCOUNT_FIRST } from "./result";
 
 const DEMO_NO_SMS: ActionResult = { ok: false, error: "Text messages aren't available in the demo. Create your own account to get check-ins by text." };
 
@@ -21,7 +21,7 @@ const DEMO_NO_SMS: ActionResult = { ok: false, error: "Text messages aren't avai
 export async function savePhoneAndConsent(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_SMS;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_SMS;
   const consent = formData.get("sms_consent") === "on";
   const rawPhone = String(formData.get("phone") ?? "").trim();
 
@@ -78,7 +78,7 @@ export async function savePhoneAndConsent(_prev: ActionResult, formData: FormDat
 export async function revokeSmsConsent(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_SMS;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_SMS;
   const { error } = await session.supabase
     .from("notification_preferences")
     .update({ sms_enabled: false, sms_consent_at: null, sms_consent_text: null })
@@ -110,7 +110,7 @@ export async function saveNotificationPreferences(_prev: ActionResult, formData:
 export async function sendTestMessage(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_SMS;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_SMS;
   if (smsMode() === "disabled") return { ok: false, error: "SMS is disabled on this server (SMS_MODE=disabled)." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "The server isn't configured for notifications yet (missing SUPABASE_SERVICE_ROLE_KEY)." };
@@ -143,7 +143,7 @@ export async function sendTestMessage(): Promise<ActionResult> {
 export async function sendCheckInNow(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_SMS;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_SMS;
   if (smsMode() === "disabled") return { ok: false, error: "SMS is disabled on this server (SMS_MODE=disabled)." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "The server isn't configured for notifications yet (missing SUPABASE_SERVICE_ROLE_KEY)." };

@@ -14,7 +14,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/f
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
   return (
     <>
-      <h1 className="text-[28px] font-bold leading-tight">Reset your password</h1>
+      <h1 className="type-display text-[36px] leading-tight">Reset your password</h1>
       <p className="mb-6 mt-1 text-muted">We&apos;ll email you a link to choose a new one.</p>
       <AuthForm mode="forgot" action={requestPasswordReset} initialError={error} />
       <p className="mt-6 text-center text-sm text-muted">

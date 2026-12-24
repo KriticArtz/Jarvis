@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Plus, RotateCcw } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesColumn, NotebookPen, Plus, Repeat, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { applyActionEvent, asResolution, findProposal, parseStreamChunk, withoutProposals, type ChatAction } from "@/lib/assistant/stream-protocol";
 import { answerProposal } from "@/lib/actions/assistant";
@@ -357,7 +357,15 @@ function Thinking({ label }: { label: string | null }) {
   );
 }
 
-/** No conversation yet: a real question, one line from the user's actual day, and a few fitting suggestions. */
+/** Accountability check-ins the Advisor can always run: each one is answered from the user's real goals, plan and history. */
+const CHECK_INS = [
+  { text: "Review my progress this week", icon: ChartNoAxesColumn },
+  { text: "Help me adjust my goals", icon: SlidersHorizontal },
+  { text: "Help me build a habit", icon: Repeat },
+  { text: "Let's do a weekly reflection", icon: NotebookPen },
+];
+
+/** No conversation yet: the Advisor's presence, one line from the user's actual day, suggestions that fit it, and standing check-ins. */
 function Opening({
   firstName,
   opening,
@@ -371,37 +379,56 @@ function Opening({
   onPick: (s: string) => void;
   disabled: boolean;
 }) {
+  const row = cn(
+    "group flex min-h-[52px] w-full items-center gap-3 rounded-tile bg-surface-raised px-4 text-left text-[15px] font-medium shadow-card transition-[background-color,transform] duration-(--dur-2) ease-soft frame-gold",
+    "hover:bg-surface-2 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring disabled:opacity-50",
+  );
   return (
-    <section aria-labelledby="opening-title" className="pb-8 pt-10 sm:pt-16">
-      <h2 id="opening-title" className="type-display max-w-[16ch] animate-fade-in text-[40px] leading-[1.04] sm:text-[52px]">
+    <section aria-labelledby="opening-title" className="flex flex-col items-center pb-8 pt-8 text-center sm:pt-12">
+      <span className="advisor-orb animate-fade-in">
+        <Presence size={112} />
+      </span>
+      <p className="type-eyebrow mt-6 text-gold-ink">Your AI Accountability Partner</p>
+      <h2 id="opening-title" className="type-display mt-2 max-w-[18ch] animate-fade-in text-[36px] leading-[1.06] sm:text-[46px]">
         {firstName ? `${firstName}, what` : "What"} can I help you move forward today?
       </h2>
-      {opening?.line ? <p className="mt-4 max-w-[44ch] animate-fade-in text-[18px] leading-snug text-muted [animation-delay:80ms]">{opening.line}</p> : null}
+      {opening?.line ? <p className="mt-3 max-w-[44ch] animate-fade-in text-[17px] leading-snug text-muted [animation-delay:80ms]">{opening.line}</p> : null}
       {!aiConfigured ? (
-        <p className="mt-5 max-w-[52ch] text-[14px] leading-relaxed text-muted">
+        <p className="mt-4 max-w-[52ch] text-[14px] leading-relaxed text-muted">
           AI replies aren&apos;t set up on this server yet, so answers will summarize what&apos;s in your plan rather than reason about it.
         </p>
       ) : null}
-      {opening?.suggestions.length ? (
-        <ul className="mt-9 flex flex-col border-t border-hairline" aria-label="Suggestions">
-          {opening.suggestions.map((s, i) => (
-            <li key={s} className="animate-fade-in border-b border-hairline" style={{ animationDelay: `${140 + i * 60}ms` }}>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => onPick(s)}
-                className={cn(
-                  "group flex min-h-14 w-full items-center justify-between gap-4 px-1 text-left text-[16px] font-medium transition-colors duration-(--dur-2)",
-                  "hover:text-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50",
-                )}
-              >
-                {s}
-                <ArrowUpRight className="size-4 shrink-0 text-subtle transition-transform duration-(--dur-2) ease-soft group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <div className="mt-8 grid w-full max-w-[640px] gap-6 text-left">
+        {opening?.suggestions.length ? (
+          <div>
+            <h3 className="type-eyebrow mb-2.5 px-1">For today</h3>
+            <ul className="flex flex-col gap-2" aria-label="Suggestions for today">
+              {opening.suggestions.map((s, i) => (
+                <li key={s} className="animate-fade-in" style={{ animationDelay: `${140 + i * 60}ms` }}>
+                  <button type="button" disabled={disabled} onClick={() => onPick(s)} className={row}>
+                    <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+                    <span className="flex-1">{s}</span>
+                    <ArrowUpRight className="size-4 shrink-0 text-subtle transition-transform duration-(--dur-2) ease-soft group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div>
+          <h3 className="type-eyebrow mb-2.5 px-1">Accountability</h3>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Accountability check-ins">
+            {CHECK_INS.map(({ text, icon: Icon }) => (
+              <li key={text}>
+                <button type="button" disabled={disabled} onClick={() => onPick(text)} className={row}>
+                  <Icon className="size-4 shrink-0 text-gold-ink" aria-hidden />
+                  <span className="flex-1">{text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

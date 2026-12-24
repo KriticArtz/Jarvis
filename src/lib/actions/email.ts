@@ -5,7 +5,7 @@ import { getSessionUser } from "@/lib/auth";
 import { emailMode } from "@/lib/env";
 import { sendAccountabilityCheckIn } from "@/lib/email/check-in";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
+import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult, SAVE_ACCOUNT_FIRST } from "./result";
 
 const DEMO_NO_EMAIL: ActionResult = { ok: false, error: "Email check-ins aren't available in the demo. Create your own account to get them." };
 
@@ -17,7 +17,7 @@ const DEMO_NO_EMAIL: ActionResult = { ok: false, error: "Email check-ins aren't 
 export async function setEmailAccountability(enabled: boolean): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_EMAIL;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_EMAIL;
   const { error } = await session.supabase
     .from("notification_preferences")
     .update(enabled ? { email_enabled: true, email_enabled_at: new Date().toISOString() } : { email_enabled: false })
@@ -34,7 +34,7 @@ export async function setEmailAccountability(enabled: boolean): Promise<ActionRe
 export async function sendTestCheckIn(): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO_NO_EMAIL;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO_NO_EMAIL;
   if (emailMode() === "disabled") return { ok: false, error: "Email is disabled on this server (EMAIL_MODE=disabled)." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "The server isn't configured for email yet (missing SUPABASE_SERVICE_ROLE_KEY)." };

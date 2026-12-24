@@ -41,12 +41,21 @@ export const DEFAULT_THEME: Theme = "arovenna";
 export const ASSISTANT_NAME_MAX = 24;
 export const ASSISTANT_NAME_SUGGESTIONS = ["Arovenna", "Nova", "Atlas", "Friday", "Coach"] as const;
 
+/**
+ * The three advisor styles people choose from. Each maps to a stored
+ * personality; Direct and Motivational stay valid for anyone who already chose
+ * them (see LEGACY_PERSONALITY_OPTIONS) but aren't offered to new choices.
+ */
 export const PERSONALITY_OPTIONS: { value: Personality; title: string; body: string; example: string }[] = [
-  { value: "supportive", title: "Supportive", body: "Encouraging, patient, and positive.", example: "“Nice work yesterday. Want to start with a quick 20 minutes on your course?”" },
+  { value: "supportive", title: "Balanced", body: "Calm, supportive and direct.", example: "“Nice work yesterday. Want to start with a quick 20 minutes on your course?”" },
+  { value: "professional", title: "Structured", body: "Organized, analytical and methodical.", example: "“Today: two priorities, one open block at 7:00 PM. I'd put the report there.”" },
+  { value: "tough_love", title: "Challenging", body: "More direct and demanding, focused on accountability. Always respectful.", example: "“That's two skipped study sessions. When exactly are you doing it today?”" },
+];
+
+/** Styles that were offered before; shown only to someone who has one selected. */
+export const LEGACY_PERSONALITY_OPTIONS: { value: Personality; title: string; body: string; example: string }[] = [
   { value: "direct", title: "Direct", body: "Clear, concise, and straightforward.", example: "“Workout's at 6:30. Still happening?”" },
   { value: "motivational", title: "Motivational", body: "High-energy and encouraging.", example: "“Three workouts down — let's make it four today!”" },
-  { value: "tough_love", title: "Tough Love", body: "Calls out excuses while remaining respectful.", example: "“That's two skipped study sessions. When exactly are you doing it today?”" },
-  { value: "professional", title: "Professional", body: "Calm, structured, and businesslike.", example: "“Today: two priorities, one open block at 7:00 PM. I'd put the report there.”" },
 ];
 
 export const THEME_OPTIONS: { value: Theme; title: string; from: string; to: string }[] = [

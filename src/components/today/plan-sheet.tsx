@@ -82,7 +82,7 @@ function PlanFlow({ data, onDone }: { data: PlanSheetData; onDone: () => void })
   const plan = cleared ? null : state.result?.status === "ok" ? state.result.plan : data.draft?.status === "draft" ? data.draft : null;
 
   const finish = () => {
-    toast({ title: "Your plan is on Today", tone: "success" });
+    toast({ title: "Your plan is on Home", tone: "success" });
     router.refresh();
     onDone();
   };
@@ -143,7 +143,7 @@ function PlanFlow({ data, onDone }: { data: PlanSheetData; onDone: () => void })
           <div className="mt-3 flex flex-col gap-2">
             <FormMessage tone="info">{warning}</FormMessage>
             <Button variant="secondary" onClick={finish}>
-              Back to Today
+              Back to Home
             </Button>
           </div>
         ) : null}

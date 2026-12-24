@@ -3,6 +3,8 @@ import { z } from "zod";
 import { loadCalendar } from "@/lib/integrations/calendar/context";
 import { CALENDAR_SYNC_DAYS } from "@/lib/integrations/calendar/types";
 import { loadFitnessSummary } from "@/lib/integrations/fitness/store";
+import { combineDays, loadHealthEntries } from "@/lib/health/entries";
+import { addDays } from "@/lib/time";
 import { resolveDate } from "./dates";
 import { J, zDateInput } from "./schema";
 import { fail, info, type ToolDefinition } from "./types";
@@ -56,16 +58,30 @@ const fitnessInput = z.object({ days: z.number().int().min(1).max(30) });
 export const getFitnessSummary: ToolDefinition<typeof fitnessInput> = {
   name: "get_fitness_summary",
   description:
-    "Daily activity aggregates (steps, active energy, distance, sleep) and workouts from the user's connected fitness source for the last N days. Only call this when the request needs activity data. Never use it to diagnose or give medical advice.",
+    "Daily activity aggregates (steps, active energy, distance, sleep) and workouts from the user's connected fitness source, plus sleep, activity and recovery they logged by hand, for the last N days. Only call this when the request needs health or activity data. Never use it to diagnose or give medical advice.",
   parameters: J.object({ days: J.integer("How many recent days, 1–30.") }),
   input: fitnessInput,
   risk: "read",
   runningLabel: () => "Checking your activity…",
   async execute(ctx, args) {
-    const summary = await loadFitnessSummary(ctx.db, ctx.userId, { tz: ctx.timezone, today: ctx.today, days: args.days });
-    if (!summary) {
-      return info("No fitness source is connected. Apple Health and Health Connect arrive with the mobile apps.", { connected: false });
+    const from = addDays(ctx.today, -(args.days - 1));
+    const [summary, entries] = await Promise.all([
+      loadFitnessSummary(ctx.db, ctx.userId, { tz: ctx.timezone, today: ctx.today, days: args.days }),
+      loadHealthEntries(ctx.db, ctx.userId, from).catch(() => []),
+    ]);
+    if (!summary && !entries.length) {
+      return info("No health data yet: no fitness source is connected (Apple Health and Health Connect arrive with the mobile apps) and nothing was logged by hand.", { connected: false });
     }
-    return info(`Activity from ${summary.sources.join(", ")} for ${summary.from} to ${summary.to}.`, { connected: true, ...summary });
+    const range = Array.from({ length: args.days }, (_, i) => addDays(from, i));
+    const days = combineDays(range, summary?.days ?? [], entries).map((d) => ({
+      date: d.date,
+      sleepHours: d.sleepHours ? { value: d.sleepHours.value, source: d.sleepHours.source } : null,
+      steps: d.steps ? { value: d.steps.value, source: d.steps.source } : null,
+      activeMinutesLogged: d.activeMinutes,
+      energy1to5: d.energy,
+      stress1to5: d.stress,
+    }));
+    const sources = [...(summary?.sources ?? []), ...(entries.length ? ["logged by the user"] : [])].join(" and ");
+    return info(`Health data (${sources}) for ${from} to ${ctx.today}.`, { connected: Boolean(summary), sources, days, workouts: summary?.workouts ?? [], totals: summary?.totals ?? null });
   },
 };

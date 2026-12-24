@@ -19,7 +19,7 @@ const CARD: Record<CardVariant, string> = {
 export function Card({ className, variant = "raised", ...props }: ComponentProps<"section"> & { variant?: CardVariant }) {
   // A page's own padding (e.g. p-0 for an edge-to-edge list) replaces the default instead of competing with it.
   const customPadding = /(^|\s)p-/.test(className ?? "");
-  return <section className={cn("rounded-panel", !customPadding && "p-5 sm:p-6", CARD[variant], className)} {...props} />;
+  return <section className={cn("scroll-mt-8 rounded-panel", !customPadding && "p-5 sm:p-6", CARD[variant], className)} {...props} />;
 }
 
 export function CardHeader({ title, action, subtitle }: { title: ReactNode; action?: ReactNode; subtitle?: ReactNode }) {

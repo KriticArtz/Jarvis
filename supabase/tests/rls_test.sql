@@ -536,6 +536,181 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
+-- Money: Plaid-derived data is read-only for users; settings are owner-only;
+-- tokens are unreachable; everything goes with the account.
+-- ---------------------------------------------------------------------------
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000021', 'm1@example.com'),
+  ('00000000-0000-0000-0000-000000000022', 'm2@example.com');
+-- Server (service role) writes the synced data.
+insert into public.financial_connections (id, user_id, item_id, institution_name)
+  values ('40000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000021', 'item-m1', 'Chase');
+insert into public.financial_credentials (connection_id, user_id, access_token_enc)
+  values ('40000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000021', 'v1.sealed');
+insert into public.financial_accounts (id, user_id, connection_id, provider_account_id, name, type, current_balance)
+  values ('41000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000021', 'acc-1', 'Checking', 'depository', 3240);
+insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category)
+  values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000021', '41000000-0000-0000-0000-000000000021', 'tx-1', current_date, 'NETFLIX.COM', 'netflix', -15.49, 'subscriptions');
+insert into public.recurring_payments (id, user_id, pattern_key, merchant_key, merchant_name, category, frequency, average_amount, last_amount, last_date, occurrences, confidence)
+  values ('42000000-0000-0000-0000-000000000021', '00000000-0000-0000-0000-000000000021', 'netflix:monthly:12', 'netflix', 'Netflix', 'subscriptions', 'monthly', 15.49, 15.49, current_date, 6, 0.9);
+-- M2 has an account too (for the cross-user goal check).
+insert into public.financial_connections (id, user_id, item_id) values ('40000000-0000-0000-0000-000000000022', '00000000-0000-0000-0000-000000000022', 'item-m2');
+insert into public.financial_accounts (id, user_id, connection_id, provider_account_id, name, type)
+  values ('41000000-0000-0000-0000-000000000022', '00000000-0000-0000-0000-000000000022', '40000000-0000-0000-0000-000000000022', 'acc-2', 'Savings', 'depository');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000021', false);
+-- Owner reads their own data…
+do $$ begin
+  if (select count(*) from public.financial_transactions) <> 1 then raise exception 'M1 cannot read own transactions'; end if;
+  if (select count(*) from public.financial_accounts) <> 1 then raise exception 'M1 sees other accounts'; end if;
+end $$;
+-- …can record a review decision, set goals/budget/income…
+update public.recurring_payments set decision = 'review' where id = '42000000-0000-0000-0000-000000000021';
+insert into public.financial_goals (user_id, name, target_amount, current_amount, monthly_contribution, account_id)
+  values ('00000000-0000-0000-0000-000000000021', 'Emergency fund', 10000, 3200, 750, '41000000-0000-0000-0000-000000000021');
+insert into public.financial_budgets (user_id, category, monthly_amount) values ('00000000-0000-0000-0000-000000000021', 'total', 2400);
+insert into public.financial_income_profile (user_id, gross_monthly_income) values ('00000000-0000-0000-0000-000000000021', 3000);
+-- …but cannot write bank data, change amounts, read tokens, or point a goal at someone else's account.
+do $$ begin
+  begin
+    insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000021', '41000000-0000-0000-0000-000000000021', 'tx-fake', current_date, 'x', 'x', 1000000, 'income');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.financial_accounts set current_balance = 1000000;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.recurring_payments set average_amount = 1 where id = '42000000-0000-0000-0000-000000000021';
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.financial_credentials;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.financial_transactions;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_goals (user_id, name, target_amount, account_id)
+      values ('00000000-0000-0000-0000-000000000021', 'Sneaky', 100, '41000000-0000-0000-0000-000000000022');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Another user sees and changes nothing of M1's.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000022', false);
+do $$ begin
+  if (select count(*) from public.financial_transactions) <> 0
+     or (select count(*) from public.recurring_payments) <> 0
+     or (select count(*) from public.financial_goals) <> 0
+     or (select count(*) from public.financial_budgets) <> 0
+     or (select count(*) from public.financial_income_profile) <> 0
+     or (select count(*) from public.financial_connections) <> 1 then
+    raise exception 'M2 can see M1 money data';
+  end if;
+end $$;
+update public.recurring_payments set decision = 'cancel';
+update public.financial_goals set target_amount = 1;
+delete from public.financial_budgets;
+set role anon;
+do $$ begin
+  begin
+    perform 1 from public.financial_transactions;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+do $$ begin
+  if (select decision from public.recurring_payments where id = '42000000-0000-0000-0000-000000000021') <> 'review' then raise exception 'M2 changed M1 recurring'; end if;
+  if (select target_amount from public.financial_goals where user_id = '00000000-0000-0000-0000-000000000021') <> 10000 then raise exception 'M2 changed M1 goal'; end if;
+  if (select count(*) from public.financial_budgets where user_id = '00000000-0000-0000-0000-000000000021') <> 1 then raise exception 'M2 deleted M1 budget'; end if;
+end $$;
+-- Disconnecting an institution removes its accounts and transactions; deleting the account removes everything.
+delete from public.financial_connections where id = '40000000-0000-0000-0000-000000000021';
+do $$ begin
+  if exists (select 1 from public.financial_transactions where user_id = '00000000-0000-0000-0000-000000000021')
+     or exists (select 1 from public.financial_credentials where user_id = '00000000-0000-0000-0000-000000000021') then
+    raise exception 'bank data survived disconnect';
+  end if;
+  if (select account_id from public.financial_goals where user_id = '00000000-0000-0000-0000-000000000021') is not null then
+    raise exception 'goal kept a deleted account';
+  end if;
+end $$;
+delete from auth.users where id = '00000000-0000-0000-0000-000000000021';
+do $$ begin
+  if exists (select 1 from public.financial_goals where user_id = '00000000-0000-0000-0000-000000000021')
+     or exists (select 1 from public.recurring_payments where user_id = '00000000-0000-0000-0000-000000000021')
+     or exists (select 1 from public.financial_income_profile where user_id = '00000000-0000-0000-0000-000000000021') then
+    raise exception 'money data survived account deletion';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Saved milestones, manual health entries, reminders: own rows only, and
+-- never linked to someone else's goal.
+-- ---------------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000031', 'h1@example.com'),
+  ('00000000-0000-0000-0000-000000000032', 'h2@example.com');
+insert into public.goals (id, user_id, title, goal_type, period) values
+  ('50000000-0000-0000-0000-000000000032', '00000000-0000-0000-0000-000000000032', 'Theirs', 'recurring', 'week');
+insert into public.health_entries (user_id, entry_date, kind, sleep_minutes)
+  values ('00000000-0000-0000-0000-000000000032', current_date, 'sleep', 400);
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000031', false);
+insert into public.health_entries (user_id, entry_date, kind, sleep_minutes, sleep_quality)
+  values ('00000000-0000-0000-0000-000000000031', current_date, 'sleep', 450, 4);
+insert into public.saved_milestones (user_id, kind, title) values ('00000000-0000-0000-0000-000000000031', 'personal', 'First 5k');
+insert into public.reminders (user_id, title, remind_at) values ('00000000-0000-0000-0000-000000000031', 'Stretch', '07:30');
+do $$ begin
+  if (select count(*) from public.health_entries) <> 1 then raise exception 'H1 sees other health entries'; end if;
+  if (select count(*) from public.saved_milestones) <> 1 then raise exception 'H1 cannot read own milestones'; end if;
+  if (select count(*) from public.reminders) <> 1 then raise exception 'H1 cannot read own reminders'; end if;
+  begin
+    insert into public.health_entries (user_id, entry_date, kind, sleep_minutes)
+      values ('00000000-0000-0000-0000-000000000032', current_date, 'sleep', 1);
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.saved_milestones (user_id, goal_id, kind, title)
+      values ('00000000-0000-0000-0000-000000000031', '50000000-0000-0000-0000-000000000032', 'goal', 'x');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.reminders (user_id, title, remind_at, goal_id)
+      values ('00000000-0000-0000-0000-000000000031', 'x', '08:00', '50000000-0000-0000-0000-000000000032');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.health_entries (user_id, entry_date, kind)
+      values ('00000000-0000-0000-0000-000000000031', current_date, 'sleep');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when check_violation then null;
+  end;
+end $$;
+delete from public.health_entries;
+reset role;
+do $$ begin
+  if (select count(*) from public.health_entries where user_id = '00000000-0000-0000-0000-000000000032') <> 1 then
+    raise exception 'H1 deleted H2 health entry';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
 -- Account deletion: every user table, discovered from the schema
 -- ---------------------------------------------------------------------------
 -- Seeds one row in each table that references auth.users for a user who is
@@ -547,7 +722,7 @@ reset role;
 create function pg_temp.seed_user_data(uid uuid, tag text) returns void language plpgsql as $f$
 declare
   g uuid := gen_random_uuid(); c uuid := gen_random_uuid(); cal uuid := gen_random_uuid(); fit uuid := gen_random_uuid();
-  ob uuid := gen_random_uuid();
+  ob uuid := gen_random_uuid(); fc uuid := gen_random_uuid(); fa uuid := gen_random_uuid();
 begin
   insert into public.recurring_commitments (user_id, title, start_time, end_time) values (uid, 'Work', '09:00', '17:00');
   insert into public.goals (id, user_id, title, goal_type, period) values (g, uid, 'Read', 'recurring', 'week');
@@ -576,6 +751,20 @@ begin
   insert into public.email_outbound (id, user_id, kind, to_email, subject, body, reply_token, dedupe_key)
     values (ob, uid, 'check_in', tag || '@example.com', 'Hi', 'Body', rpad('token' || tag, 40, '0'), 'k-' || tag);
   insert into public.email_inbound (user_id, provider, provider_email_id, outbound_id) values (uid, 'resend', 'em-' || tag, ob);
+  insert into public.financial_connections (id, user_id, item_id) values (fc, uid, 'item-' || tag);
+  insert into public.financial_credentials (connection_id, user_id, access_token_enc) values (fc, uid, 'v1.sealed');
+  insert into public.financial_accounts (id, user_id, connection_id, provider_account_id, name, type) values (fa, uid, fc, 'acct-' || tag, 'Checking', 'depository');
+  insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category)
+    values (uid, fc, fa, 'tx-' || tag, current_date, 'Coffee', 'coffee', -4.50, 'food');
+  insert into public.recurring_payments (user_id, pattern_key, merchant_key, merchant_name, category, frequency, average_amount, last_amount, last_date, occurrences, confidence)
+    values (uid, 'p-' || tag, 'gym', 'Gym', 'fitness', 'monthly', 40, 40, current_date, 3, 0.9);
+  insert into public.financial_goals (user_id, name, target_amount) values (uid, 'Emergency fund', 1000);
+  insert into public.financial_budgets (user_id, category, monthly_amount) values (uid, 'food', 400);
+  insert into public.financial_income_profile (user_id) values (uid);
+  insert into public.saved_milestones (user_id, goal_id, kind, title) values (uid, g, 'goal', 'Read · halfway');
+  insert into public.health_entries (user_id, entry_date, kind, sleep_minutes) values (uid, current_date, 'sleep', 450);
+  insert into public.reminders (user_id, title, remind_at, goal_id) values (uid, 'Stretch', '07:30', g);
+  insert into public.period_reviews (user_id, period, period_start, went_well) values (uid, 'month', date_trunc('month', current_date)::date, 'ok');
 end
 $f$;
 
@@ -596,9 +785,10 @@ do $$
 declare
   expected text[] := array[
     'ai_usage_events', 'assistant_actions', 'calendar_events', 'conversation_messages', 'conversations', 'daily_check_ins',
-    'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
-    'goals', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
-    'phone_verifications', 'profiles', 'recurring_commitments', 'tasks', 'user_memories', 'weekly_reviews'];
+    'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'financial_accounts', 'financial_budgets', 'financial_connections',
+    'financial_credentials', 'financial_goals', 'financial_income_profile', 'financial_transactions', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
+    'goals', 'health_entries', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
+    'period_reviews', 'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'tasks', 'user_memories', 'weekly_reviews'];
   found text[];
   r record;
   n int;

@@ -8,6 +8,10 @@ import { loadCalendarPage } from "@/lib/integrations/calendar/page-data";
 import { syncIfStale } from "@/lib/integrations/calendar/sync";
 import { parseCalendarParams, viewRange } from "@/lib/integrations/calendar/view";
 import { CalendarApp } from "@/components/calendar/calendar-app";
+import { PlanNav } from "@/components/plan/plan-nav";
+import { integrationCatalog } from "@/lib/integrations/catalog";
+import { serverCapabilities } from "@/lib/integrations/capabilities";
+import { IntegrationList } from "@/components/brand/integration-list";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -29,6 +33,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   }
 
   return (
+    <>
+    <PlanNav className="mb-4" />
     <CalendarApp
       view={view}
       date={date}
@@ -40,5 +46,16 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       isDemo={isDemo}
       configured={Boolean(googleOAuthConfig() && integrationsEncryptionKey() && supabaseServiceKey())}
     />
+    <section aria-labelledby="cal-sources" className="mt-6 rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
+      <h2 id="cal-sources" className="type-eyebrow mb-3">
+        Calendar sources
+      </h2>
+      <IntegrationList
+        className="lg:grid-cols-3"
+        items={integrationCatalog(serverCapabilities()).filter((i) => i.area === "calendar")}
+        live={{ google_calendar: data.state === "not_connected" ? null : data.state === "reauth_required" ? "needs_attention" : "connected" }}
+      />
+    </section>
+    </>
   );
 }

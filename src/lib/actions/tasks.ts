@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth";
 import { logTaskProgress, removeTaskProgress } from "@/lib/data/task-progress";
-import { localDate } from "@/lib/time";
+import { addDays, localDate } from "@/lib/time";
 import { checkInSchema, fieldErrors, memorySchema, taskSchema, uuid } from "@/lib/validation/schemas";
 import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
 
@@ -24,7 +24,16 @@ export async function addTask(_prev: ActionResult, formData: FormData): Promise<
   });
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error), error: parsed.error.issues[0].message };
   const today = await userToday(session);
-  const { error } = await session.supabase.from("tasks").insert({ ...parsed.data, user_id: session.userId, task_date: today });
+  // Optional day (Plan schedules ahead); defaults to today. Never in the past, at most a year out.
+  const rawDate = formData.get("task_date");
+  let taskDate = today;
+  if (typeof rawDate === "string" && rawDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate) || Number.isNaN(Date.parse(`${rawDate}T00:00:00Z`))) return { ok: false, fieldErrors: { task_date: "Choose a valid date." }, error: "Choose a valid date." };
+    if (rawDate < today) return { ok: false, fieldErrors: { task_date: "Pick today or a later day." }, error: "Pick today or a later day." };
+    if (rawDate > addDays(today, 366)) return { ok: false, fieldErrors: { task_date: "Pick a day within the next year." }, error: "Pick a day within the next year." };
+    taskDate = rawDate;
+  }
+  const { error } = await session.supabase.from("tasks").insert({ ...parsed.data, user_id: session.userId, task_date: taskDate });
   if (error) return GENERIC_ERROR;
   revalidatePath("/", "layout");
   return { ok: true, message: "Task added." };

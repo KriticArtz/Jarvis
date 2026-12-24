@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowUp, Check } from "lucide-react";
 import type { Recommendation } from "@/lib/dashboard/day";
-import { setTaskStatus } from "@/lib/actions/tasks";
+import { addTask, setTaskStatus } from "@/lib/actions/tasks";
 import { Presence, type PresenceState } from "@/components/ui/presence";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -12,10 +12,25 @@ import { usePlanSheet } from "./plan-sheet";
 
 /**
  * "What to do first" — the one raised surface on Today. Shows the best
- * candidate; "Not now" moves to the next one (for this visit). Acting on a
+ * candidate; "Something else" moves to the next one (for this visit). Acting on a
  * task marks it done in place; the rest of Today refreshes from the server.
  */
-export function RecommendationCard({ candidates, assistantName, bare = false }: { candidates: Recommendation[]; assistantName: string; /** Inside a panel that already frames it (Today's console): no card of its own. */ bare?: boolean }) {
+export function RecommendationCard({
+  candidates,
+  assistantName,
+  bare = false,
+  ask = true,
+  tomorrow,
+}: {
+  /** The person's tomorrow (YYYY-MM-DD), for "Add to tomorrow". */
+  tomorrow?: string;
+  candidates: Recommendation[];
+  assistantName: string;
+  /** Inside a panel that already frames it (Home's console): no card of its own. */
+  bare?: boolean;
+  /** Its own "Ask" field; off where the page already has one. */
+  ask?: boolean;
+}) {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [doneKey, setDoneKey] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -27,6 +42,23 @@ export function RecommendationCard({ candidates, assistantName, bare = false }: 
   const presence: PresenceState = pending ? "acting" : "idle";
   const canSkip = rec.kind !== "empty" && candidates.some((c) => c.key !== rec.key && !dismissed.includes(c.key));
   const notNow = () => setDismissed((d) => [...d, rec.key]);
+  const [added, setAdded] = useState<string | null>(null);
+
+  // Take the step: a real task for tomorrow, linked to the goal so it counts toward the climb.
+  const addTomorrow = (goalId: string, title: string, tomorrow: string) =>
+    startTransition(async () => {
+      const fd = new FormData();
+      fd.set("title", title);
+      fd.set("goal_id", goalId);
+      fd.set("task_date", tomorrow);
+      const res = await addTask({ ok: true }, fd);
+      if (!res.ok) {
+        toast({ title: "Couldn't add that", description: res.error ?? "Nothing was changed.", tone: "danger" });
+        return;
+      }
+      setAdded(rec.key);
+      toast({ title: `Added to tomorrow: ${title}`, tone: "success" });
+    });
 
   const complete = (taskId: string, title: string) =>
     startTransition(async () => {
@@ -78,12 +110,20 @@ export function RecommendationCard({ candidates, assistantName, bare = false }: 
           ) : rec.kind === "confirm" ? (
             <ButtonLink href={rec.href}>Review</ButtonLink>
           ) : rec.kind === "goal" ? (
-            <>
-              <Button onClick={openPlan}>Make room today</Button>
-              <ButtonLink href={`/goals/${rec.goalId}`} variant="secondary">
-                See goal
-              </ButtonLink>
-            </>
+            added === rec.key ? (
+              <span className="inline-flex h-11 items-center gap-2 rounded-full bg-success-soft px-5 text-[15px] font-medium text-success">
+                <Check className="check-pop size-4" strokeWidth={3} aria-hidden /> On tomorrow&apos;s plan
+              </span>
+            ) : (
+              <>
+                <Button onClick={openPlan}>Make room today</Button>
+                {tomorrow ? (
+                  <Button variant="secondary" onClick={() => addTomorrow(rec.goalId, rec.title, tomorrow)} disabled={pending}>
+                    Add to tomorrow
+                  </Button>
+                ) : null}
+              </>
+            )
           ) : rec.kind === "intention" ? (
             <Button onClick={openPlan}>Plan around it</Button>
           ) : rec.kind === "done" ? (
@@ -95,33 +135,35 @@ export function RecommendationCard({ candidates, assistantName, bare = false }: 
           )}
           {canSkip && !done ? (
             <Button variant="ghost" onClick={notNow}>
-              Not now
+              Something else
             </Button>
           ) : null}
         </div>
       </div>
 
-      <form action="/assistant" method="get" className="mt-6 flex items-center gap-2 rounded-full bg-surface-raised/80 p-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--hairline)] transition-shadow focus-within:ring-4 focus-within:ring-ring">
-        <label htmlFor="ask-assistant" className="sr-only">
-          Ask {assistantName}
-        </label>
-        <input
-          id="ask-assistant"
-          name="q"
-          required
-          maxLength={4000}
-          autoComplete="off"
-          placeholder={rec.kind === "empty" ? "What do you want to get done?" : `Ask ${assistantName} anything…`}
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-[16px] placeholder:text-muted focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-(--dur-1) active:scale-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
-          aria-label={`Send to ${assistantName}`}
-        >
-          <ArrowUp className="size-5" aria-hidden />
-        </button>
-      </form>
+      {ask ? (
+        <form action="/assistant" method="get" className="mt-6 flex items-center gap-2 rounded-full bg-surface-raised/80 p-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--hairline)] transition-shadow focus-within:ring-4 focus-within:ring-ring">
+          <label htmlFor="ask-assistant" className="sr-only">
+            Ask {assistantName}
+          </label>
+          <input
+            id="ask-assistant"
+            name="q"
+            required
+            maxLength={4000}
+            autoComplete="off"
+            placeholder={rec.kind === "empty" ? "What do you want to get done?" : `Ask ${assistantName} anything…`}
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-[16px] placeholder:text-muted focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-(--dur-1) active:scale-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+            aria-label={`Send to ${assistantName}`}
+          >
+            <ArrowUp className="size-5" aria-hidden />
+          </button>
+        </form>
+      ) : null}
     </section>
   );
 }

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   if (isEmbeddedBrowser(request.headers.get("user-agent")) && !request.nextUrl.searchParams.has("continue")) return backToSettings(request, "embedded_browser");
   const session = await getSessionUser();
   if (!session) return NextResponse.redirect(new URL("/login?next=/settings", request.nextUrl.origin));
-  if (session.isDemo) return backToSettings(request, "demo");
+  if (session.isAnonymous) return backToSettings(request, "demo");
   const cfg = googleOAuthConfig();
   const key = integrationsEncryptionKey();
   if (!cfg || !key || !supabaseServiceKey()) return backToSettings(request, "not_configured");

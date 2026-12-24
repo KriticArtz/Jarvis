@@ -17,7 +17,7 @@ import { isCalendarDate } from "@/lib/integrations/calendar/view";
 import { timeToMinutes } from "@/lib/time";
 import { uuid } from "@/lib/validation/schemas";
 import { errorInfo, logError } from "@/lib/observability/log";
-import { NOT_SIGNED_IN, type ActionResult } from "./result";
+import { NOT_SIGNED_IN, SAVE_ACCOUNT_FIRST, type ActionResult } from "./result";
 
 /**
  * Calendar changes made directly on the Calendar page. Pressing Save / Delete
@@ -83,7 +83,7 @@ type Writer = { ok: true; userId: string; admin: NonNullable<ReturnType<typeof c
 async function writer(): Promise<Writer> {
   const session = await getSessionUser();
   if (!session) return { ok: false, result: NOT_SIGNED_IN };
-  if (session.isDemo) return { ok: false, result: DEMO };
+  if (session.isAnonymous) return { ok: false, result: session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO };
   const admin = createAdminClient();
   if (!admin) return { ok: false, result: { ok: false, error: WRITE_ERROR_MESSAGE.not_configured } };
   const { data: profile } = await session.supabase.from("profiles").select("timezone").eq("id", session.userId).maybeSingle();
@@ -169,7 +169,7 @@ export async function getEventDetailsAction(input: { id: string }): Promise<Even
   if (!uuid.safeParse(input?.id).success) return { ok: false, error: WRITE_ERROR_MESSAGE.not_found };
   const session = await getSessionUser();
   if (!session) return { ok: false, error: NOT_SIGNED_IN.error! };
-  if (session.isDemo) return { ok: false, error: DEMO.error! };
+  if (session.isAnonymous) return { ok: false, error: (session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO).error! };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: WRITE_ERROR_MESSAGE.not_configured };
   try {

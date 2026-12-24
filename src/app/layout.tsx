@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Cormorant_Garamond, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { brand } from "@/config/brand";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-/** Display face: greetings, headlines and other moments of meaning (the .type-display role). */
+/** The public landing page keeps its original display face (see the landing block in globals.css). */
 const instrumentSerif = Instrument_Serif({ variable: "--font-instrument", weight: "400", style: ["normal", "italic"], subsets: ["latin"] });
+/** The app's display face: greetings, headlines and other editorial moments (the .type-display role). */
+const displaySerif = Cormorant_Garamond({ variable: "--font-serif", weight: ["500", "600"], style: ["normal", "italic"], subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
@@ -28,8 +30,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}>
-      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before hydration. */}
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${displaySerif.variable} h-full antialiased`}>
+      {/* The appearance script sets data-theme and data-mode on <html>, and browser extensions (e.g. Grammarly) add attributes to <body>, before hydration. */}
       <body className="min-h-full" suppressHydrationWarning>
         {children}
       </body>

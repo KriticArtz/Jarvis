@@ -14,7 +14,7 @@ export function DemoBanner() {
         <p className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 rounded-full bg-brand-gradient px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">Demo</span>
           <span className="truncate text-muted">
-            <span className="hidden sm:inline">You&apos;re exploring {brand.name} with sample data</span>
+            <span className="hidden sm:inline">Sample data for a fictional person. No real accounts are connected.</span>
             <span className="sm:hidden">Sample data</span>
           </span>
         </p>

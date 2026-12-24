@@ -1,4 +1,8 @@
+import { appInstallMetadata, appViewport } from "@/config/app-viewport";
 import { SiteShell } from "@/components/site/site-shell";
+
+export const viewport = appViewport;
+export const metadata = appInstallMetadata;
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (

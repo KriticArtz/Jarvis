@@ -29,13 +29,13 @@ export async function generatePlan(_prev: PlanActionResult, formData: FormData):
   if (parsed.data.availableStart && parsed.data.availableEnd && parsed.data.availableEnd <= parsed.data.availableStart) {
     return { ok: false, error: "The end of your free time must be after the start." };
   }
-  if (session.isDemo) {
+  if (session.isAnonymous) {
     const { count } = await session.supabase.from("daily_plans").select("id", { count: "exact", head: true }).eq("user_id", session.userId);
     if ((count ?? 0) >= DEMO_LIMITS.plans) return { ok: false, error: `You've reached the demo's planning limit. Create your own ${brand.name} to keep going.` };
   }
   try {
     const result = await planDay(session.supabase, session.userId, parsed.data);
-    revalidatePath("/plan");
+    revalidatePath("/plan", "layout");
     return { ok: true, result };
   } catch (err) {
     logError("plan", "generate failed", errorInfo(err));
@@ -72,7 +72,7 @@ export async function acceptPlan(input: { planId: string; items: PlanItem[]; cal
   const wanted = [...new Set(parsed.data.calendarItems ?? [])].filter((i) => parsed.data.items[i]?.start_time);
   let message = result.failed.length ? `Plan saved, but ${result.failed.length} item${result.failed.length === 1 ? "" : "s"} couldn't be added: ${result.failed.join(", ")}.` : "Plan saved to today.";
   let calendarWarning: string | undefined;
-  if (wanted.length && !session.isDemo) {
+  if (wanted.length && !session.isAnonymous) {
     const added = await addPlanItemsToCalendar(userId, parsed.data.planId, parsed.data.items, wanted, today, tz);
     if (added.error) {
       calendarWarning = `Your plan is saved, but ${added.count ? `only ${added.count} of ${wanted.length} blocks were added to your calendar` : "nothing was added to your calendar"}. ${WRITE_ERROR_MESSAGE[added.error]}`;
@@ -118,6 +118,6 @@ export async function discardPlan(planId: string): Promise<ActionResult> {
   if (!session) return NOT_SIGNED_IN;
   if (!uuid.safeParse(planId).success) return GENERIC_ERROR;
   await session.supabase.from("daily_plans").update({ status: "discarded" }).eq("id", planId).eq("user_id", session.userId).eq("status", "draft");
-  revalidatePath("/plan");
+  revalidatePath("/plan", "layout");
   return { ok: true };
 }

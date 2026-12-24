@@ -131,7 +131,7 @@ export function CalendarApp({
       <header className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[28px] font-bold leading-tight sm:text-[32px]">Calendar</h1>
+            <h1 className="type-display text-[34px] leading-tight sm:text-[40px]">Calendar</h1>
             <p className="mt-0.5 truncate text-[14px] text-muted">
               {connected ? `Google Calendar${lastSynced ? ` · synced ${lastSynced}` : ""}` : "Your schedule, in one place"}
               {" · "}
