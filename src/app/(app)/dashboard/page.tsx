@@ -165,6 +165,14 @@ export default async function HomePage() {
     progressArea({ climb, goals: [...summaries.values()], weekDone: week.done, weekPlanned: week.planned }),
   ];
 
+  // In the demo every number is sample data, and the cards say so.
+  if (isDemo)
+    for (const a of areas)
+      if (!a.empty) {
+        a.source = "Sample data";
+        a.cta = null;
+      }
+
   const prompts = ["Am I on track with my goals?", "What should I prioritize this week?", money ? "How much can I realistically save this month?" : "I'm struggling to stay consistent"];
   const justArrived = profile.onboarding_completed_at ? withinADay(profile.onboarding_completed_at) : false;
 

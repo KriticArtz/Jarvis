@@ -50,7 +50,7 @@ export async function loadAssistantContext(
   const weekAgo = addDays(today, -6);
   const progressSince = [monthStart(today), weekStart(today), weekAgo].sort()[0];
 
-  const [goals, commitments, recentTasks, progress, checkIns, memories, plan, review, convs, calendar, connections] = await Promise.all([
+  const [goals, commitments, recentTasks, progress, checkIns, memories, plan, review, convs, calendar, connections, healthLogged] = await Promise.all([
     getGoals(db, userId, ["active"]),
     getCommitments(db, userId),
     getTasksBetween(db, userId, weekAgo, today),
@@ -74,12 +74,15 @@ export async function loadAssistantContext(
       .limit(4),
     loadCalendar(db, userId, { tz, from: today, days: 3 }),
     getConnections(db, userId),
+    db.from("health_entries").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("entry_date", addDays(today, -14)),
   ]);
   const [changesToday, money] = await Promise.all([
     opts.includeChangesToday ? loadChangesToday(db, userId, today, tz) : Promise.resolve(undefined),
     opts.includeMoney ? loadMoneyContext(db, userId, today) : Promise.resolve(undefined),
   ]);
-  const fitnessSources = connections.filter((c) => c.kind === "fitness" && c.status === "connected").map((c) => PROVIDER_LABEL[c.provider]);
+  const fitnessSources: string[] = connections.filter((c) => c.kind === "fitness" && c.status === "connected").map((c) => PROVIDER_LABEL[c.provider]);
+  // Sleep, activity and recovery the user logged by hand count as a source too (fetched on demand, like synced data).
+  if ((healthLogged.count ?? 0) > 0) fitnessSources.push("entries the user logged by hand");
 
   const todayTasks = recentTasks.filter((t) => t.task_date === today);
   const weekday = isoWeekday(today);

@@ -132,7 +132,8 @@ export function buildDemoData(today: string, nowMinutes = 0) {
 
     // Exercise: Mon/Wed/Fri/Sat, with an occasional miss.
     if ([1, 3, 5, 6].includes(wd)) {
-      const done = i % 6 !== 4;
+      // Two days ago is the miss the advisor can help make up.
+      const done = i % 6 !== 4 && d !== addDays(today, -2);
       tasks.push({ goal: "exercise", title: "Workout", task_date: d, scheduled_start: weekday ? "17:45" : "09:00", duration_minutes: 45, is_priority: true, status: done ? "done" : "pending" });
       if (done) progress.push({ goal: "exercise", amount: 1, logged_for: d, source: "task", note: null });
     }
@@ -187,4 +188,85 @@ export function buildDemoData(today: string, nowMinutes = 0) {
   };
 
   return { tasks, progress, checkIn };
+}
+
+/*
+ * The rest of Alex's life, for the full demo: health they logged by hand,
+ * a money plan they entered (no bank is connected, and the demo never
+ * pretends one is), routines as reminders, milestones and a monthly review.
+ * The story the advisor can pick up: late capstone nights are eating into
+ * sleep, energy is dipping, and a workout slipped this week.
+ */
+export interface DemoHealthEntry {
+  entry_date: string;
+  kind: "sleep" | "activity" | "recovery";
+  sleep_minutes?: number;
+  sleep_quality?: number;
+  activity_type?: string;
+  active_minutes?: number;
+  steps?: number;
+  energy?: number;
+  stress?: number;
+  note?: string;
+}
+
+export function buildDemoLife(today: string) {
+  const health: DemoHealthEntry[] = [];
+  // Sleep: decent until the last few nights, when capstone work ran late.
+  const sleep = [7.4, 7.1, 6.9, 7.6, 7.2, 6.8, 7.5, 7.0, 7.3, 6.6, 6.2, 5.9, 5.7, 5.8];
+  sleep.forEach((h, i) => {
+    const d = addDays(today, i - (sleep.length - 1));
+    health.push({ entry_date: d, kind: "sleep", sleep_minutes: Math.round(h * 60), sleep_quality: h >= 7 ? 4 : h >= 6.5 ? 3 : 2, ...(i >= 11 ? { note: "Up late on the capstone" } : {}) });
+  });
+  // Activity on most days; workouts Mon/Wed/Fri/Sat, a miss two days ago.
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(today, -i);
+    const wd = isoWeekday(d);
+    const workout = [1, 3, 5, 6].includes(wd) && i !== 2 && i !== 0;
+    health.push({ entry_date: d, kind: "activity", activity_type: workout ? "strength" : "walk", active_minutes: workout ? 45 : 20, steps: workout ? 9400 + (i % 3) * 600 : 5200 + (i % 4) * 700 });
+  }
+  health.push({ entry_date: addDays(today, -1), kind: "recovery", energy: 2, stress: 4, note: "Tired. Deadline week." });
+  health.push({ entry_date: addDays(today, -5), kind: "recovery", energy: 4, stress: 2 });
+
+  const reminders = [
+    { title: "Lay out gym clothes", remind_at: "07:00", days_of_week: [1, 3, 5], goal: "exercise" as DemoGoalKey },
+    { title: "Capstone: protect the 7:15 block", remind_at: "18:45", days_of_week: [1, 2, 3, 4], goal: "school" as DemoGoalKey },
+    { title: "Weekly review", remind_at: "18:00", days_of_week: [7], goal: null },
+  ];
+
+  const milestones = [
+    { kind: "goal" as const, title: "First paying client signed", note: "Logo refresh for a local bakery.", achieved_on: addDays(today, -24), goal: "business" as DemoGoalKey },
+    { kind: "personal" as const, title: "Four workouts in one week, three weeks running", note: null, achieved_on: addDays(today, -10), goal: "exercise" as DemoGoalKey },
+    { kind: "goal" as const, title: "Emergency fund past $500", note: null, achieved_on: addDays(today, -2), goal: "savings" as DemoGoalKey },
+  ];
+
+  const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
+  const periodReview = {
+    period: "month" as const,
+    period_start: `${lastMonth}-01`,
+    went_well: "Workouts finally stuck: right after work, four times most weeks. Signed the first client.",
+    to_change: "Studying after 9 PM doesn't happen. Late nights wreck the next day.",
+    focus_next: "Capstone sections 3 and 4, studied before 9. Keep the emergency fund moving.",
+  };
+
+  const money = {
+    income: { gross_monthly_income: 4200, other_monthly_debt_payments: 180 },
+    goals: [
+      { name: "Emergency fund", kind: "save" as const, target_amount: 1000, current_amount: 520, target_date: `${today.slice(0, 4)}-12-31`, monthly_contribution: 150 },
+      { name: "New laptop for the studio", kind: "save" as const, target_amount: 1600, current_amount: 340, target_date: null, monthly_contribution: 100 },
+    ],
+    budgets: [
+      { category: "total", monthly_amount: 2600 },
+      { category: "dining", monthly_amount: 220 },
+      { category: "groceries", monthly_amount: 380 },
+      { category: "entertainment", monthly_amount: 90 },
+    ],
+  };
+
+  const checkIns = [
+    { check_in_date: addDays(today, -2), kind: "evening" as const, rating: 2, content: "Skipped the workout. Capstone ran long and I was wiped." },
+    { check_in_date: addDays(today, -3), kind: "morning" as const, rating: 4, content: "Today: section 2 draft, then the gym." },
+  ];
+
+  return { health, reminders, milestones, periodReview, money, checkIns };
 }

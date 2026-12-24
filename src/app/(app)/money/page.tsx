@@ -16,6 +16,7 @@ import { RecurringList, RecurringTotals } from "@/components/money/recurring";
 import { TransactionList } from "@/components/money/transactions";
 import { AccountsSection } from "@/components/money/accounts";
 import { ConnectBankButton } from "@/components/money/connect-bank";
+import { SimulatedSpending } from "@/components/demo/simulated-spending";
 
 export const metadata: Metadata = { title: "Finances" };
 
@@ -115,6 +116,8 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
             </p>
           </section>
         )}
+
+        {isDemo && !connected ? <SimulatedSpending today={today} budgets={base.budgets} /> : null}
 
         {importing ? (
           <p className="-mt-8 flex max-w-[64ch] items-start gap-2 text-[14px] text-muted" role="status">

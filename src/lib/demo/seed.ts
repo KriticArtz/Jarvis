@@ -1,7 +1,7 @@
 import "server-only";
 import type { DB } from "@/lib/data/db";
 import { localDate, localMinutesNow } from "@/lib/time";
-import { buildDemoData, DEMO_COMMITMENTS, DEMO_GOALS, DEMO_MEMORIES, DEMO_PROFILE } from "./sample-data";
+import { buildDemoData, buildDemoLife, DEMO_COMMITMENTS, DEMO_GOALS, DEMO_MEMORIES, DEMO_PROFILE } from "./sample-data";
 
 /** Per-session AI limits for public demo sessions (cost/abuse protection). */
 export const DEMO_LIMITS = { chatMessages: 40, plans: 15 };
@@ -18,6 +18,13 @@ const USER_TABLES = [
   "weekly_reviews",
   "conversations",
   "user_memories",
+  "health_entries",
+  "reminders",
+  "saved_milestones",
+  "period_reviews",
+  "financial_goals",
+  "financial_budgets",
+  "financial_income_profile",
 ] as const;
 
 async function check<T extends { error: { message: string } | null }>(p: PromiseLike<T>, what: string): Promise<T> {
@@ -93,6 +100,16 @@ export async function seedDemoAccount(db: DB, userId: string, opts: { name: stri
   );
 
   await check(db.from("daily_check_ins").insert({ ...data.checkIn, user_id: userId, channel: "app" }), "check-in");
+
+  const life = buildDemoLife(today);
+  await check(db.from("daily_check_ins").insert(life.checkIns.map((c) => ({ ...c, user_id: userId, channel: "app" }))), "more check-ins");
+  await check(db.from("health_entries").insert(life.health.map((h) => ({ ...h, user_id: userId }))), "health");
+  await check(db.from("reminders").insert(life.reminders.map(({ goal, ...r }) => ({ ...r, goal_id: goal ? idFor.get(goal) : null, user_id: userId }))), "reminders");
+  await check(db.from("saved_milestones").insert(life.milestones.map(({ goal, ...m }) => ({ ...m, goal_id: idFor.get(goal) ?? null, user_id: userId }))), "milestones");
+  await check(db.from("period_reviews").insert({ ...life.periodReview, user_id: userId }), "monthly review");
+  await check(db.from("financial_income_profile").upsert({ ...life.money.income, user_id: userId }), "income");
+  await check(db.from("financial_goals").insert(life.money.goals.map((g) => ({ ...g, user_id: userId }))), "money goals");
+  await check(db.from("financial_budgets").insert(life.money.budgets.map((b) => ({ ...b, user_id: userId }))), "budgets");
   await check(db.from("user_memories").insert(DEMO_MEMORIES.map((content) => ({ user_id: userId, content, kind: "preference", source: "user" }))), "memories");
 }
 
