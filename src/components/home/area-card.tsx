@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { AreaKey, AreaSummary } from "@/lib/dashboard/areas";
@@ -7,7 +8,7 @@ import { cn } from "@/lib/cn";
 const ICONS: Record<AreaKey, NavIcon> = { life: PlanIcon, health: HealthIcon, finances: FinancesIcon, progress: ProgressIcon };
 
 /** One of Home's four life areas: where it stands, two or three numbers, and where they came from. */
-export function AreaCard({ area, className }: { area: AreaSummary; className?: string }) {
+export function AreaCard({ area, className, children }: { area: AreaSummary; className?: string; children?: ReactNode }) {
   const Icon = ICONS[area.key];
   return (
     <section aria-labelledby={`area-${area.key}`} className={cn("group relative flex min-h-[188px] flex-col rounded-panel bg-surface-raised p-5 shadow-card transition-shadow duration-(--dur-2) hover:shadow-lift sm:p-6", className)}>
@@ -33,6 +34,7 @@ export function AreaCard({ area, className }: { area: AreaSummary; className?: s
           ))}
         </dl>
       ) : null}
+      {children}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-[12px] text-muted">
         <span className="truncate">{area.source ?? "Not set up yet"}</span>
         {area.cta ? (

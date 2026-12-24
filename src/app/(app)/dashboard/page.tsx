@@ -34,6 +34,12 @@ import { SetupChecklist, type SetupItem } from "@/components/today/setup-checkli
 import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { AreaCard } from "@/components/home/area-card";
 import { AskAdvisor } from "@/components/home/ask-advisor";
+import { HealthQuickLog } from "@/components/home/health-quick-log";
+import { BankPreview, CalendarPreview, DevicePreview } from "@/components/home/coming-soon";
+import { Everything, catalogStatus, type EverythingGroup } from "@/components/home/everything";
+import { Mountain } from "@/components/brand/mountain";
+import { integrationCatalog } from "@/lib/integrations/catalog";
+import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { Presence } from "@/components/ui/presence";
 
 export const metadata: Metadata = { title: "Home" };
@@ -173,6 +179,65 @@ export default async function HomePage() {
         a.cta = null;
       }
 
+  const smsOn = !isDemo && canReceiveSms(profile, prefs, { requireVerified: requirePhoneVerification() });
+  // Everything Arovenna does, with each part's real state.
+  const caps = serverCapabilities();
+  const catalog = new Map(integrationCatalog(caps).map((i) => [i.key, i]));
+  const banksConnected = (money?.connectedInstitutions ?? 0) > 0;
+  const fromCatalog = (key: string, name?: string) => {
+    const i = catalog.get(key)!;
+    const on = key === "plaid" ? banksConnected : key === "sms" ? smsOn : key === "email" ? Boolean(prefs?.email_enabled) && !isDemo : connected(key);
+    return { name: name ?? i.name, status: catalogStatus(i, on), href: isDemo ? undefined : i.href };
+  };
+  const everything: EverythingGroup[] = [
+    {
+      title: "Life",
+      line: "Your day, your plans and the things you said you'd do.",
+      items: [
+        { name: "Daily plan", status: "ready", href: "/plan" },
+        { name: "Routines and reminders", status: "ready", href: "/plan" },
+        fromCatalog("google_calendar"),
+        fromCatalog("outlook_calendar"),
+        fromCatalog("apple_calendar"),
+      ],
+    },
+    {
+      title: "Advisor",
+      line: `${assistantName} plans with you and checks in.`,
+      items: [fromCatalog("openai", "Conversations and planning"), fromCatalog("sms", "Text check-ins"), fromCatalog("email", "Email check-ins"), fromCatalog("push")],
+    },
+    {
+      title: "Health",
+      line: "Sleep, activity and recovery, as context for your plans.",
+      items: [{ name: "Log by hand", status: "ready", href: "/health#log" }, fromCatalog("apple_health"), fromCatalog("health_connect"), fromCatalog("fitbit"), fromCatalog("garmin"), fromCatalog("oura")],
+    },
+    {
+      title: "Finances",
+      line: "Spending, budgets and savings goals, accurately sourced.",
+      items: [
+        { name: "Savings goals", status: "ready", href: "/money" },
+        { name: "Monthly budget", status: "ready", href: "/money" },
+        fromCatalog("plaid", "Bank accounts"),
+        { name: "Bills and subscriptions", status: banksConnected ? "connected" : caps.plaid ? "connect" : "coming_soon", href: isDemo ? undefined : "/money" },
+        { name: "Investments and net worth", status: "coming_soon" },
+      ],
+    },
+    {
+      title: "Progress",
+      line: "Your climb, goals, milestones and reviews.",
+      items: [
+        { name: "Goals and milestones", status: "ready", href: "/goals" },
+        { name: "Weekly review", status: "ready", href: "/review" },
+        { name: "Monthly review", status: "ready", href: "/progress" },
+      ],
+    },
+  ];
+  const bankStatus = caps.plaid ? "connect" : "coming_soon";
+  const calendarStatus = caps.google ? "connect" : "coming_soon";
+  const loggedToday = entries
+    .filter((e) => e.date === today)
+    .map((e) => (e.kind === "sleep" ? "sleep" : e.kind === "recovery" ? "energy" : "move"));
+
   const prompts = ["Am I on track with my goals?", "What should I prioritize this week?", money ? "How much can I realistically save this month?" : "I'm struggling to stay consistent"];
   const justArrived = profile.onboarding_completed_at ? withinADay(profile.onboarding_completed_at) : false;
 
@@ -185,7 +250,6 @@ export default async function HomePage() {
     { key: "advisor", title: "Meet your Advisor", body: "Give it a name and a voice that suits you.", href: "/settings#your-ai", done: Boolean(profile.assistant_name || profile.assistant_personality) },
     { key: "appearance", title: "Light or dark", body: "Choose how Arovenna looks.", href: "/settings#appearance", done: Boolean(profile.appearance) },
   ];
-  const smsOn = !isDemo && canReceiveSms(profile, prefs, { requireVerified: requirePhoneVerification() });
   const waiting = activity.pending.length;
 
   return (
@@ -264,8 +328,18 @@ export default async function HomePage() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:col-start-1 xl:row-start-3">
           {areas.map((a) => (
-            <AreaCard key={a.key} area={a} />
+            <AreaCard key={a.key} area={a}>
+              {a.key === "life" && !connected("google_calendar") && !isDemo ? <CalendarPreview status={calendarStatus} /> : null}
+              {a.key === "health" ? <HealthQuickLog today={today} logged={loggedToday} /> : null}
+              {a.key === "health" && !isDemo && !(fitness?.sources.length) ? <DevicePreview /> : null}
+              {a.key === "finances" && !banksConnected && !isDemo ? <BankPreview status={bankStatus} /> : null}
+              {a.key === "progress" ? <Mountain altitude={climb.altitude} id="home-climb" className="relative z-0 mt-4 h-28 w-full overflow-hidden rounded-2xl" label={`${climb.stageName}: ${climb.activeDays} active days`} /> : null}
+            </AreaCard>
           ))}
+        </div>
+
+        <div className="xl:col-start-1">
+          <Everything groups={everything} isDemo={isDemo} />
         </div>
 
         {isDemo ? null : (

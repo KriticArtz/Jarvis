@@ -30,8 +30,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${displaySerif.variable} h-full antialiased`}>
-      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before hydration. */}
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${displaySerif.variable} h-full antialiased`}>
+      {/* The appearance script sets data-theme and data-mode on <html>, and browser extensions (e.g. Grammarly) add attributes to <body>, before hydration. */}
       <body className="min-h-full" suppressHydrationWarning>
         {children}
       </body>
