@@ -15,7 +15,7 @@ const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", weight: ["5
 const ASSETS = "/landing/ascent/";
 
 /** Same key the runtime uses to remember the visitor's choice. */
-const APPEARANCE_BOOT = `try{if(localStorage.getItem("arovenna-appearance")==="light")document.currentScript.parentElement.classList.add("light")}catch(e){}`;
+const APPEARANCE_BOOT = `try{if(localStorage.getItem("landing-appearance")==="light")document.currentScript.parentElement.classList.add("light")}catch(e){}`;
 
 /** The static page, rendered once. The runtime owns the DOM inside it from then on. */
 const Page = memo(function Page() {

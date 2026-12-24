@@ -39,7 +39,7 @@ const PAL = { // name: [dark, light]; 3 numbers = rgb triplet var, 4 = rgba colo
   pLine: [[236, 230, 214], [19, 36, 27]], cardRGB: [[21, 39, 31], [255, 253, 247]], meBg: [[236, 230, 214, 1], [19, 36, 27, 1]], meInk: [[11, 21, 17, 1], [246, 241, 230, 1]],
   footBg: [[5, 11, 8, 1], [238, 228, 206, 1]], sumInk: [[255, 250, 240], [19, 36, 27]], sumHead: [[255, 250, 240, 1], [19, 36, 27, 1]], sumShadow: [[30, 40, 30], [255, 250, 240]], sumEm: [[246, 222, 165, 1], [138, 106, 40, 1]],
 };
-let theme = (() => { try { return localStorage.getItem("arovenna-appearance") === "light" ? 1 : 0; } catch { return 0; } })(), themeFrom = theme, themeTo = theme, themeT0 = -1e9;
+let theme = (() => { try { return localStorage.getItem("landing-appearance") === "light" ? 1 : 0; } catch { return 0; } })(), themeFrom = theme, themeTo = theme, themeT0 = -1e9;
 function themeValue(t) { return RM ? themeTo : themeFrom + (themeTo - themeFrom) * ez((t - themeT0) / 900); }
 function applyTheme(k) {
   const r = root.style;
@@ -52,7 +52,7 @@ function applyTheme(k) {
 }
 $("#theme").addEventListener("click", () => {
   themeFrom = themeValue(now()); themeTo = themeTo > .5 ? 0 : 1; themeT0 = now();
-  try { localStorage.setItem("arovenna-appearance", themeTo ? "light" : "dark"); } catch {}
+  try { localStorage.setItem("landing-appearance", themeTo ? "light" : "dark"); } catch {}
   $("#theme").setAttribute("aria-label", themeTo ? "Switch to dark appearance" : "Switch to light appearance");
 });
 
