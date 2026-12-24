@@ -5,12 +5,13 @@ import { TabLinks } from "@/components/ui/tab-links";
 
 const TABS = [
   { href: "/progress", label: "Overview", exact: true },
+  { href: "/goals", label: "Goals" },
   { href: "/progress/milestones", label: "Milestones" },
   { href: "/review", label: "Weekly review" },
   { href: "/progress/reviews", label: "Monthly & annual" },
 ];
 
-/** Sub-navigation inside Progress: overview, saved milestones and the reviews. */
+/** Sub-navigation inside Progress: overview, goals, saved milestones and the reviews. */
 export function ProgressNav() {
   const pathname = usePathname();
   return (

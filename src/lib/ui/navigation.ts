@@ -1,10 +1,12 @@
 /**
- * The seven primary destinations and which URLs belong to each. Existing
- * routes are kept: Plan gathers /plan and /calendar; Progress gathers
- * /progress and the weekly review (/review); Finances is /money (and its
- * sub-pages; /finances redirects there). Notifications and Settings sit outside the seven, at the foot of the rail.
+ * Six destinations: Home, the Advisor, and the four life areas Home is built
+ * around (Life, Health, Finances, Progress). Deeper features live inside an
+ * area instead of getting a tab each. Existing routes are kept: Life is /plan
+ * (with /calendar and routines); Progress gathers /progress, goals (/goals)
+ * and reviews (/review); Finances is /money (/finances redirects there).
+ * Alerts and Settings sit outside the six, at the foot of the rail.
  */
-export type NavKey = "today" | "goals" | "plan" | "advisor" | "health" | "finances" | "progress" | "notifications" | "settings";
+export type NavKey = "today" | "plan" | "advisor" | "health" | "finances" | "progress" | "notifications" | "settings";
 
 export interface NavEntry {
   key: NavKey;
@@ -14,13 +16,12 @@ export interface NavEntry {
 }
 
 export const NAV: NavEntry[] = [
-  { key: "today", href: "/dashboard", label: "Today", match: ["/dashboard"] },
-  { key: "goals", href: "/goals", label: "Goals", match: ["/goals"] },
-  { key: "plan", href: "/plan", label: "Plan", match: ["/plan", "/calendar"] },
+  { key: "today", href: "/dashboard", label: "Home", match: ["/dashboard"] },
   { key: "advisor", href: "/assistant", label: "Advisor", match: ["/assistant"] },
+  { key: "plan", href: "/plan", label: "Life", match: ["/plan", "/calendar"] },
   { key: "health", href: "/health", label: "Health", match: ["/health"] },
   { key: "finances", href: "/money", label: "Finances", match: ["/money", "/finances"] },
-  { key: "progress", href: "/progress", label: "Progress", match: ["/progress", "/review"] },
+  { key: "progress", href: "/progress", label: "Progress", match: ["/progress", "/goals", "/review"] },
 ];
 
 /** Reminders and what Arovenna sent: next to Settings, outside the seven. */
@@ -28,8 +29,8 @@ export const NOTIFICATIONS_NAV: NavEntry = { key: "notifications", href: "/notif
 
 export const SETTINGS_NAV: NavEntry = { key: "settings", href: "/settings", label: "Settings", match: ["/settings"] };
 
-/** Phones show four destinations in the tab bar; the rest live in the "More" sheet. */
-export const MOBILE_TABS: NavKey[] = ["today", "goals", "plan", "advisor"];
+/** Phones show four destinations in the tab bar; Health, Finances, Alerts and Settings live in the "More" sheet (and on Home). */
+export const MOBILE_TABS: NavKey[] = ["today", "plan", "advisor", "progress"];
 
 export function isActivePath(pathname: string, match: string[]): boolean {
   return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));

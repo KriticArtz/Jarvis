@@ -11,7 +11,6 @@ import { isActivePath, MOBILE_TABS, NAV, NOTIFICATIONS_NAV, SETTINGS_NAV, type N
 import {
   AdvisorIcon,
   FinancesIcon,
-  GoalsIcon,
   HealthIcon,
   MoreIcon,
   NotificationsIcon,
@@ -23,16 +22,15 @@ import {
 } from "@/components/brand/icons";
 
 /*
- * Primary navigation: Today · Goals · Plan · Advisor · Health · Finances ·
- * Progress. Desktop and tablet get a rail with all seven (Alerts and
- * Settings at the foot). Phones get a floating tab bar with Today, Goals, Plan and Advisor
+ * Primary navigation: Home · Advisor · Life · Health · Finances · Progress.
+ * Desktop and tablet get a rail with all six (Alerts and Settings at the
+ * foot). Phones get a floating tab bar with Home, Life, Advisor and Progress
  * plus More, which opens the other destinations, so the bar never crowds.
  * The active destination is marked three ways: a filled icon, a gold
  * underline glow and a bolder label.
  */
 const ICONS: Record<NavKey, NavIcon> = {
   today: TodayIcon,
-  goals: GoalsIcon,
   plan: PlanIcon,
   advisor: AdvisorIcon,
   health: HealthIcon,
@@ -75,7 +73,7 @@ export function NavRail({ offsetTop = false }: { offsetTop?: boolean }) {
     >
       <Link
         href="/dashboard"
-        aria-label={`${brand.name} — Today`}
+        aria-label={`${brand.name} — Home`}
         className="mb-6 mt-6 rounded-[30%] transition-transform duration-(--dur-2) ease-soft hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
       >
         <LogoMark className="size-9" />

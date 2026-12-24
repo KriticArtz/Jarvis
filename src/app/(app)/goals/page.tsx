@@ -11,6 +11,7 @@ import type { Goal } from "@/lib/types/domain";
 import { Badge, EmptyState, PageHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { TabLinks } from "@/components/ui/tab-links";
+import { ProgressNav } from "@/components/app/progress-nav";
 import { GoalsToolbar } from "@/components/goals/new-goal-panel";
 import { CategoryIcon, CategoryTile } from "@/components/goals/category";
 import { Mountain } from "@/components/brand/mountain";
@@ -59,6 +60,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/goals">) {
 
   return (
     <>
+      <ProgressNav />
       <PageHeader title="Goals" subtitle="What you're climbing toward, in order of importance." />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <TabLinks label="Goal status" items={tabs} />

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { activeNav, MOBILE_TABS, NAV } from "./navigation";
 
 describe("primary navigation", () => {
-  it("has the seven destinations in order", () => {
-    expect(NAV.map((n) => n.label)).toEqual(["Today", "Goals", "Plan", "Advisor", "Health", "Finances", "Progress"]);
+  it("has Home, the Advisor and the four life areas, in order", () => {
+    expect(NAV.map((n) => n.label)).toEqual(["Home", "Advisor", "Life", "Health", "Finances", "Progress"]);
   });
 
   it("maps every existing route to its destination", () => {
@@ -12,8 +12,8 @@ describe("primary navigation", () => {
     expect(activeNav("/plan/tasks")).toBe("plan");
     expect(activeNav("/calendar")).toBe("plan");
     expect(activeNav("/assistant")).toBe("advisor");
-    expect(activeNav("/goals")).toBe("goals");
-    expect(activeNav("/goals/0b6f2c1e-1111-4a2b-9c3d-123456789abc")).toBe("goals");
+    expect(activeNav("/goals")).toBe("progress");
+    expect(activeNav("/goals/0b6f2c1e-1111-4a2b-9c3d-123456789abc")).toBe("progress");
     expect(activeNav("/health")).toBe("health");
     expect(activeNav("/finances")).toBe("finances");
     expect(activeNav("/money/transactions")).toBe("finances");

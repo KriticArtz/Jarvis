@@ -12,7 +12,7 @@ import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-export const metadata: Metadata = { title: "Plan" };
+export const metadata: Metadata = { title: "Life" };
 
 const DOW = ["M", "T", "W", "T", "F", "S", "S"];
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
@@ -56,7 +56,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
     <div data-layout="wide" className="mx-auto w-full max-w-[1100px]">
       <PlanNav />
       <PageHeader
-        title="Plan"
+        title="Life"
         subtitle={monthLabel}
         action={
           <Link href="/plan/day" className={buttonClass("primary", "md")}>

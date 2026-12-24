@@ -10,8 +10,8 @@ const TABS = [
   { href: "/plan/routines", label: "Routines" },
 ];
 
-/** Plan's views: the week's tasks, the calendar, the day planner, and recurring routines. */
+/** Life's views: the week's tasks, the calendar, the day planner, and recurring routines. */
 export function PlanNav({ className = "mb-6" }: { className?: string }) {
   const pathname = usePathname();
-  return <TabLinks label="Plan" className={className} items={TABS.map((t) => ({ ...t, active: pathname === t.href }))} />;
+  return <TabLinks label="Life" className={className} items={TABS.map((t) => ({ ...t, active: pathname === t.href }))} />;
 }
