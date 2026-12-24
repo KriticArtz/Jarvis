@@ -15,7 +15,9 @@
   max-width: 28rem;
 }
 
-.root[data-tone="light"] {
+/* On the public pages (.site) the form follows the page's own moon / sun switch. */
+.root[data-tone="light"],
+:global(.site[data-mode="light"]) .root {
   --ea-ink: #17271f;
   --ea-muted: rgba(23, 39, 31, 0.68);
   /* Forest-green button on ivory: champagne is too light for white text here. */
