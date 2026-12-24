@@ -26,6 +26,7 @@ import { formatTime12 } from "@/lib/time";
 import { ArovennaSymbol, Wordmark } from "@/components/logo";
 import { MoonRing } from "@/components/brand/mountain";
 import { AscentMap, CAMPS } from "@/components/onboarding/ascent-map";
+import { CalendarHold, HoldToCommit, InstallHint, PlanBuilding } from "@/components/onboarding/ascent-extras";
 import { FormMessage, Input, Textarea } from "@/components/ui/field";
 import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
@@ -111,6 +112,8 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
   // How long the climb took, shown at the summit (from Get Started).
   const startedAt = useRef<number | null>(null);
   const [took, setTook] = useState<number | null>(null);
+  // When the first step lands in their calendar (set as the plan is saved).
+  const [calAt, setCalAt] = useState<Date | null>(null);
 
   // Steps 4–5 need a drafted plan; without one (e.g. after a reload) go back to the goal.
   const shown = step >= 4 && step <= 5 && !plan ? 3 : step;
@@ -122,7 +125,8 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
   const draft = () =>
     start(async () => {
       setError(null);
-      const res = await draftFirstPlan({ focus, text, timeline });
+      // Show the work for a moment even when the plan comes back fast.
+      const [res] = await Promise.all([draftFirstPlan({ focus, text, timeline }), new Promise((r) => setTimeout(r, 1700))]);
       if (!res.ok) return setError(res.error);
       setPlan(res.plan);
       setGoalTitle(res.plan.goal.title);
@@ -162,6 +166,12 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
       });
       if (!res.ok) return setError(res.error ?? "Something went wrong. Please try again.");
       setSaved({ goalId: res.goalId, taskId: res.taskId });
+      // The first step's slot: today at the time they chose if it's still ahead, otherwise tomorrow then (8 AM by default).
+      const [h, m] = (when ?? "08:00").split(":").map(Number);
+      const at = new Date();
+      at.setHours(h, m, 0, 0);
+      if (!when || at.getTime() < Date.now() + 15 * 60_000) at.setDate(at.getDate() + 1);
+      setCalAt(at);
       if (startedAt.current != null) setTook(Math.round((performance.now() - startedAt.current) / 1000));
       go(6);
       if (res.error) setError(res.error);
@@ -301,6 +311,19 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                 ))}
               </div>
               <FormMessage>{error}</FormMessage>
+              {pending ? (
+                <div className="mt-6">
+                  <PlanBuilding
+                    items={[
+                      focus.length ? `Your focus: ${focus.map((f) => FOCUS_OPTIONS.find((o) => o.key === f)?.label ?? f).join(", ")}` : "What you want help with",
+                      "Your goal, in your own words",
+                      `Your timeline: ${TIMELINE_OPTIONS.find((t) => t.key === timeline)?.label.toLowerCase() ?? "open"}`,
+                      "A first step you can do today",
+                      "A routine that fits a normal week",
+                    ]}
+                  />
+                </div>
+              ) : null}
               <Primary className="mt-auto" disabled={text.trim().length < 3 || pending} onClick={draft}>
                 {pending ? (
                   <>
@@ -440,9 +463,10 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                 </Advisor>
               </div>
               <FormMessage>{error}</FormMessage>
-              <Primary className="mt-6" disabled={pending || !action.trim()} onClick={begin}>
-                {pending ? "Setting up your plan…" : "Let's Begin"}
-              </Primary>
+              <p className="mt-6 text-center text-[13px] text-muted">
+                Your first step: <span className="font-medium text-foreground">{action}</span>
+              </p>
+              <HoldToCommit className="mt-3" onCommit={begin} disabled={!action.trim()} pending={pending} label="Hold to begin" />
             </Step>
           ) : null}
 
@@ -490,6 +514,17 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                 </div>
               ) : null}
               <FormMessage>{error}</FormMessage>
+
+              {calAt && !done ? (
+                <div className="mt-4 flex flex-col gap-3">
+                  <CalendarHold title={action} at={calAt} minutes={action === plan?.firstAction.title ? (plan?.firstAction.minutes ?? 30) : 30} />
+                  <InstallHint />
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <InstallHint />
+                </div>
+              )}
 
               <form action={completeOnboarding} className="mt-6">
                 <label htmlFor="first-ask" className="mb-2 block text-[13px] font-medium text-muted">
