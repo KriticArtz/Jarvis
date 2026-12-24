@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  * This list must match what the site actually sets. Checked against the code:
  * Supabase auth cookies (src/lib/supabase/*), the Google connect state cookie
  * (src/app/api/integrations/google/start), and the homepage appearance key
- * (src/components/marketing/landing/appearance-toggle.tsx). No analytics,
+ * (src/components/marketing/landing/appearance-toggle.tsx, read by the ascent homepage). No analytics,
  * advertising or third-party scripts are loaded, so no consent banner is
  * shown. Adding any such tool requires a consent mechanism first.
  */

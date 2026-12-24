@@ -23,7 +23,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-[32px] font-bold leading-tight sm:text-[36px]">Privacy Policy</h1>
-      <p className="text-muted">Last updated: {legal.lastUpdated}</p>
+      <p className="text-muted">Last updated: {legal.privacyLastUpdated}</p>
 
       <p>
         This policy explains what information {brand.name} collects when you use the {brand.name} website, web app, companion mobile app,
@@ -285,6 +285,16 @@ export default function PrivacyPage() {
       <p>
         The demo at <Link href="/demo">/demo</Link> creates a temporary, anonymous account with sample data. It doesn&apos;t ask for your email
         or phone number. Demo accounts may be deleted at any time.
+      </p>
+
+      <h2 id="early-access">Early-access list</h2>
+      <p>
+        If you join the early-access list on our website, we store your email address, your first name if you give it, where on the site you
+        joined, and when you agreed to receive launch-related updates along with the wording you agreed to. No account or payment is involved.
+        We use this only to tell you about {brand.name}&apos;s launch, and every such email will have an unsubscribe link. To limit abuse we
+        keep a one-way, keyed hash of your IP address (never the address itself) for up to one day. Where bot protection is turned on, the form
+        uses Cloudflare Turnstile, which processes information about your browser to tell people from bots. To be removed from the list, email{" "}
+        {contact}.
       </p>
 
       <h2 id="retention">Retention and deletion</h2>
