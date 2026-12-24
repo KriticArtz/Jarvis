@@ -2110,8 +2110,8 @@ h3 {
 /* ----------------------------------------------------------------- Landing page: original look */
 /*
  * The public landing page (src/app/page.tsx) is not part of the app redesign
- * and must look exactly as it did before it. The app's palette, display face
- * and emblem changed, so the landing pins the earlier values here, scoped to
+ * and must look exactly as it did before it. The app's palette and display
+ * face changed, so the landing pins the earlier values here, scoped to
  * its .landing wrappers. These values are frozen on purpose: change the app
  * palette above, never these.
  */
@@ -2234,16 +2234,6 @@ h3 {
   --display-tracking: -0.012em;
   --brand-forest: #12301f;
   --brand-gold: #cdae66;
-}
-/* The emblem the landing has always shown (src/components/logo.tsx). */
-.emblem-landing {
-  display: none;
-}
-.landing .emblem-landing {
-  display: inline;
-}
-.landing .emblem-app {
-  display: none;
 }
 /* Progress bars and rings as they were: surface-2 track, no draw-in. */
 .landing .progress-track {
