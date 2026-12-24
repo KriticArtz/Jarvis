@@ -35,7 +35,11 @@ import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { AreaCard } from "@/components/home/area-card";
 import { AskAdvisor } from "@/components/home/ask-advisor";
 import { HealthQuickLog } from "@/components/home/health-quick-log";
-import { BankPreview, CalendarPreview, DevicePreview } from "@/components/home/coming-soon";
+import { BankPreview, CalendarPreview, DevicePreview, SimulatedFinanceMini } from "@/components/home/coming-soon";
+import { sampleRecurring, sampleTransactions } from "@/lib/demo/sample-money";
+import { budgetStatus } from "@/lib/money/summary";
+import { categoryLabel } from "@/lib/money/categories";
+import { money as usd } from "@/lib/money/format";
 import { Everything, catalogStatus, type EverythingGroup } from "@/components/home/everything";
 import { Mountain } from "@/components/brand/mountain";
 import { integrationCatalog } from "@/lib/integrations/catalog";
@@ -68,7 +72,7 @@ export default async function HomePage() {
   const nowMinutes = localMinutesNow(tz);
   const monday = weekStart(today);
 
-  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, weekTasks, routines, climb, connections, reminders, entries, money] = await Promise.all([
+  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, weekTasks, routines, climb, connections, reminders, entries, moneyBase] = await Promise.all([
     getTasksForDate(supabase, userId, today),
     getGoals(supabase, userId, ["active"]),
     getProgressSince(supabase, userId, [monthStart(today), monday, addDays(today, -1)].sort()[0]),
@@ -87,9 +91,11 @@ export default async function HomePage() {
     loadReminders(supabase, userId).catch(() => []),
     loadHealthEntries(supabase, userId, addDays(today, -(HEALTH_DAYS - 1))).catch(() => []),
     loadMoneyBase(supabase, userId, { since: monthStart(addDays(monthStart(today), -95)) })
-      .then((base) => buildMoneyContext(base, today))
+      .then((base) => ({ budgets: base.budgets, ctx: buildMoneyContext(base, today) }))
       .catch(() => null),
   ]);
+
+  const money = moneyBase?.ctx ?? null;
 
   // Keep a connected calendar fresh without making the page wait on Google.
   if (!isDemo) {
@@ -176,7 +182,7 @@ export default async function HomePage() {
     for (const a of areas)
       if (!a.empty) {
         a.source = "Sample data";
-        a.cta = null;
+        a.cta = a.key === "finances" ? { label: "Try the savings what-if", href: "/money#whatif-title" } : a.key === "health" ? { label: "Explore two weeks", href: "/health#explore-title" } : null;
       }
 
   const smsOn = !isDemo && canReceiveSms(profile, prefs, { requireVerified: requirePhoneVerification() });
@@ -232,6 +238,18 @@ export default async function HomePage() {
       ],
     },
   ];
+  // The demo's spending, simulated in memory exactly as on its Finances page.
+  const simulated = isDemo && !banksConnected && money
+    ? (() => {
+        const st = budgetStatus(moneyBase?.budgets ?? [], sampleTransactions(today), today, sampleRecurring(today));
+        return {
+          spent: usd(st.spent),
+          budget: st.total ? usd(st.total.budget) : null,
+          left: st.total ? usd(st.total.remaining) : null,
+          categories: st.categories.slice(0, 3).map((c) => ({ label: categoryLabel(c.category), pct: (c.spent / Math.max(1, c.budget)) * 100, over: c.spent > c.budget })),
+        };
+      })()
+    : null;
   const bankStatus = caps.plaid ? "connect" : "coming_soon";
   const calendarStatus = caps.google ? "connect" : "coming_soon";
   const loggedToday = entries
@@ -329,10 +347,11 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:col-start-1 xl:row-start-3">
           {areas.map((a) => (
             <AreaCard key={a.key} area={a}>
-              {a.key === "life" && !connected("google_calendar") && !isDemo ? <CalendarPreview status={calendarStatus} /> : null}
+              {a.key === "life" && !connected("google_calendar") ? <CalendarPreview status={calendarStatus} /> : null}
               {a.key === "health" ? <HealthQuickLog today={today} logged={loggedToday} /> : null}
               {a.key === "health" && !isDemo && !(fitness?.sources.length) ? <DevicePreview /> : null}
               {a.key === "finances" && !banksConnected && !isDemo ? <BankPreview status={bankStatus} /> : null}
+              {a.key === "finances" && simulated ? <SimulatedFinanceMini {...simulated} /> : null}
               {a.key === "progress" ? <Mountain altitude={climb.altitude} id="home-climb" className="relative z-0 mt-4 h-28 w-full overflow-hidden rounded-2xl" label={`${climb.stageName}: ${climb.activeDays} active days`} /> : null}
             </AreaCard>
           ))}

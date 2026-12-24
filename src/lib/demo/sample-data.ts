@@ -252,7 +252,7 @@ export function buildDemoLife(today: string) {
   const money = {
     income: { gross_monthly_income: 4200, other_monthly_debt_payments: 180 },
     goals: [
-      { name: "Emergency fund", kind: "save" as const, target_amount: 1000, current_amount: 520, target_date: `${today.slice(0, 4)}-12-31`, monthly_contribution: 150 },
+      { name: "Emergency fund", kind: "save" as const, target_amount: 1000, current_amount: 520, target_date: addDays(today, 95), monthly_contribution: 150 },
       { name: "New laptop for the studio", kind: "save" as const, target_amount: 1600, current_amount: 340, target_date: null, monthly_contribution: 100 },
     ],
     budgets: [

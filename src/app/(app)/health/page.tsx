@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HealthExplorer } from "@/components/health/explorer";
 import Link from "next/link";
 import { Activity, Bed, Dumbbell, Flame, Footprints, HeartPulse, PenLine, Plus, Route } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth";
@@ -126,6 +127,8 @@ export default async function HealthPage() {
             : "Nothing here yet. Log last night's sleep or today's activity below, or connect a device in the phone app."}
         </p>
       </section>
+
+      {hasAny ? <HealthExplorer days={days} today={today} simulated={isDemo} /> : null}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="sleep-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">

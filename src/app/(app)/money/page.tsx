@@ -17,6 +17,7 @@ import { TransactionList } from "@/components/money/transactions";
 import { AccountsSection } from "@/components/money/accounts";
 import { ConnectBankButton } from "@/components/money/connect-bank";
 import { SimulatedSpending } from "@/components/demo/simulated-spending";
+import { SavingsWhatIf, type WhatIfSuggestion } from "@/components/money/what-if";
 
 export const metadata: Metadata = { title: "Finances" };
 
@@ -36,6 +37,17 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
   const connected = base.connections.length > 0;
   const importing = base.connections.some((c) => c.status === "connected" && c.history !== "complete");
   const ov = m.overview;
+  // The what-if: open savings goals, and suggestions drawn from the person's own budget.
+  const saveGoals = base.goals
+    .filter((g) => g.kind === "save" && g.status === "active" && g.currentAmount < g.targetAmount)
+    .map((g) => ({ name: g.name, current: g.currentAmount, target: g.targetAmount, monthly: g.monthlyContribution, targetDate: g.targetDate }));
+  const budgetFor = (c: string) => base.budgets.find((b) => b.category === c)?.monthlyAmount ?? 0;
+  const half = (n: number) => Math.round(n / 2 / 10) * 10;
+  const suggestions: WhatIfSuggestion[] = [
+    ...(budgetFor("dining") >= 40 ? [{ label: "Halve eating out", amount: half(budgetFor("dining")) }] : []),
+    ...(budgetFor("entertainment") >= 40 ? [{ label: "Halve entertainment", amount: half(budgetFor("entertainment")) }] : []),
+    { label: "A round $100", amount: 100 },
+  ];
   const recurring = recurringTotals(base.recurring);
   const lead = m.goals.find((g) => !g.projection.achieved) ?? m.goals[0];
   const debtAccounts = base.accounts.filter((a) => a.type === "credit" || a.type === "loan");
@@ -158,6 +170,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
         <BudgetSection status={m.budget} budgets={base.budgets} connected={connected} />
         <Divider />
         <GoalsSection goals={m.goals} accounts={base.accounts} recentSavings={m.recentSavings} today={today} />
+        {saveGoals.length ? <SavingsWhatIf goals={saveGoals} suggestions={suggestions} today={today} simulated={isDemo} /> : null}
         {connected ? (
           <>
             <Divider />

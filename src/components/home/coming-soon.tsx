@@ -109,3 +109,46 @@ export function CalendarPreview({ status }: { status: "coming_soon" | "connect" 
     </PreviewFrame>
   );
 }
+
+/** The demo's spending at a glance: simulated in memory, labelled, never stored. */
+export function SimulatedFinanceMini({ spent, budget, left, categories }: { spent: string; budget: string | null; left: string | null; categories: { label: string; pct: number; over: boolean }[] }) {
+  return (
+    <div className="relative z-10 mt-4 rounded-2xl border border-dashed border-gold/50 p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] font-semibold">This month&apos;s spending</p>
+        <span className="rounded-full border border-gold/60 px-2.5 py-0.5 text-[11px] font-semibold text-gold-ink">Simulated · no bank</span>
+      </div>
+      <dl className="type-num mt-3 grid grid-cols-3 gap-3">
+        <div>
+          <dt className="text-[10px] uppercase tracking-[0.08em] text-muted">Spent</dt>
+          <dd className="mt-0.5 text-[16px] font-semibold">{spent}</dd>
+        </div>
+        {budget ? (
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.08em] text-muted">Budget</dt>
+            <dd className="mt-0.5 text-[16px] font-semibold">{budget}</dd>
+          </div>
+        ) : null}
+        {left ? (
+          <div>
+            <dt className="text-[10px] uppercase tracking-[0.08em] text-muted">Left</dt>
+            <dd className="mt-0.5 text-[16px] font-semibold">{left}</dd>
+          </div>
+        ) : null}
+      </dl>
+      <ul className="mt-3 flex flex-col gap-2">
+        {categories.map((c) => (
+          <li key={c.label} className="text-[12px]">
+            <div className="flex justify-between gap-2">
+              <span>{c.label}</span>
+              <span className="type-num text-muted">{Math.round(c.pct)}%</span>
+            </div>
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-2">
+              <div className={cn("h-full rounded-full", c.over ? "bg-danger" : "bg-gold")} style={{ width: `${Math.min(100, c.pct)}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

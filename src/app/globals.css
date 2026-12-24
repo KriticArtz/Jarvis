@@ -2087,6 +2087,45 @@ h3 {
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 10px 30px -12px rgba(201, 163, 94, 0.8);
 }
+/* The savings what-if slider: gold up to the value, hairline after. */
+.whatif-range {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.whatif-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold) var(--fill, 0%), var(--surface-2) var(--fill, 0%));
+}
+.whatif-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold) var(--fill, 0%), var(--surface-2) var(--fill, 0%));
+}
+.whatif-range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  border: 2px solid var(--gold);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+.whatif-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  border: 2px solid var(--gold);
+}
+.whatif-range:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
 /* The Ascent map: the climber walks camp to camp; reaching one is announced. */
 .ascent-climber {
   transform-box: view-box;
