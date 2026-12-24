@@ -143,3 +143,61 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   }
   redirect("/dashboard");
 }
+
+/**
+ * Start The Ascent without an account: a guest session (a Supabase anonymous
+ * user marked guest), so people see their plan before being asked for an
+ * email. A demo session is dropped first; a real signed-in user goes home.
+ */
+export async function startGuestAscent(): Promise<AuthState> {
+  const supabase = await createClient();
+  const { data: current } = await supabase.auth.getClaims();
+  if (current?.claims?.sub && current.claims.is_anonymous !== true) redirect("/dashboard");
+  const meta = current?.claims?.user_metadata as { guest?: unknown } | undefined;
+  if (current?.claims?.is_anonymous === true && meta?.guest === true) redirect("/onboarding");
+  if (current?.claims?.sub) await supabase.auth.signOut();
+  const { error } = await supabase.auth.signInAnonymously({ options: { data: { guest: true } } });
+  if (error) {
+    logAuthError("startGuest", error);
+    return { error: "We couldn't start right now. You can create an account below instead." };
+  }
+  redirect("/onboarding");
+}
+
+/** After a guest confirms their email, they choose a password here. */
+const GUEST_CONFIRM_REDIRECT_PATH = "/auth/callback?next=/reset-password";
+
+/**
+ * Save a guest's climb: attach an email and password to the guest session, so
+ * the same account (goals, plan, first task) becomes theirs. If the server
+ * needs the email confirmed first, the link brings them back to choose a
+ * password; until then they keep using Arovenna as a guest.
+ */
+export async function saveGuestAccount(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "");
+  const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message, email };
+  const supabase = await createClient();
+  const { data: current } = await supabase.auth.getClaims();
+  const meta = current?.claims?.user_metadata as { guest?: unknown } | undefined;
+  if (current?.claims?.is_anonymous !== true || meta?.guest !== true) return { error: "There's no guest climb to save here.", email };
+
+  const origin = await siteOrigin();
+  const opts = { emailRedirectTo: `${origin}${GUEST_CONFIRM_REDIRECT_PATH}` };
+  let { data, error } = await supabase.auth.updateUser({ email: parsed.data.email, password: parsed.data.password }, opts);
+  // Some servers only accept a password once the email is confirmed: save the email now, the password after the link.
+  if (error && error.code !== "weak_password" && /password/i.test(error.message)) ({ data, error } = await supabase.auth.updateUser({ email: parsed.data.email }, opts));
+  if (error) {
+    logAuthError("saveGuest", error);
+    return { error: friendlyAuthError(error), email };
+  }
+  if (data.user && !data.user.is_anonymous && data.user.email) {
+    // A fresh token, so the session stops reading as a guest right away.
+    await supabase.auth.refreshSession();
+    return { message: "saved", email };
+  }
+  return {
+    message: "Almost there. We sent a link to confirm your email. Open it to finish saving your account. Until then, your climb stays on this device.",
+    email,
+  };
+}

@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { BUDGET_CATEGORIES } from "@/lib/money/categories";
 import { connectItem, disconnectConnection, linkToken, syncConnection, type SyncFailure } from "@/lib/money/sync";
 import { uuid } from "@/lib/validation/schemas";
-import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult } from "./result";
+import { GENERIC_ERROR, NOT_SIGNED_IN, type ActionResult, SAVE_ACCOUNT_FIRST } from "./result";
 
 /**
  * Money server actions. Bank data is read-only: these actions connect,
@@ -32,7 +32,7 @@ const FAILURE: Record<SyncFailure, string> = {
 async function bankContext() {
   const session = await getSessionUser();
   if (!session) return { ok: false as const, error: NOT_SIGNED_IN };
-  if (session.isDemo) return { ok: false as const, error: DEMO };
+  if (session.isAnonymous) return { ok: false as const, error: session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO };
   const cfg = plaidConfig();
   const admin = createAdminClient();
   if (!cfg || !admin || !integrationsEncryptionKey()) return { ok: false as const, error: NOT_CONFIGURED };
@@ -102,7 +102,7 @@ async function refresh(connectionId: string | undefined, afterReconnect: boolean
 export async function disconnectInstitution(connectionId: string): Promise<ActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return DEMO;
+  if (session.isAnonymous) return session.isGuest ? SAVE_ACCOUNT_FIRST : DEMO;
   if (!uuid.safeParse(connectionId).success) return { ok: false, error: FAILURE.not_found };
   const admin = createAdminClient();
   if (!admin) return NOT_CONFIGURED;

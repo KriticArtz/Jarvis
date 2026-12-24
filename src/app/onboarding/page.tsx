@@ -16,7 +16,7 @@ export const metadata: Metadata = { ...appInstallMetadata, title: "The Ascent" }
  * previous onboarding) only needs to step in.
  */
 export default async function OnboardingPage() {
-  const { supabase, userId } = await requireUser();
+  const { supabase, userId, isGuest } = await requireUser();
   const profile = await getProfile(supabase, userId);
   if (!profile) redirect("/login");
   if (profile.onboarding_completed_at) redirect("/dashboard");
@@ -26,7 +26,7 @@ export default async function OnboardingPage() {
 
   return (
     <div data-theme={theme} data-mode={appearance} className="min-h-dvh bg-background text-foreground">
-      <Ascent initialStep={initialStep} name={profile.display_name ?? ""} />
+      <Ascent initialStep={initialStep} name={profile.display_name ?? ""} isGuest={isGuest} />
     </div>
   );
 }

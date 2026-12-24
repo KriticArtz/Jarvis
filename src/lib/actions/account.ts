@@ -52,7 +52,7 @@ export type VerificationActionResult = ActionResult & { devCode?: string | null 
 export async function sendVerificationCode(): Promise<VerificationActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return { ok: false, error: "Phone verification isn't available in the demo." };
+  if (session.isAnonymous) return { ok: false, error: session.isGuest ? "Save your account first, then verify your phone." : "Phone verification isn't available in the demo." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Phone verification isn't configured on this server." };
   const res = await startPhoneVerification(admin, session.userId);
@@ -63,7 +63,7 @@ export async function sendVerificationCode(): Promise<VerificationActionResult> 
 export async function confirmVerificationCode(_prev: VerificationActionResult, formData: FormData): Promise<VerificationActionResult> {
   const session = await getSessionUser();
   if (!session) return NOT_SIGNED_IN;
-  if (session.isDemo) return { ok: false, error: "Phone verification isn't available in the demo." };
+  if (session.isAnonymous) return { ok: false, error: session.isGuest ? "Save your account first, then verify your phone." : "Phone verification isn't available in the demo." };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "Phone verification isn't configured on this server." };
   const res = await confirmPhoneVerification(admin, session.userId, String(formData.get("code") ?? ""));

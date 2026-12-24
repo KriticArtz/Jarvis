@@ -26,6 +26,7 @@ import { formatTime12 } from "@/lib/time";
 import { ArovennaSymbol, Wordmark } from "@/components/logo";
 import { MoonRing } from "@/components/brand/mountain";
 import { AscentMap, CAMPS } from "@/components/onboarding/ascent-map";
+import { SaveClimb } from "@/components/onboarding/save-climb";
 import { CalendarHold, HoldToCommit, InstallHint, PlanBuilding } from "@/components/onboarding/ascent-extras";
 import { FormMessage, Input, Textarea } from "@/components/ui/field";
 import { brand } from "@/config/brand";
@@ -89,7 +90,9 @@ const WHEN = [
   { label: "Any time", time: null },
 ] as const;
 
-export function Ascent({ initialStep, name: initialName }: { initialStep: number; name: string }) {
+export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart = false }: { initialStep: number; name: string; isGuest?: boolean }) {
+  // Stays true after they save at the summit, so the "saved" confirmation remains on screen.
+  const [isGuest] = useState(guestAtStart);
   const [step, setStep] = useState(initialStep);
   const [name, setName] = useState(initialName);
   const [focus, setFocus] = useState<FocusKey[]>([]);
@@ -515,6 +518,12 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
               ) : null}
               <FormMessage>{error}</FormMessage>
 
+              {isGuest ? (
+                <div className="mt-4">
+                  <SaveClimb />
+                </div>
+              ) : null}
+
               {calAt && !done ? (
                 <div className="mt-4 flex flex-col gap-3">
                   <CalendarHold title={action} at={calAt} minutes={action === plan?.firstAction.title ? (plan?.firstAction.minutes ?? 30) : 30} />
@@ -551,7 +560,9 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                   Go to my home <ArrowRight className="size-4" aria-hidden />
                 </Primary>
               </form>
-              <p className="mt-3 text-center text-[13px] text-muted">Routines, calendar, health, finances and check-ins can be set up anytime.</p>
+              <p className="mt-3 text-center text-[13px] text-muted">
+                {isGuest ? "Not ready to save? You can do it later from the top of your home." : "Routines, calendar, health, finances and check-ins can be set up anytime."}
+              </p>
             </div>
           ) : null}
         </div>

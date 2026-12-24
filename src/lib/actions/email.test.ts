@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const session = vi.hoisted(() => ({ current: null as null | { userId: string; isDemo: boolean; supabase: unknown } }));
+const session = vi.hoisted(() => ({ current: null as null | { userId: string; isDemo: boolean; isAnonymous?: boolean; isGuest?: boolean; supabase: unknown } }));
 const checkIn = vi.hoisted(() => vi.fn());
 const update = vi.hoisted(() => vi.fn());
 
@@ -14,7 +14,7 @@ const { sendTestCheckIn, setEmailAccountability } = await import("./email");
 function sessionFor(userId: string, isDemo = false) {
   const eq = vi.fn(async () => ({ error: null }));
   update.mockReturnValue({ eq });
-  return { userId, isDemo, supabase: { from: () => ({ update }) }, eq };
+  return { userId, isDemo, isAnonymous: isDemo, isGuest: false, supabase: { from: () => ({ update }) }, eq };
 }
 
 describe("email server actions", () => {
@@ -35,6 +35,12 @@ describe("email server actions", () => {
     session.current = sessionFor("demo", true);
     expect(await setEmailAccountability(true)).toMatchObject({ ok: false });
     expect(await sendTestCheckIn()).toMatchObject({ ok: false });
+    expect(checkIn).not.toHaveBeenCalled();
+  });
+
+  it("ask guests to save their account first", async () => {
+    session.current = { ...sessionFor("guest"), isAnonymous: true, isGuest: true };
+    expect(await setEmailAccountability(true)).toMatchObject({ ok: false, error: expect.stringContaining("Save your account") });
     expect(checkIn).not.toHaveBeenCalled();
   });
 

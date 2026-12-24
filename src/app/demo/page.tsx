@@ -1,3 +1,4 @@
+import { sessionKind } from "@/lib/session-kind";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, CalendarClock, HeartPulse, Landmark, ListChecks, MessageCircle, NotebookPen, Target, TrendingUp } from "lucide-react";
@@ -40,8 +41,8 @@ export default async function DemoPage() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  const inDemo = claims?.is_anonymous === true;
-  const signedInForReal = Boolean(claims?.sub) && !inDemo;
+  const inDemo = sessionKind(claims) === "demo";
+  const signedInForReal = Boolean(claims?.sub) && claims?.is_anonymous !== true;
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden bg-background text-foreground">

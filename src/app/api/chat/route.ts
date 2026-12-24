@@ -23,7 +23,7 @@ const RATE_LIMIT_PER_MINUTE = 12;
 export async function POST(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { supabase, userId, isDemo } = session;
+  const { supabase, userId, isDemo, isAnonymous } = session;
 
   const body = await request.json().catch(() => null);
   const parsed = chatRequestSchema.safeParse(body);
@@ -40,14 +40,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "You're sending messages quickly — give it a few seconds." }, { status: 429 });
   }
 
-  if (isDemo) {
+  // Demo and guest sessions have a message cap (AI cost); a guest lifts it by saving the account.
+  if (isAnonymous) {
     const { count: total } = await supabase
       .from("conversation_messages")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .eq("role", "user");
     if ((total ?? 0) >= DEMO_LIMITS.chatMessages) {
-      return NextResponse.json({ error: `You've reached the demo's message limit. Create your own ${brand.name} to keep chatting.` }, { status: 429 });
+      return NextResponse.json({ error: isDemo ? `You've reached the demo's message limit. Create your own ${brand.name} to keep chatting.` : "Save your account to keep chatting (Save my account, at the top of the page)." }, { status: 429 });
     }
   }
 

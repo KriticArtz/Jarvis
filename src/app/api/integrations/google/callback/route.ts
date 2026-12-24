@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
       trace("warn", "no_session", { redirect: "/login" });
       return NextResponse.redirect(new URL("/login?next=/settings", request.nextUrl.origin));
     }
-    if (session.isDemo) return done("demo", "demo_user");
+    if (session.isAnonymous) return done("demo", "demo_user");
     const cfg = googleOAuthConfig();
     const key = integrationsEncryptionKey();
     const admin = createAdminClient();
