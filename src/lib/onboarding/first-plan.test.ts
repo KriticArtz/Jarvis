@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { detectFocus, firstPlanSchema, fromModelPlan, goalFromWords, milestonesFor, nextRuleAction, parseAmount, rulePlan, type ModelPlan } from "./first-plan";
 
+describe("rulePlan focus", () => {
+  it("prefers an area the person both wrote about and picked", () => {
+    const plan = rulePlan({
+      text: "I work night shifts as a nurse and want to run a 5k by spring and stop spending so much on takeout.",
+      focus: ["fitness", "finances"],
+      timeline: "6m",
+    } as Parameters<typeof rulePlan>[0]);
+    expect(plan.focus).toBe("fitness");
+    expect(plan.alsoGoals.map((g) => g.category)).toContain("money");
+  });
+});
+
 describe("detectFocus", () => {
   it("finds every area in the order mentioned", () => {
     expect(detectFocus("I want to get in better shape, become more disciplined and start saving money.")).toEqual(["fitness", "habits", "finances"]);

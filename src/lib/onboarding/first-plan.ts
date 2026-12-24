@@ -198,7 +198,7 @@ const TEMPLATES: Record<FocusKey, Template> = {
 const KEYWORDS: [FocusKey, RegExp][] = [
   ["fitness", /\b(shape|fit|fitness|gym|work ?outs?|exercis\w*|run(ning)?|marathon|5k|10k|weight|lose|lift\w*|strength|health(y|ier)?|walk\w*|sleep|diet|eat\w*)\b/i],
   ["finances", /(\$\s?\d|\b(sav(e|ing|ings)|money|debt|budget\w*|spend\w*|invest\w*|financ\w*|emergency fund|pay off|income)\b)/i],
-  ["career", /\b(career|job|promotion|work|business|study|studying|degree|exam|school|class|course|portfolio|resume|résumé|interview|skill)\b/i],
+  ["career", /\b(career|job|promotion|business|study|studying|degree|exam|school|class|course|portfolio|resume|résumé|interview|skill)\b/i],
   ["productivity", /\b(organi[sz]\w*|productiv\w*|procrastinat\w*|plan(ning)?|schedule|time management|overwhelm\w*|focus(ed)?)\b/i],
   ["relationships", /\b(relationship\w*|friends?|family|partner|wife|husband|kids|children|parents?|social|dating|lonely)\b/i],
   ["habits", /\b(disciplin\w*|habits?|routine|consisten\w*|wake up|morning|phone|screen time|quit|stop)\b/i],
@@ -274,7 +274,9 @@ export function rulePlan(req: PlanRequest): FirstPlan {
   const text = req.text.trim();
   const fromText = detectFocus(text);
   const chosen = req.focus.filter((f) => f !== "other");
-  const focus: FocusKey = fromText[0] ?? chosen[0] ?? (text ? "other" : "growth");
+  // Prefer an area the person both wrote about and picked: "I work nights and want to run a 5k"
+  // with Fitness picked is about fitness, not career.
+  const focus: FocusKey = fromText.find((f) => (chosen as string[]).includes(f)) ?? fromText[0] ?? chosen[0] ?? (text ? "other" : "growth");
   const t = TEMPLATES[focus];
 
   let goal: PlanGoal = { ...t.goal };
