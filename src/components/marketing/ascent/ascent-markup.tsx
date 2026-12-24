@@ -167,7 +167,7 @@ export function AscentSections() {
       </div></section>
       <footer className="foot-band"><div className="fi"><span className="brand sm"><img src="/brand/arovenna-emblem.png" alt="" /><span>&copy; 2026 Arovenna</span></span>
         <span className="fl"><Link href="/demo" data-demo="">Demo</Link><Link href="/early-access">Early access</Link><Link href="/login">Sign in</Link><Link href="/signup">Create account</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/subscriptions">Subscription &amp; Refunds</Link><Link href="/cookies">Cookie Policy</Link><Link href="/accessibility">Accessibility</Link><Link href="/privacy-requests">Data Deletion &amp; Privacy Requests</Link></span></div>
-        <p className="proto">Mountain elevation data: Mapzen / AWS Terrain Tiles, containing SRTM (NASA) and EU-DEM (Copernicus) data. Moon surface: NASA imagery. Rock, snow, grass and moss surfaces: Poly Haven scans (CC0).</p></footer>
+        <p className="proto">Mountain elevation data: Mapzen / AWS Terrain Tiles, containing SRTM (NASA) and EU-DEM (Copernicus) data. Moon surface: NASA imagery. Rock and meadow surfaces: Poly Haven (CC0).</p></footer>
     </>
   );
 }

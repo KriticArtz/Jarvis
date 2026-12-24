@@ -1,7 +1,4 @@
 /* Arovenna landing page (the ascent). Every rule is scoped to .asc so nothing leaks into the app. */
-/* appearance defaults before the runtime takes over (it blends between these two) */
-.asc{--scrim:3 9 7;--navbg:3 9 7;--lineRGB:236 230 214;--goldRGB:216 190 128;--gold:rgba(216,190,128,1);--goldInk:rgba(224,201,145,1);--ink:rgba(236,230,214,1);--head:rgba(243,237,224,1);--muted:rgba(236,230,214,0.7);--chipRGB:5 12 9;--onBg:rgba(246,236,211,1);--onInk:rgba(19,36,27,1);--panelRGB:11 25 19;--pInk:rgba(236,230,214,1);--pMuted:rgba(236,230,214,0.62);--pLine:236 230 214;--cardRGB:21 39 31;--meBg:rgba(216,190,128,1);--meInk:rgba(11,21,17,1);--footBg:rgba(5,11,8,1);--sumInk:255 250 240;--sumHead:rgba(255,250,240,1);--sumShadow:30 40 30;--sumEm:rgba(246,222,165,1);--th:0}
-.asc.light{--scrim:245 237 219;--navbg:245 237 219;--lineRGB:19 36 27;--goldRGB:184 148 72;--gold:rgba(208,178,112,1);--goldInk:rgba(138,106,40,1);--ink:rgba(19,36,27,1);--head:rgba(19,36,27,1);--muted:rgba(19,36,27,0.68);--chipRGB:255 250 240;--onBg:rgba(19,36,27,1);--onInk:rgba(246,241,230,1);--panelRGB:252 247 236;--pInk:rgba(19,36,27,1);--pMuted:rgba(19,36,27,0.6);--pLine:19 36 27;--cardRGB:255 253 247;--meBg:rgba(19,36,27,1);--meInk:rgba(246,241,230,1);--footBg:rgba(238,228,206,1);--sumInk:19 36 27;--sumHead:rgba(19,36,27,1);--sumShadow:255 250 240;--sumEm:rgba(138,106,40,1);--th:1;background:#f6f1e6}
 .asc,.asc *{box-sizing:border-box;margin:0;padding:0}
 .asc{background:#030806}
 .asc{font-family:var(--font-geist-sans),system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -51,7 +48,7 @@
 .asc .chip{display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:999px;font-size:13.5px;border:1px solid rgb(var(--goldRGB)/.38);color:var(--ink);background:rgb(var(--chipRGB)/.35);white-space:nowrap}
 .asc .chip:hover{border-color:var(--gold)}
 .asc .chip[aria-pressed=true],.asc .chip[aria-checked=true]{background:var(--onBg);color:var(--onInk);border-color:var(--onBg)}
-.asc .panel{position:absolute;left:calc(6vw + min(400px,30vw) + 44px);top:14vh;width:min(560px,38vw);border-radius:22px;background:rgb(var(--panelRGB)/.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--pInk);box-shadow:0 50px 100px -40px rgba(0,0,0,.55),inset 0 0 0 1px rgb(var(--goldRGB)/.22);overflow:hidden}
+.asc .panel{position:absolute;left:calc(6vw + min(400px,30vw) + 56px);top:14vh;width:min(580px,39vw);border-radius:22px;background:rgb(var(--panelRGB)/.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--pInk);box-shadow:0 40px 90px -30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.08),inset 0 0 0 1px rgb(var(--goldRGB)/.2),inset 0 1px 0 rgb(255 255 255/.06);overflow:hidden}
 .asc .ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgb(var(--pLine)/.09)}
 .asc .ph b{display:block;font-family:var(--font-cormorant),'Cormorant Garamond',serif;font-size:19px;font-weight:600;line-height:1}
 .asc .ph small{display:block;font-size:11.5px;color:var(--pMuted);margin-top:2px}
@@ -93,7 +90,7 @@
 .asc .ci.done{box-shadow:inset 0 0 0 1px rgb(var(--goldRGB)/.6)}
 .asc .ci .pb{height:3px;border-radius:2px;background:rgb(var(--pLine)/.1);margin-top:4px}
 .asc .ci .pb i{display:block;height:100%;border-radius:2px;background:var(--gold)}
-.asc .p3{width:min(640px,46vw);height:min(500px,68vh);background:rgb(var(--panelRGB)/.82)}
+.asc .p3{width:min(640px,46vw);height:min(500px,68vh);background:rgb(var(--panelRGB)/.94)}
 .asc .srcs{position:absolute;left:18px;top:18px;bottom:18px;width:200px;display:flex;flex-direction:column;justify-content:space-between}
 .asc .src{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:12px;background:rgb(var(--cardRGB));box-shadow:inset 0 0 0 1px rgb(var(--pLine)/.08);font-size:12px;line-height:1.3;opacity:0}
 .asc .src b{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--goldInk);font-weight:500}
@@ -287,6 +284,7 @@
 .asc .summit .ctas{flex-direction:column;align-items:stretch;padding:0 4px;margin-top:22px}
 .asc .foot-band{padding:20px}}
 .asc .tomorrow .tag{position:static;margin:8px 0 0}
+.asc #veil{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse 70% 80% at 62% 46%,rgb(var(--scrim)/.24),rgb(var(--scrim)/.52) 100%)}
 .asc #glow{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse 46% 34% at 50% 36%,rgb(var(--scrim)/.55),rgb(var(--scrim)/0) 70%)}
 @media (max-width:700px){.asc .hub{top:262px}
 .asc #glow{background:radial-gradient(ellipse 95% 38% at 50% 30%,rgb(var(--scrim)/.62),rgb(var(--scrim)/0) 75%)}}
@@ -301,9 +299,18 @@
 .asc .ea-card b{font-family:var(--font-cormorant),'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--sumHead)}
 .asc .ea-card p{font-size:13px;margin:6px 0 12px;color:rgb(var(--sumInk)/.88)}
 .asc .ea-card .btn-o{height:34px;font-size:13.5px}
+.asc #ea{border:0;padding:0;border-radius:20px;width:min(440px,92vw);background:rgb(var(--panelRGB));color:var(--pInk);box-shadow:0 40px 80px -30px rgba(0,0,0,.6),inset 0 0 0 1px rgb(var(--goldRGB)/.35)}
+.asc #ea::backdrop{background:rgba(3,9,7,.55);backdrop-filter:blur(3px)}
+.asc .ea-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--pMuted);font-size:22px;cursor:pointer}
 @media (max-width:700px){.asc .ea-card{margin-top:18px;padding:14px 16px}
 .asc .summit .ea-card .btn-o{width:100%}}
+.asc #ea[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:46}
+.asc.ea-open::after{content:"";position:fixed;inset:0;z-index:45;background:rgba(3,9,7,.55);backdrop-filter:blur(3px)}
 
 /* early-access dialog shell; the form itself is the shared EarlyAccessForm */
+.asc #ea .ea-body{position:relative;padding:30px 28px 24px}
+.asc #ea .ea-x{z-index:2}
+.asc #ea h2.ea-title{font-family:var(--font-cormorant),'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:var(--head);line-height:1.05}
+.asc #ea p.ea-intro{font-size:14px;color:var(--pMuted);margin:8px 0 18px;line-height:1.5}
 .asc .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion: reduce){ .asc *{transition:none!important;animation:none!important} }

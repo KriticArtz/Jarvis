@@ -23,6 +23,7 @@ const Page = memo(function Page() {
     <>
       <canvas id="gl" aria-hidden="true" />
       <div id="scrim" aria-hidden="true" />
+      <div id="veil" aria-hidden="true" />
       <div id="glow" aria-hidden="true" />
       <AscentNav />
       <main id="page">

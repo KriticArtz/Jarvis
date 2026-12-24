@@ -44,7 +44,7 @@ const PAL = { // name: [dark, light]; 3 numbers = rgb triplet var, 4 = rgba colo
   goldRGB: [[216, 190, 128], [184, 148, 72]], gold: [[216, 190, 128, 1], [208, 178, 112, 1]], goldInk: [[224, 201, 145, 1], [138, 106, 40, 1]],
   ink: [[236, 230, 214, 1], [19, 36, 27, 1]], head: [[243, 237, 224, 1], [19, 36, 27, 1]], muted: [[236, 230, 214, .7], [19, 36, 27, .68]],
   chipRGB: [[5, 12, 9], [255, 250, 240]], onBg: [[246, 236, 211, 1], [19, 36, 27, 1]], onInk: [[19, 36, 27, 1], [246, 241, 230, 1]],
-  panelRGB: [[11, 25, 19], [252, 247, 236]], pInk: [[236, 230, 214, 1], [19, 36, 27, 1]], pMuted: [[236, 230, 214, .62], [19, 36, 27, .6]],
+  panelRGB: [[15, 33, 26], [252, 248, 239]], pInk: [[236, 230, 214, 1], [19, 36, 27, 1]], pMuted: [[236, 230, 214, .62], [19, 36, 27, .6]],
   pLine: [[236, 230, 214], [19, 36, 27]], cardRGB: [[21, 39, 31], [255, 253, 247]], meBg: [[216, 190, 128, 1], [19, 36, 27, 1]], meInk: [[11, 21, 17, 1], [246, 241, 230, 1]],
   footBg: [[5, 11, 8, 1], [238, 228, 206, 1]], sumInk: [[255, 250, 240], [19, 36, 27]], sumHead: [[255, 250, 240, 1], [19, 36, 27, 1]], sumShadow: [[30, 40, 30], [255, 250, 240]], sumEm: [[246, 222, 165, 1], [138, 106, 40, 1]],
 };
@@ -310,6 +310,9 @@ function frame(t, exact) {
   $("#scrim").classList.toggle("hero-m", PHONE && y < vh * .6);
   const s9 = S("s9"), k9 = sm(s9.top - vh * .7, s9.top - vh * .1, y);
   $("#scrim").style.opacity = 1 - k9; $("#glow").style.opacity = k9;
+  // while a product is on stage the landscape steps back, so the interface carries the section
+  const s2 = S("s2"), kP = sm(s2.top - vh * .9, s2.top - vh * .2, y) * (1 - k9);
+  $("#veil").style.opacity = kP;
   // 3D
   const target = storyT(y);
   camT = exact || RM ? target : camT + (target - camT) * .2; if (Math.abs(target - camT) < 1e-4) camT = target;
