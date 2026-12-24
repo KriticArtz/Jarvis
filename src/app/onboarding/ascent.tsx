@@ -24,7 +24,8 @@ import { setTaskStatus } from "@/lib/actions/tasks";
 import { FOCUS_OPTIONS, TIMELINE_OPTIONS, type FirstPlan, type FocusKey, type TimelineKey } from "@/lib/onboarding/first-plan";
 import { formatTime12 } from "@/lib/time";
 import { ArovennaSymbol, Wordmark } from "@/components/logo";
-import { Mountain, MoonRing } from "@/components/brand/mountain";
+import { MoonRing } from "@/components/brand/mountain";
+import { AscentMap, CAMPS } from "@/components/onboarding/ascent-map";
 import { FormMessage, Input, Textarea } from "@/components/ui/field";
 import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
@@ -78,7 +79,6 @@ function measure(g: FirstPlan["goal"]): string | null {
 }
 
 const ASK_EXAMPLES = ["Help me plan my day", "What should I prioritize this week?", "How do I make this goal stick?"];
-const STEPS = 5;
 const noopSubscribe = () => () => {};
 
 export function Ascent({ initialStep, name: initialName }: { initialStep: number; name: string }) {
@@ -99,6 +99,9 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
   const [done, setDone] = useState(false);
   const [ask, setAsk] = useState("");
   const [pending, start] = useTransition();
+  // How long the climb took, shown at the summit (from Get Started).
+  const startedAt = useRef<number | null>(null);
+  const [took, setTook] = useState<number | null>(null);
 
   // Steps 4–5 need a drafted plan; without one (e.g. after a reload) go back to the goal.
   const shown = step >= 4 && step <= 5 && !plan ? 3 : step;
@@ -148,6 +151,7 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
       });
       if (!res.ok) return setError(res.error ?? "Something went wrong. Please try again.");
       setSaved({ goalId: res.goalId, taskId: res.taskId });
+      if (startedAt.current != null) setTook(Math.round((performance.now() - startedAt.current) / 1000));
       go(6);
       if (res.error) setError(res.error);
     });
@@ -162,9 +166,9 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
   const firstName = name.trim().split(/\s+/)[0] ?? "";
 
   return (
-    <div className="ascent relative flex min-h-dvh flex-col overflow-hidden">
-      <Mountain className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] w-full opacity-70" altitude={null} trail={false} id="ascent" moon={shown === 0} />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-gradient-to-b from-background via-background/40 to-transparent" />
+    <div className="ascent relative min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)]">
+      <AscentMap layout="tall" step={shown} className="sticky top-0 hidden h-dvh border-r border-hairline lg:block" />
+      <div className="relative flex min-h-dvh flex-col">
       <header className="relative z-10 flex h-16 items-center justify-between px-5 sm:px-8">
         {shown > 0 && shown < 6 ? (
           <button type="button" onClick={() => go(shown - 1)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] text-muted hover:text-foreground">
@@ -176,6 +180,7 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
         {shown > 0 ? <Wordmark className="h-[10px] text-muted" /> : <span />}
         <span className="w-14" />
       </header>
+      <AscentMap layout="wide" step={shown} className="h-[132px] border-y border-hairline lg:hidden" />
 
       <main className={cn("relative z-10 mx-auto flex w-full flex-1 flex-col px-6 pb-10", shown === 2 || shown === 5 || shown === 6 ? "max-w-xl" : "max-w-md")}>
         <div key={shown} className="ascent-step flex flex-1 flex-col">
@@ -197,7 +202,13 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                   I&apos;m your advisor. I&apos;ll learn what you&apos;re working toward and the life around it, then help you plan, follow through and adjust.
                 </p>
               </div>
-              <Primary onClick={() => go(1)} className="mt-9">
+              <Primary
+                onClick={() => {
+                  startedAt.current = performance.now();
+                  go(1);
+                }}
+                className="mt-9"
+              >
                 Get Started
               </Primary>
               <p className="mt-3 text-[13px] text-muted">About a minute. You can personalize more later.</p>
@@ -415,7 +426,12 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                     <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
                   </svg>
                 </span>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">Your first win</p>
+                <div>
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">Summit reached · your first win</p>
+                  <p className="type-num mt-1 text-[13px] text-muted">
+                    {(CAMPS[6].altitude - CAMPS[0].altitude).toLocaleString("en-US")} m climbed{took != null ? ` in ${Math.floor(took / 60)}:${String(took % 60).padStart(2, "0")}` : ""}
+                  </p>
+                </div>
               </div>
               <h1 className="type-display mt-5 text-[38px] leading-[1.05]">{firstName ? `Welcome, ${firstName}.` : "Welcome."}</h1>
               <Advisor className="mt-5">
@@ -477,14 +493,8 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
           ) : null}
         </div>
 
-        {shown > 0 && shown < 6 ? (
-          <ol className="mt-8 flex justify-center gap-1.5" aria-label={`Step ${shown} of ${STEPS}`}>
-            {Array.from({ length: STEPS }, (_, i) => (
-              <li key={i} className={cn("h-1.5 rounded-full transition-all duration-(--dur-3)", i + 1 === shown ? "w-6 bg-gold" : i + 1 < shown ? "w-1.5 bg-gold/60" : "w-1.5 bg-line")} />
-            ))}
-          </ol>
-        ) : null}
       </main>
+      </div>
     </div>
   );
 }

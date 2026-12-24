@@ -2087,6 +2087,41 @@ h3 {
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 10px 30px -12px rgba(201, 163, 94, 0.8);
 }
+/* The Ascent map: the climber walks camp to camp; reaching one is announced. */
+.ascent-climber {
+  transform-box: view-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ascent-climber {
+    transition: transform 1s var(--ease-soft);
+  }
+  .ascent-camp-toast {
+    animation: camp-toast 2.4s var(--ease-soft) both;
+  }
+}
+.ascent-camp-label {
+  font-size: 9.5px;
+  font-weight: 500;
+  fill: color-mix(in oklab, var(--muted) 75%, transparent);
+  transition: fill 0.5s;
+}
+.ascent-camp-label.is-reached {
+  fill: var(--gold-ink);
+}
+.ascent-camp-label.is-here {
+  font-weight: 650;
+  fill: var(--foreground);
+}
+.ascent-camp-alt {
+  font-size: 8.5px;
+  font-weight: 400;
+  fill: var(--muted);
+}
+@keyframes camp-toast {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  12%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
 /* "Thinking it through…": a quiet pulse while the advisor drafts the plan. */
 .ascent-thinking {
   width: 8px;
