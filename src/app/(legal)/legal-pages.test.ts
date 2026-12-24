@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { brand } from "@/config/brand";
 import { LEGAL_PAGES, LegalLinks } from "@/components/legal/legal-links";
 import { LANDING_APPEARANCE_KEY } from "@/components/marketing/landing/appearance-toggle";
+import { SITE_APPEARANCE_KEY } from "@/components/site/appearance-key";
 import { OAUTH_COOKIE } from "@/lib/integrations/oauth-state";
 import { isPublicPath } from "@/lib/routes";
 import { ACTION_TOOLS } from "@/lib/assistant/actions/registry";
@@ -172,6 +173,8 @@ describe("cookie policy", () => {
     const t = text(CookiesPage);
     expect(t).toContain(OAUTH_COOKIE);
     expect(t).toContain(LANDING_APPEARANCE_KEY);
+    // The public pages' moon / sun switch shares the homepage's key, so the policy stays accurate.
+    expect(SITE_APPEARANCE_KEY).toBe(LANDING_APPEARANCE_KEY);
     expect(t).toContain("auth-token");
     // Names @supabase/auth-js uses for PKCE verifiers (observed in the browser after sign-up).
     expect(t).toContain("auth-token-code-verifier");
