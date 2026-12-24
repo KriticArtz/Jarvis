@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { brand } from "@/config/brand";
-import { Logo } from "@/components/logo";
 import { EarlyAccessForm } from "@/components/early-access/early-access-form";
+import { SiteShell } from "@/components/site/site-shell";
 import { EARLY_ACCESS_COPY } from "@/lib/waitlist/shared";
-import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: EARLY_ACCESS_COPY.title,
@@ -15,17 +12,13 @@ export const metadata: Metadata = {
 /** Standalone early-access page; the landing page opens the same form in a dialog. */
 export default function EarlyAccessPage() {
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <Logo className={styles.logo} />
-        <Link href="/demo" className={styles.demo}>
-          Try the Demo
-        </Link>
-      </header>
-      <section className={styles.card}>
+    <SiteShell>
+      <section className="site-panel site-card wide">
         <EarlyAccessForm source="page" headingLevel={1} />
       </section>
-      <p className={styles.tagline}>{brand.name} · Your Life. In Alignment.</p>
-    </main>
+      <p className="site-tagline">
+        Your Life. <em>In Alignment.</em>
+      </p>
+    </SiteShell>
   );
 }
