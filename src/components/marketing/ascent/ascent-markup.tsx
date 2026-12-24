@@ -2,7 +2,7 @@
 import Link from "next/link";
 
 /**
- * The landing page's static markup: navigation, the nine sections and the footer.
+ * The landing page's static markup: navigation, the sections and the footer.
  * Demo panels start empty; runtime.js fills and animates them. Nothing here re-renders
  * after the first paint, so the runtime can own the DOM inside these sections.
  */
@@ -27,7 +27,7 @@ export function AscentSections() {
         <div className="copy hero r">
           <div className="eb">Your AI accountability partner</div>
           <h1>Turn what you want to do into <em>what you actually do.</em></h1>
-          <p className="lede">Tell Arovenna what you&rsquo;re trying to accomplish. It understands your calendar, goals and routines &mdash; helps you plan your time, checks in when it matters, and helps you actually follow through.</p>
+          <p className="lede">Tell Arovenna what you&rsquo;re trying to accomplish. It plans around your real life, checks in when it matters, and helps you follow through.</p>
           <div className="ctas"><Link href="/demo" className="btn-g big" data-demo="">Try the Demo &rarr;</Link><Link href="/signup" className="btn-o big">Create Your Account</Link></div>
           <p className="note">No sign-up needed. Explore a sample week in seconds.</p>
           <p className="ea-line">Not ready yet? <button className="ea-link" data-ea="hero">Get Early Access</button> and hear when Arovenna launches.</p>
@@ -38,10 +38,10 @@ export function AscentSections() {
       </div></section>
 
       {/* 2 FROM INTENTION TO ACTION */}
-      <section className="sec" id="s2" data-h="140" data-t="0.1,0.21"><div className="stage">
+      <section className="sec" id="s2" data-h="140" data-t="0.1,0.27"><div className="stage">
         <div className="copy r"><div className="eb">From intention to action</div>
           <h2>Say what you&rsquo;re trying to do. <em>Get a plan you can keep.</em></h2>
-          <p className="lede">Arovenna reads your calendar, goals, tasks and energy before it suggests anything, so the plan fits the day you actually have.</p>
+          <p className="lede">It reads your calendar, goals and energy first, so the plan fits the day you actually have.</p>
           <div className="chips v" id="chips2"></div></div>
         <div className="panel p2 r" id="p2">
           <div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small>Your accountability partner</small></div><span className="tag">Example</span></div>
@@ -56,41 +56,11 @@ export function AscentSections() {
         </div>
       </div></section>
 
-      {/* 3 IT UNDERSTANDS YOUR LIFE */}
-      <section className="sec" id="s3" data-h="135" data-t="0.21,0.31"><div className="stage">
-        <div className="copy r"><div className="eb">It understands your life</div>
-          <h2>It knows your life. <em>So the plan fits it.</em></h2>
-          <p className="lede">Your calendar, goals, tasks, health and habits &mdash; in one place, so Arovenna can plan around how your days actually go.</p></div>
-        <div className="panel p3 r" id="p3">
-          <div className="srcs" id="p3src"></div>
-          <svg className="wires" id="p3wires" preserveAspectRatio="none"></svg>
-          <div className="hub" id="p3hub"><span className="av lg"><img src="/brand/arovenna-emblem.png" alt="" /></span><b>Arovenna</b><small id="p3hubs">Reading your context</small></div>
-          <div className="card tomorrow" id="p3plan"><div className="lbl gold">Tomorrow, planned</div>
-            <p className="say" id="p3say">Proposal first, while you&rsquo;re fresh. Workout right after work. Lights out early &mdash; you&rsquo;re short on sleep.</p>
-            <div className="plan" id="p3items"></div><span className="tag">Example</span></div>
-        </div>
-      </div></section>
-
-      {/* 4 PLANS THAT ADAPT */}
-      <section className="sec" id="s4" data-h="135" data-t="0.31,0.42"><div className="stage">
-        <div className="copy r"><div className="eb">Plans that adapt</div>
-          <h2>When the day doesn&rsquo;t go to plan, <em>it finds what you can do now.</em></h2>
-          <p className="lede">Arovenna remembers what happened today, finds the next real opening and reshapes the plan, then starts tomorrow already knowing.</p>
-          <div className="small-cap" style={{ marginTop: "22px" }}>What if&hellip;</div><div className="chips v" id="chips4"></div></div>
-        <div className="panel p4 r" id="p4">
-          <div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small>What can we do now?</small></div><span className="tag">Example</span></div>
-          <div className="chat"><div className="bub me" id="p4me"></div><div className="bub ai" id="p4reply"></div><div className="choices" id="p4ch"></div></div>
-          <div className="card sched" id="p4sched"></div>
-          <div className="loop" id="p4loop"></div>
-        </div>
-      </div></section>
-
       {/* 5 IT ACTS */}
-      <section className="sec" id="s5" data-h="140" data-t="0.42,0.53"><div className="stage">
+      <section className="sec" id="s5" data-h="140" data-t="0.27,0.44"><div className="stage">
         <div className="copy r"><div className="eb">It doesn&rsquo;t just plan</div>
           <h2>It acts. <em>Only with your OK.</em></h2>
-          <p className="lede">Ask it to move, add or cancel something and it does the work &mdash; your tasks, your goals, your Google Calendar. Anything that changes your calendar waits for you.</p>
-          <ol className="steps"><li>Finds a real opening in your schedule</li><li>Shows exactly what will change</li><li>Nothing happens until you confirm</li></ol>
+          <p className="lede">Ask it to move, add or cancel something. Anything that changes your calendar waits for your OK.</p>
           <p className="fine">Works with Google Calendar today. Outlook and Apple Calendar are coming soon.</p></div>
         <div className="panel p5 r" id="p5">
           <div className="p5chat"><div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small>Connected to Google Calendar</small></div><span className="tag">Example</span></div>
@@ -103,30 +73,21 @@ export function AscentSections() {
         <Link className="nudge r" href="/demo" data-demo="">See what it feels like &mdash; try the demo &rarr;</Link>
       </div></section>
 
-      {/* 6 ACCOUNTABILITY AND PERSONALIZATION */}
-      <section className="sec" id="s6" data-h="190" data-t="0.53,0.66"><div className="stage">
-        <div className="beat" id="b6a">
-          <div className="copy r"><div className="eb">Accountability that continues</div>
-            <h2>It doesn&rsquo;t disappear when you close the app. <em>No app to open. Just reply.</em></h2>
-            <p className="lede">Arovenna texts you before the things you said you&rsquo;d do. Tell it what&rsquo;s really going on and it rearranges your day.</p>
-            <ul className="feats"><li><b>It reaches out first</b>Before a workout, after a deadline, at the end of the day.</li><li><b>Reply like you&rsquo;d text a friend</b>&ldquo;Done&rdquo;, &ldquo;not tonight&rdquo;, &ldquo;move it to Saturday.&rdquo;</li><li><b>Your plan keeps up</b>What you change by text updates your day and calendar.</li></ul></div>
-          <div className="phone r" id="p6phone"><div className="pbar"><span>9:41</span><span className="pnm"><span className="av sm"><img src="/brand/arovenna-emblem.png" alt="" /></span>Arovenna</span><span></span></div><div className="thread" id="p6thread"></div><div className="plock" id="p6upd"></div></div>
-        </div>
-        <div className="beat" id="b6b">
-          <div className="copy r"><div className="eb">Accountability, your way</div>
-            <h2>Your partner should work <em>the way you work.</em></h2>
-            <p className="lede">Pick how Arovenna talks to you &mdash; gentle, blunt or somewhere in between &mdash; and give it a name. It adapts its tone, never its honesty.</p>
-            <div className="chips" id="chips6" role="radiogroup" aria-label="Accountability style"></div></div>
-          <div className="panel p6 r"><div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small id="p6style">Supportive</small></div><span className="tag">Example</span></div>
-            <p className="bigq" id="p6q"></p><p className="fine" id="p6body"></p></div>
-        </div>
+      {/* 6 HOW IT TALKS TO YOU: check-ins by text, in the voice you choose */}
+      <section className="sec" id="s6" data-h="140" data-t="0.44,0.62"><div className="stage">
+        <div className="copy r"><div className="eb">How it talks to you</div>
+          <h2>It checks in by text, <em>in the voice you choose.</em></h2>
+          <p className="lede">No app to open. Reply like you&rsquo;d text a friend, and your plan keeps up.</p>
+          <div className="chips" id="chips6" role="radiogroup" aria-label="Accountability style"></div>
+          <div className="voice"><small id="p6style">Supportive style</small><p id="p6q"></p></div></div>
+        <div className="phone r" id="p6phone"><div className="pbar"><span>9:41</span><span className="pnm"><span className="av sm"><img src="/brand/arovenna-emblem.png" alt="" /></span>Arovenna</span><span></span></div><div className="thread" id="p6thread"></div><div className="plock" id="p6upd"></div></div>
       </div></section>
 
       {/* 7 THE BIGGER PICTURE */}
-      <section className="sec" id="s7" data-h="125" data-t="0.66,0.75"><div className="stage">
+      <section className="sec" id="s7" data-h="125" data-t="0.62,0.75"><div className="stage">
         <div className="copy r"><div className="eb">The bigger picture</div>
           <h2>Your AI sees <em>the bigger picture.</em></h2>
-          <p className="lede">Arovenna doesn&rsquo;t track your health &mdash; it uses it as context. Sleep and activity from Apple Health or Health Connect, next to your calendar and goals, so the plan fits the day you&rsquo;re actually having.</p></div>
+          <p className="lede">Sleep and activity from Apple Health or Health Connect become context, so the plan fits the day you&rsquo;re actually having.</p></div>
         <div className="panel p7 r" id="p7">
           <div className="sample">Illustrative example using made-up sample data</div>
           <div className="ins">

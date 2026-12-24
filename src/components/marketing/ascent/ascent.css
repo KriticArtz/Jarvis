@@ -306,6 +306,43 @@
 .asc .summit .ea-card .btn-o{width:100%}}
 .asc #ea[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z-index:46}
 .asc.ea-open::after{content:"";position:fixed;inset:0;z-index:45;background:rgba(3,9,7,.55);backdrop-filter:blur(3px)}
+@media (min-width:1200px){.asc .panel,.asc .phone{zoom:1.1}
+.asc .panel{left:calc((6vw + min(400px,30vw) + 56px) / 1.1);top:calc(13vh / 1.1);width:min(580px,39vw)}
+.asc .phone{left:calc((6vw + min(400px,30vw) + 90px) / 1.1);top:calc(12vh / 1.1);height:min(540px,calc(76vh / 1.1))}}
+.asc .voice{margin-top:22px;max-width:400px;padding:16px 18px;border-radius:16px;background:rgb(var(--panelRGB)/.9);box-shadow:inset 0 0 0 1px rgb(var(--pLine)/.12)}
+.asc .voice small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pMuted)}
+.asc .voice p{margin:8px 0 0;min-height:3em;font-family:var(--font-cormorant),'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.35;color:var(--pInk)}
+.asc .eb{color:var(--muted)}
+.asc em{color:inherit;opacity:.82}
+.asc .btn-o{border-color:rgb(var(--lineRGB)/.32)}
+.asc .chip{border-color:rgb(var(--lineRGB)/.22)}
+.asc .chip:hover{border-color:rgb(var(--lineRGB)/.55)}
+.asc .panel{box-shadow:0 40px 90px -30px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.08),inset 0 0 0 1px rgb(var(--pLine)/.12)}
+.asc .av{box-shadow:0 0 0 1px rgb(var(--pLine)/.25)}
+.asc .status,.asc .lbl.gold,.asc .gold,.asc .pi .y,.asc .src b,.asc .loop span.on,.asc .steps li:before{color:var(--pMuted)}
+.asc .status i{background:rgb(var(--pLine)/.7);box-shadow:none}
+.asc .plan:before,.asc .arrow:before{background:rgb(var(--pLine)/.35);border-color:rgb(var(--pLine)/.35)}
+.asc .pi:before{box-shadow:0 0 0 2px rgb(var(--pLine)/.45)}
+.asc .ci.scan{box-shadow:inset 0 0 0 1.5px rgb(var(--pLine)/.55)}
+.asc .ci.done{box-shadow:inset 0 0 0 1px rgb(var(--pLine)/.3)}
+.asc .ci .pb i,.asc .in .bar i{background:rgb(var(--pLine)/.6)}
+.asc .okcard{background:rgb(var(--pLine)/.07);box-shadow:inset 0 0 0 1px rgb(var(--pLine)/.12)}
+.asc .okcard .b-dark{background:var(--gold);color:#0b1511}
+.asc .result{box-shadow:inset 0 0 0 1px rgb(var(--pLine)/.2)}
+.asc .ev{background:rgb(var(--pLine)/.1);box-shadow:inset 3px 0 0 rgb(var(--pLine)/.45)}
+.asc .slot{border-color:rgb(var(--pLine)/.4);background:rgb(var(--pLine)/.04);color:var(--pMuted)}
+.asc .srow.new{background:linear-gradient(90deg,rgb(var(--pLine)/.08),transparent)}
+.asc .srow.new .st{background:rgb(var(--pLine)/.15);color:var(--pInk)}
+.asc .feats li{border-left-color:rgb(var(--lineRGB)/.25)}
+.asc .phone{box-shadow:0 0 0 8px #0d1a14,0 0 0 9px rgb(var(--pLine)/.18),0 50px 90px -30px rgba(0,0,0,.6)}
+.asc .plock{background:rgb(var(--pLine)/.08)}
+.asc .cursorword{background:rgb(var(--pLine)/.6)}
+.asc .tries li:before{background:rgb(var(--lineRGB)/.5)}
+.asc .tabs button{box-shadow:inset 0 0 0 1px rgb(var(--lineRGB)/.2)}
+.asc .desk{box-shadow:0 50px 90px -30px rgba(0,0,0,.6),0 0 0 1px rgb(var(--pLine)/.15)}
+@media (max-width:700px){.asc #s6 .phone{height:min(420px,50vh)}
+.asc .voice{margin-top:12px;padding:11px 14px}
+.asc .voice p{font-size:17px;min-height:2.7em}}
 
 /* early-access dialog shell; the form itself is the shared EarlyAccessForm */
 .asc #ea .ea-body{position:relative;padding:30px 28px 24px}

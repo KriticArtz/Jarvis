@@ -28,15 +28,6 @@ const sm = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 
 const ez = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 function show(el, k, dy = 10) { if (!el) return; el.style.opacity = k; el.style.transform = k >= 1 ? "" : `translateY(${(1 - k) * dy}px)`; }
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const ICON = {
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  goal: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
-  task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
-  energy: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6 11h6"/>',
-  health: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
-  habit: '<path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5M18 3v4h-4M6 21v-4h4"/>',
-};
-const ic = k => `<span class="ic"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
 
 // ------------------------------------------------------------------ appearance (dark / light), smoothly blended
 const PAL = { // name: [dark, light]; 3 numbers = rgb triplet var, 4 = rgba color
@@ -45,7 +36,7 @@ const PAL = { // name: [dark, light]; 3 numbers = rgb triplet var, 4 = rgba colo
   ink: [[236, 230, 214, 1], [19, 36, 27, 1]], head: [[243, 237, 224, 1], [19, 36, 27, 1]], muted: [[236, 230, 214, .7], [19, 36, 27, .68]],
   chipRGB: [[5, 12, 9], [255, 250, 240]], onBg: [[246, 236, 211, 1], [19, 36, 27, 1]], onInk: [[19, 36, 27, 1], [246, 241, 230, 1]],
   panelRGB: [[15, 33, 26], [252, 248, 239]], pInk: [[236, 230, 214, 1], [19, 36, 27, 1]], pMuted: [[236, 230, 214, .62], [19, 36, 27, .6]],
-  pLine: [[236, 230, 214], [19, 36, 27]], cardRGB: [[21, 39, 31], [255, 253, 247]], meBg: [[216, 190, 128, 1], [19, 36, 27, 1]], meInk: [[11, 21, 17, 1], [246, 241, 230, 1]],
+  pLine: [[236, 230, 214], [19, 36, 27]], cardRGB: [[21, 39, 31], [255, 253, 247]], meBg: [[236, 230, 214, 1], [19, 36, 27, 1]], meInk: [[11, 21, 17, 1], [246, 241, 230, 1]],
   footBg: [[5, 11, 8, 1], [238, 228, 206, 1]], sumInk: [[255, 250, 240], [19, 36, 27]], sumHead: [[255, 250, 240, 1], [19, 36, 27, 1]], sumShadow: [[30, 40, 30], [255, 250, 240]], sumEm: [[246, 222, 165, 1], [138, 106, 40, 1]],
 };
 let theme = (() => { try { return localStorage.getItem("arovenna-appearance") === "light" ? 1 : 0; } catch { return 0; } })(), themeFrom = theme, themeTo = theme, themeT0 = -1e9;
@@ -72,8 +63,15 @@ function layout() {
   for (const s of secs) { s.el.style.height = (s.h * vh / 100) + "px"; s.top = y; s.H = s.h * vh / 100; y += s.H; }
 }
 layout(); on(window, "resize", () => { layout(); });
+// The scenery moves at the hero and the summit; behind each product section the camera slows to a drift
+// (most of the travel happens between sections), so the interface holds the eye while it is on stage.
+const DRIFT = .8;
 function storyT(y) {
-  for (const s of secs) if (y < s.top + s.H) { const p = clamp((y - s.top) / s.H); return s.T[0] + p * (s.T[1] - s.T[0]); }
+  for (const s of secs) if (y < s.top + s.H) {
+    let p = clamp((y - s.top) / s.H);
+    if (s.id !== "s1" && s.id !== "s9") p += DRIFT * Math.sin(2 * Math.PI * p) / (2 * Math.PI);
+    return s.T[0] + p * (s.T[1] - s.T[0]);
+  }
   return 1;
 }
 const S = id => secs.find(s => s.id === id);
@@ -138,78 +136,6 @@ function render2(t) {
   show($("#p2foot"), ez((e - rEnd - 1200) / 400));
 }
 
-// ------------------------------------------------------------------ 3 understands your life
-const SRC = [["calendar", "Calendar", "3 meetings tomorrow, first at 8:30"], ["goal", "Goals", "Work out 3×/week · 1 of 3 so far"], ["task", "Tasks", "Send the proposal by Friday"], ["health", "Health", "Slept 5h 40m · 4,100 steps"], ["habit", "Habits", "Usually works out after work"]];
-$("#p3src").innerHTML = SRC.map(s => `<div class="src">${ic(s[0])}<span><b>${s[1]}</b>${s[2]}</span></div>`).join("");
-$("#p3items").innerHTML = [["7:45 AM", "Finish the proposal"], ["5:45 PM", "Workout — 45 min"], ["10:30 PM", "Lights out"]].map(p => `<div class="pi"><span class="t">${p[0]}</span><span class="w">${p[1]}</span></div>`).join("");
-const HUBS = ["Reading your calendar", "Checking your goals", "Looking at what's due", "Factoring in your sleep", "Noticing your routines", "Plan ready"];
-function wires3() {
-  const svg = $("#p3wires"), box = $("#p3").getBoundingClientRect(), hub = $("#p3hub .av").getBoundingClientRect(), pl = $("#p3plan").getBoundingClientRect();
-  if (!box.width) return;
-  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-  const hx = hub.left - box.left + hub.width / 2, hy = hub.top - box.top + hub.height / 2;
-  let d = "";
-  $$("#p3src .src").forEach((s, i) => { const r = s.getBoundingClientRect(); const x = PHONE ? r.left - box.left + 14 + i * 0 : r.right - box.left, y = PHONE ? r.bottom - box.top : r.top - box.top + r.height / 2;
-    d += PHONE ? "" : `<path data-k="${i}" d="M${x},${y} C${x + 40},${y} ${hx - 50},${hy} ${hx - hub.width / 2},${hy}"/>`; });
-  const px = pl.left - box.left, py = pl.top - box.top + pl.height / 2;
-  d += PHONE ? `<path data-k="9" d="M${box.width / 2},${hy + 26} L${box.width / 2},${pl.top - box.top}"/>` : `<path data-k="9" d="M${hx + hub.width / 2},${hy} L${px},${py}"/>`;
-  svg.innerHTML = d; $$("#p3wires path").forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.dataset.L = L; });
-}
-function render3(t) {
-  const s = S("s3"), e = s.started ? t - s.t0 : -1;
-  $$("#p3src .src").forEach((el, i) => show(el, ez((e - i * 260) / 400), 14));
-  $$("#p3wires path").forEach(p => { const k = +p.dataset.k, at = k === 9 ? 3600 : 1300 + k * 180; p.style.strokeDashoffset = p.dataset.L * (1 - ez((e - at) / 700)); });
-  show($("#p3hub"), ez((e - 1500) / 400), 0);
-  const hi = clamp(Math.floor((e - 1700) / 380), 0, HUBS.length - 1); $("#p3hubs").textContent = HUBS[hi];
-  $("#p3hub").style.setProperty("--pulse", e > 1700 && e < 4000 ? (Math.sin((e - 1700) / 180) * .5 + .5).toFixed(2) : 0);
-  show($("#p3plan"), ez((e - 3900) / 500), 12);
-  $("#p3items").style.setProperty("--ln", ez((e - 4300) / 800));
-  $$("#p3items .pi").forEach((p, i) => show(p, ez((e - 4400 - i * 300) / 400)));
-  show($("#p3say"), ez((e - 4200) / 500));
-}
-
-// ------------------------------------------------------------------ 4 plans that adapt
-const REC4 = [
-  { q: "Didn't get my workout in today.", a: "That's okay. You've still got 40 minutes tonight. Want to move it there, or leave today and adjust the rest of the week?", ch: ["Move it to tonight", "Adjust the week"] },
-  { q: "I didn't finish the project.", a: "No problem. You have 45 minutes free tomorrow morning. Want me to build that into your plan?", ch: ["Build it into my plan", "Not now"] },
-];
-const LOOP = ["Tell it what matters", "Remembers context", "Plans", "Acts", "Checks in", "Adapts"];
-$("#chips4").innerHTML = REC4.map((r, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${r.q}</button>`).join("");
-$("#p4loop").innerHTML = LOOP.map(l => `<span>${l}</span>`).join("");
-const D4 = { i: 0, t0: null, choice: -1, tc: 0 };
-function sched4() {
-  const r = D4.i, c = D4.choice;
-  if (r === 0) {
-    if (c === 1) return `<div class="lbl">This week · Work out 3×/week</div><div class="week">${["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d, i) => `<div>${d}<i class="${i === 0 ? "d" : i === 2 ? "x" : i === 3 ? "n" : ""}"></i></div>`).join("")}</div>
-      <div class="srow new" style="margin-top:8px"><span class="t">Thursday</span><span class="w">Workout moves here</span><span class="st">Updated</span></div><p class="fine" style="margin-top:6px">Still on track for the week.</p>`;
-    return `<div class="lbl">Today</div><div class="srow ${c >= 0 ? "miss" : ""}"><span class="t">6:00 PM</span><span class="w">Workout — 45 min</span><span class="st">${c >= 0 ? "Missed" : "Planned"}</span></div>
-      ${c === 0 ? `<div class="srow new"><span class="t">Tonight</span><span class="w">Workout — 40 min</span><span class="st">Moved</span></div>` : `<div class="srow"><span class="t">7:15 PM</span><span class="w">Dinner + grocery run</span><span class="st">Planned</span></div>`}`;
-  }
-  return `<div class="lbl">Tomorrow</div>${c === 0 ? `<div class="srow new"><span class="t">Morning</span><span class="w">Project — 45 min</span><span class="st">Added</span></div>` : ""}
-    <div class="srow"><span class="t">Later</span><span class="w">The rest of tomorrow's plan</span><span class="st">Planned</span></div>${c === 1 ? `<p class="fine" style="margin-top:6px">Okay. It stays on your list.</p>` : ""}`;
-}
-function pick4(i) { D4.i = i; D4.t0 = vnow(); D4.choice = -1; build4(); S("s4").started = true; }
-function build4() {
-  $$("#chips4 .chip").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === D4.i)));
-  $("#p4me").textContent = REC4[D4.i].q;
-  $("#p4ch").innerHTML = REC4[D4.i].ch.map((c, k) => `<button class="${k ? "b-line" : "b-dark"}${D4.choice === k ? " sel" : ""}" data-k="${k}">${c}</button>`).join("");
-  $("#p4sched").innerHTML = sched4();
-}
-$("#chips4").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pick4(+b.dataset.i); });
-$("#p4ch").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; D4.choice = +b.dataset.k; D4.tc = vnow(); build4(); });
-function render4(t) {
-  const e = D4.t0 == null ? -1 : t - D4.t0, r = REC4[D4.i];
-  show($("#p4me"), ez(e / 350));
-  const rs = 700, typing = e >= rs && e < rs + 700, chars = Math.floor((e - rs - 700) / 16);
-  const rep = $("#p4reply"); show(rep, ez((e - rs) / 300));
-  rep.innerHTML = e < rs ? "" : typing ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(r.a.slice(0, Math.max(0, chars)));
-  const rEnd = rs + 700 + r.a.length * 16;
-  show($("#p4ch"), ez((e - rEnd - 100) / 350));
-  show($("#p4sched"), ez((e - 200) / 400));
-  const newRow = $("#p4sched .srow.new"); if (newRow) show(newRow, ez((t - D4.tc) / 450), 8);
-  $$("#p4loop span").forEach((s, i) => s.classList.toggle("on", e > 0 && Math.floor(((t / 900) % 6)) === i));
-}
-
 // ------------------------------------------------------------------ 5 it acts
 const D5 = { phase: "proposed", tp: 0 };
 (() => {
@@ -250,20 +176,16 @@ const D6 = { i: 0, ti: 0, manual: false, bT0: null };
 function pick6(i, manual) { D6.i = i; D6.ti = vnow(); if (manual) D6.manual = true; $$("#chips6 .chip").forEach(b => { const on = +b.dataset.i === i; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; }); }
 $("#chips6").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pick6(+b.dataset.i, true); });
 $("#chips6").addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = (D6.i + d + 5) % 5; pick6(i, true); $$("#chips6 .chip")[i].focus(); });
-function render6(t, p) {
+function render6(t) {
   const s = S("s6"), e = s.started ? t - s.t0 : -1;
-  const a = 1 - sm(.4, .5, p), b = sm(.47, .57, p);
-  $("#b6a").style.opacity = a; $("#b6a").style.visibility = a < .01 ? "hidden" : ""; $("#b6b").style.opacity = b; $("#b6b").style.visibility = b < .01 ? "hidden" : "";
-  $("#b6a").style.transform = `translateY(${-(1 - a) * 30}px)`; $("#b6b").style.transform = `translateY(${(1 - b) * 30}px)`;
   show($(".thread .ts"), ez((e - 300) / 400));
   $$("#p6thread .bub").forEach((el, i) => show(el, ez((e - THREAD[i][2]) / 350), 8));
   show($("#p6upd"), ez((e - 7000) / 450), 8);
-  if (b > .5 && D6.bT0 == null) { D6.bT0 = t; pick6(0); }
+  if (e >= 0 && D6.bT0 == null) { D6.bT0 = t; pick6(0); }
   if (D6.bT0 != null && !D6.manual) { const i = Math.floor((t - D6.bT0) / 3600) % 5; if (i !== D6.i) pick6(i); }
   const st = STYLES[D6.i], k = t - D6.ti, n = Math.floor((k - 250) / 22);
   $("#p6style").textContent = st[0] + " style";
   $("#p6q").innerHTML = esc(st[2].slice(0, clamp(n, 0, st[2].length))) + (n < st[2].length ? '<span class="cursorword"></span>' : "");
-  $("#p6body").textContent = st[1];
 }
 
 // ------------------------------------------------------------------ 7 bigger picture
@@ -302,10 +224,9 @@ function frame(t, exact) {
     const k = Math.min(enter, exit);
     $$(".r", s.el).forEach((el, i) => { const kk = s.id === "s1" ? exit : clamp(k * 1.25 - i * .08); el.style.opacity = kk; el.style.transform = kk >= 1 ? "" : `translateY(${(1 - kk) * 24}px)`; });
     const active = y >= s.top - vh * .45 && y < s.top + s.H - vh * .5;
-    if (active && !s.started) { s.started = true; s.t0 = t; if (s.id === "s2" && D2.t0 == null) pick2(D2.i); if (s.id === "s4" && D4.t0 == null) pick4(0); }
+    if (active && !s.started) { s.started = true; s.t0 = t; if (s.id === "s2" && D2.t0 == null) pick2(D2.i); }
   }
-  const s6 = S("s6"), p6 = clamp((y - s6.top) / (s6.H - vh));
-  render2(t); render3(t); render4(t); render5(t); render6(t, p6); render7(t); render8(t);
+    render2(t); render5(t); render6(t); render7(t); render8(t);
   // the hero's phone scrim reads bottom-up; the rest top-down
   $("#scrim").classList.toggle("hero-m", PHONE && y < vh * .6);
   const s9 = S("s9"), k9 = sm(s9.top - vh * .7, s9.top - vh * .1, y);
@@ -319,13 +240,11 @@ function frame(t, exact) {
   const key = camT.toFixed(5) + "|" + th.toFixed(3);
   if (window.SCENE && (exact || key !== lastKey || rt - lastRender > 90)) { window.SCENE.render(camT, th, RM ? 0 : rt); lastRender = rt; lastKey = key; }
 }
-setTimeout(wires3, 300); on(window, "resize", () => setTimeout(wires3, 50));
-if (document.fonts) document.fonts.ready.then(wires3);
 applyTheme(theme);
 if (REC) {
   window.__frame = (t, y) => { VNOW = t; scrollTo(0, y); frame(t, true); };
   window.__layout = () => secs.map(s => ({ id: s.id, top: s.top, H: s.H }));
-  window.__wires = wires3;
+  window.__wires = () => {};
 } else {
   const loop = () => { if (stopped) return; frame(now(), false); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
