@@ -127,7 +127,8 @@ export async function advanceOnboarding(step: number): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function completeOnboarding(): Promise<void> {
+/** Finishes The Ascent. With a question from the First Win (`ask`), it opens the Advisor with it. */
+export async function completeOnboarding(formData?: FormData): Promise<void> {
   const session = await getSessionUser();
   if (!session) redirect("/login");
   const { count } = await session.supabase
@@ -141,5 +142,7 @@ export async function completeOnboarding(): Promise<void> {
     .eq("id", session.userId)
     .is("onboarding_completed_at", null);
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  const ask = formData?.get("ask");
+  const question = typeof ask === "string" ? ask.trim().slice(0, 500) : "";
+  redirect(question ? `/assistant?q=${encodeURIComponent(question)}` : "/dashboard");
 }

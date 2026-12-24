@@ -1,148 +1,155 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { ArrowLeft, ArrowRight, Briefcase, Check, Flame, HeartPulse, Landmark, Sprout, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  Check,
+  Flame,
+  HeartPulse,
+  Landmark,
+  ListChecks,
+  Pencil,
+  RefreshCw,
+  Sparkles,
+  Sprout,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { ActionResult } from "@/lib/actions/result";
 import { saveName, completeOnboarding } from "@/lib/actions/profile";
-import { beginAscent } from "@/lib/actions/ascent";
+import { anotherFirstAction, beginAscent, draftFirstPlan } from "@/lib/actions/ascent";
 import { setTaskStatus } from "@/lib/actions/tasks";
+import { FOCUS_OPTIONS, TIMELINE_OPTIONS, type FirstPlan, type FocusKey, type TimelineKey } from "@/lib/onboarding/first-plan";
+import { formatTime12 } from "@/lib/time";
 import { ArovennaSymbol, Wordmark } from "@/components/logo";
 import { Mountain, MoonRing } from "@/components/brand/mountain";
-import { FormMessage, Input } from "@/components/ui/field";
+import { FormMessage, Input, Textarea } from "@/components/ui/field";
 import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
 
 /*
- * The Ascent: Arovenna's first minute. Welcome → the philosophy (and your
- * name) → what you want more of → your focus → a goal → a timeline → your
- * first move → your plan → your first win → into the app. Only two things
- * are saved along the way, and both are real: your name, then your goal and
- * first move (a priority task today, linked to the goal). The deeper setup
- * (routines, calendar, health, money, check-ins, appearance, the Advisor) is
- * optional and waits on Today.
+ * The Ascent: from intention to action, in about a minute.
+ *   0 Welcome → 1 your name → 2 what you want help with → 3 what you want to
+ *   accomplish (in your own words) and by when → 4 your first action (the
+ *   advisor suggests; accept, change or ask for another) → 5 your starting
+ *   plan, and why → 6 the First Win, where you can ask the advisor straight away.
+ * Only the name and, at "Let's Begin", the plan you accepted are saved, as
+ * real goals, a task, a reminder and advisor notes. Deeper personalization
+ * waits in the app and is never required.
  */
 
-type AreaKey = "health" | "career" | "finances" | "discipline" | "relationships" | "growth";
-interface GoalIdea {
-  title: string;
-  category: string;
-  goal_type: "recurring" | "one_time";
-  target_value: number | null;
-  target_unit: string | null;
-  period: "day" | "week" | "month" | null;
+const FOCUS_ICONS: Record<FocusKey, LucideIcon> = {
+  growth: Sprout,
+  fitness: HeartPulse,
+  career: Briefcase,
+  finances: Landmark,
+  productivity: ListChecks,
+  relationships: Users,
+  habits: Flame,
+  other: Sparkles,
+};
+
+const EXAMPLES: Record<FocusKey, string> = {
+  growth: "I want to read more and keep learning",
+  fitness: "I want to get back into shape",
+  career: "I want to get promoted this year",
+  finances: "I want to save $2,000 for an emergency fund",
+  productivity: "I want to stop feeling behind every day",
+  relationships: "I want more time with my family",
+  habits: "I want to become more disciplined",
+  other: "I want to finally start my side project",
+};
+
+const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function dayList(days: number[]): string {
+  const s = [...new Set(days)].sort().join(",");
+  if (s === "1,2,3,4,5,6,7") return "Every day";
+  if (s === "1,2,3,4,5") return "Weekdays";
+  if (s === "6,7") return "Weekends";
+  return [...new Set(days)].sort().map((d) => DAY_SHORT[d - 1]).join(", ");
 }
 
-const AREAS: { key: AreaKey; label: string; icon: typeof HeartPulse; goals: GoalIdea[]; moves: string[] }[] = [
-  {
-    key: "health",
-    label: "Health",
-    icon: HeartPulse,
-    goals: [
-      { title: "Build a consistent fitness routine", category: "fitness", goal_type: "recurring", target_value: 3, target_unit: "times", period: "week" },
-      { title: "Walk 30 minutes a day", category: "health", goal_type: "recurring", target_value: 30, target_unit: "minutes", period: "day" },
-    ],
-    moves: ["Go to the gym 3 times this week", "Take a 20 minute walk today", "Plan my meals for the week"],
-  },
-  {
-    key: "career",
-    label: "Career",
-    icon: Briefcase,
-    goals: [
-      { title: "Advance my career", category: "career", goal_type: "recurring", target_value: 5, target_unit: "hours", period: "week" },
-      { title: "Finish a portfolio project", category: "career", goal_type: "one_time", target_value: null, target_unit: null, period: null },
-    ],
-    moves: ["Block one hour for deep work", "Update my résumé", "Reach out to one mentor"],
-  },
-  {
-    key: "finances",
-    label: "Finances",
-    icon: Landmark,
-    goals: [
-      { title: "Save $1,000", category: "money", goal_type: "one_time", target_value: 1000, target_unit: "dollars", period: null },
-      { title: "Review my spending every week", category: "money", goal_type: "recurring", target_value: 1, target_unit: "times", period: "week" },
-    ],
-    moves: ["Review last month's spending", "Set up an automatic transfer to savings", "Cancel one subscription I don't use"],
-  },
-  {
-    key: "discipline",
-    label: "Discipline",
-    icon: Flame,
-    goals: [
-      { title: "A daily focus block", category: "personal", goal_type: "recurring", target_value: 30, target_unit: "minutes", period: "day" },
-      { title: "Wake up at the same time", category: "personal", goal_type: "recurring", target_value: 5, target_unit: "times", period: "week" },
-    ],
-    moves: ["Set tomorrow's alarm and lay out what I need", "Put my phone away for one focused hour", "Write tomorrow's three priorities tonight"],
-  },
-  {
-    key: "relationships",
-    label: "Relationships",
-    icon: Users,
-    goals: [{ title: "Quality time with people I care about", category: "relationships", goal_type: "recurring", target_value: 2, target_unit: "times", period: "week" }],
-    moves: ["Call someone I've been meaning to", "Plan a dinner with a friend", "Send a thank-you message"],
-  },
-  {
-    key: "growth",
-    label: "Growth",
-    icon: Sprout,
-    goals: [
-      { title: "Read every day", category: "reading", goal_type: "recurring", target_value: 20, target_unit: "minutes", period: "day" },
-      { title: "Learn a new skill", category: "personal", goal_type: "recurring", target_value: 3, target_unit: "hours", period: "week" },
-    ],
-    moves: ["Read 10 pages tonight", "Pick a course and schedule the first lesson", "Journal for 5 minutes"],
-  },
-];
+function measure(g: FirstPlan["goal"]): string | null {
+  if (!g.target_value) return null;
+  if (g.goal_type === "one_time") return g.target_unit === "dollars" ? `$${g.target_value.toLocaleString("en-US")} target` : `${g.target_value} ${g.target_unit ?? ""}`.trim();
+  return `${g.target_value} ${g.target_unit ?? "times"} a ${g.period ?? "week"}`;
+}
 
-const TIMELINES = [
-  { days: 30 as const, label: "30 days" },
-  { days: 90 as const, label: "90 days" },
-  { days: 365 as const, label: "1 year" },
-];
-
-const STEPS = 9;
+const ASK_EXAMPLES = ["Help me plan my day", "What should I prioritize this week?", "How do I make this goal stick?"];
+const STEPS = 5;
 const noopSubscribe = () => () => {};
 
-export function Ascent({ initialStep, name }: { initialStep: number; name: string }) {
+export function Ascent({ initialStep, name: initialName }: { initialStep: number; name: string }) {
   const [step, setStep] = useState(initialStep);
-  const [areas, setAreas] = useState<AreaKey[]>([]);
-  const [focus, setFocus] = useState<AreaKey | null>(null);
-  const [goal, setGoal] = useState<GoalIdea | null>(null);
-  const [custom, setCustom] = useState("");
-  const [customType, setCustomType] = useState<"recurring" | "one_time">("recurring");
-  const [timeline, setTimeline] = useState<30 | 90 | 365>(90);
-  const [move, setMove] = useState<string | null>(null);
-  const [otherMove, setOtherMove] = useState("");
+  const [name, setName] = useState(initialName);
+  const [focus, setFocus] = useState<FocusKey[]>([]);
+  const [text, setText] = useState("");
+  const [timeline, setTimeline] = useState<TimelineKey>("90d");
+  const [plan, setPlan] = useState<FirstPlan | null>(null);
+  const [seenActions, setSeenActions] = useState<string[]>([]);
+  const [editingAction, setEditingAction] = useState(false);
+  const [goalTitle, setGoalTitle] = useState("");
+  const [action, setAction] = useState("");
+  const [keepHabit, setKeepHabit] = useState(true);
+  const [extras, setExtras] = useState<boolean[]>([]);
   const [saved, setSaved] = useState<{ goalId?: string; taskId?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [ask, setAsk] = useState("");
   const [pending, start] = useTransition();
-  const area = AREAS.find((a) => a.key === focus) ?? null;
-  // Steps 3–7 build on earlier choices; if they're missing, show the step that asks for them.
-  const shown = (step === 3 && !areas.length) || (step >= 4 && step <= 7 && !area) ? 2 : step;
+
+  // Steps 4–5 need a drafted plan; without one (e.g. after a reload) go back to the goal.
+  const shown = step >= 4 && step <= 5 && !plan ? 3 : step;
   const go = (n: number) => {
     setError(null);
     setStep(n);
   };
 
-  const chosenGoal: GoalIdea | null = custom.trim()
-    ? {
-        title: custom.trim(),
-        category: area ? area.goals[0].category : "personal",
-        goal_type: customType,
-        target_value: customType === "recurring" ? 3 : null,
-        target_unit: customType === "recurring" ? "times" : null,
-        period: customType === "recurring" ? "week" : null,
-      }
-    : goal;
-  const firstMove = (move === "__other" ? otherMove : move)?.trim() ?? "";
-
-  const save = () =>
+  const draft = () =>
     start(async () => {
-      if (!chosenGoal) return go(4);
-      const res = await beginAscent({ goal: chosenGoal, timelineDays: timeline, firstStep: firstMove });
+      setError(null);
+      const res = await draftFirstPlan({ focus, text, timeline });
+      if (!res.ok) return setError(res.error);
+      setPlan(res.plan);
+      setGoalTitle(res.plan.goal.title);
+      setAction(res.plan.firstAction.title);
+      setSeenActions([res.plan.firstAction.title]);
+      setExtras(res.plan.alsoGoals.map(() => true));
+      setEditingAction(false);
+      go(4);
+    });
+
+  const another = () =>
+    start(async () => {
+      if (!plan) return;
+      setError(null);
+      const res = await anotherFirstAction({ focus, text, timeline, avoid: seenActions, planFocus: plan.focus, source: plan.source });
+      if (!res.ok) return setError(res.error ?? "Couldn't get another suggestion. Please try again.");
+      setPlan({ ...plan, firstAction: res.action });
+      setAction(res.action.title);
+      setSeenActions([...seenActions, res.action.title].slice(-6));
+      setEditingAction(false);
+    });
+
+  const begin = () =>
+    start(async () => {
+      if (!plan) return go(3);
+      const res = await beginAscent({
+        goal: { ...plan.goal, title: goalTitle.trim() || plan.goal.title },
+        alsoGoals: plan.alsoGoals.filter((_, i) => extras[i]),
+        timeline,
+        firstAction: action.trim(),
+        habit: keepHabit ? plan.habit : null,
+        focus,
+        intention: text,
+        weeklyPriority: plan.weeklyPriority,
+      });
       if (!res.ok) return setError(res.error ?? "Something went wrong. Please try again.");
       setSaved({ goalId: res.goalId, taskId: res.taskId });
+      go(6);
       if (res.error) setError(res.error);
-      go(7);
     });
 
   const markDone = () =>
@@ -152,232 +159,328 @@ export function Ascent({ initialStep, name }: { initialStep: number; name: strin
       if (res.ok) setDone(true);
     });
 
+  const firstName = name.trim().split(/\s+/)[0] ?? "";
 
   return (
     <div className="ascent relative flex min-h-dvh flex-col overflow-hidden">
-      <Mountain className="pointer-events-none absolute inset-x-0 bottom-0 h-[46vh] w-full" altitude={null} trail={false} id="ascent" moon={shown === 0 || step === 3} />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46vh] bg-gradient-to-b from-background via-transparent to-transparent" />
-
+      <Mountain className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] w-full opacity-70" altitude={null} trail={false} id="ascent" moon={shown === 0} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-gradient-to-b from-background via-background/40 to-transparent" />
       <header className="relative z-10 flex h-16 items-center justify-between px-5 sm:px-8">
-        {step > 0 && step < 7 ? (
-          <button type="button" onClick={() => go(step === 4 && areas.length === 1 ? 2 : step - 1)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] text-muted hover:text-foreground">
+        {shown > 0 && shown < 6 ? (
+          <button type="button" onClick={() => go(shown - 1)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] text-muted hover:text-foreground">
             <ArrowLeft className="size-4" aria-hidden /> Back
           </button>
         ) : (
-          <span />
+          <span className="w-14" />
         )}
-        {step > 0 ? <Wordmark className="h-[10px] text-muted" /> : <span />}
+        {shown > 0 ? <Wordmark className="h-[10px] text-muted" /> : <span />}
         <span className="w-14" />
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-10">
+      <main className={cn("relative z-10 mx-auto flex w-full flex-1 flex-col px-6 pb-10", shown === 2 || shown === 5 || shown === 6 ? "max-w-xl" : "max-w-md")}>
         <div key={shown} className="ascent-step flex flex-1 flex-col">
           {shown === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <MoonRing className="size-44">
+              <MoonRing className="size-40">
                 <ArovennaSymbol className="size-24 text-gold" />
               </MoonRing>
-              <h1 className="sr-only">{brand.name}</h1>
-              <Wordmark className="mt-8 h-[18px] text-foreground" />
-              <p className="type-display mt-4 text-[22px] italic text-gold-ink">{brand.appTagline}</p>
-              <p className="mt-6 max-w-[30ch] text-[15px] text-muted">Your personal operating system for goals, habits, plans and progress.</p>
-              <Primary onClick={() => go(1)} className="mt-10">
-                Begin the ascent
+              <p className="mt-7 text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">The Ascent · From intention to action</p>
+              <h1 className="type-display mt-4 text-[38px] leading-[1.05] sm:text-[44px]">Let&apos;s get your life moving in the right direction.</h1>
+              <p className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-muted">
+                {brand.name} helps you bring your goals, responsibilities and routines together, so you can spend less time figuring everything out and more time actually doing it.
+              </p>
+              <div className="mt-7 flex max-w-sm items-start gap-3 rounded-tile border border-line bg-surface/70 p-4 text-left backdrop-blur">
+                <span className="brand-mark size-9 shrink-0" aria-hidden>
+                  <ArovennaSymbol className="brand-mark-symbol" />
+                </span>
+                <p className="text-[14px] leading-relaxed">
+                  I&apos;m your advisor. I&apos;ll learn what you&apos;re working toward and the life around it, then help you plan, follow through and adjust.
+                </p>
+              </div>
+              <Primary onClick={() => go(1)} className="mt-9">
+                Get Started
               </Primary>
+              <p className="mt-3 text-[13px] text-muted">About a minute. You can personalize more later.</p>
             </div>
           ) : null}
 
-          {shown === 1 ? <NameStep name={name} onDone={() => go(2)} /> : null}
+          {shown === 1 ? (
+            <NameStep
+              name={name}
+              onDone={(n) => {
+                setName(n);
+                go(2);
+              }}
+            />
+          ) : null}
 
           {shown === 2 ? (
-            <Step title="What do you want more of in your life?" subtitle="Choose any that matter right now.">
-              <ul className="grid grid-cols-2 gap-3">
-                {AREAS.map((a) => {
-                  const on = areas.includes(a.key);
+            <Step title={firstName ? `What do you want help with most right now, ${firstName}?` : "What do you want help with most right now?"} subtitle="Choose any that matter. This sets your first priorities.">
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {FOCUS_OPTIONS.map((f) => {
+                  const on = focus.includes(f.key);
+                  const Icon = FOCUS_ICONS[f.key];
                   return (
-                    <li key={a.key}>
+                    <li key={f.key}>
                       <button
                         type="button"
                         aria-pressed={on}
-                        onClick={() => setAreas(on ? areas.filter((x) => x !== a.key) : [...areas, a.key])}
-                        className={cn("ascent-choice flex h-24 w-full flex-col items-center justify-center gap-2 rounded-tile text-[14px] font-medium", on && "ascent-choice-on")}
+                        onClick={() => setFocus(on ? focus.filter((x) => x !== f.key) : [...focus, f.key])}
+                        className={cn("ascent-choice flex min-h-14 w-full items-center gap-3 rounded-tile px-4 text-left text-[14px] font-medium", on && "ascent-choice-on")}
                       >
-                        <a.icon className="size-6" strokeWidth={1.6} aria-hidden />
-                        {a.label}
+                        <Icon className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
+                        <span className="flex-1">{f.label}</span>
+                        {on ? <Check className="size-4 shrink-0" strokeWidth={2.5} aria-hidden /> : null}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              <Primary
-                className="mt-auto"
-                disabled={!areas.length}
-                onClick={() => {
-                  if (areas.length === 1) {
-                    setFocus(areas[0]);
-                    go(4);
-                  } else go(3);
-                }}
-              >
+              <Primary className="mt-auto" disabled={!focus.length} onClick={() => go(3)}>
                 Continue
               </Primary>
             </Step>
           ) : null}
 
           {shown === 3 ? (
-            <Step title="The Climb" subtitle="Growth isn't linear. It's a series of choices and consistent action toward something greater. Where will you start?">
-              <ul className="flex flex-col gap-2.5">
-                {AREAS.filter((a) => areas.includes(a.key)).map((a) => (
-                  <li key={a.key}>
-                    <button type="button" aria-pressed={focus === a.key} onClick={() => setFocus(a.key)} className={cn("ascent-choice flex min-h-14 w-full items-center gap-3 rounded-tile px-4 text-left text-[15px] font-medium", focus === a.key && "ascent-choice-on")}>
-                      <a.icon className="size-5" strokeWidth={1.6} aria-hidden />
-                      {a.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <Primary className="mt-auto" disabled={!focus} onClick={() => go(4)}>
-                This is my focus
-              </Primary>
-            </Step>
-          ) : null}
-
-          {shown === 4 && area ? (
-            <Step title="Let's set a goal." subtitle="Choose a goal that moves you forward, or write your own.">
-              <ul className="flex flex-col gap-2.5">
-                {area.goals.map((g) => (
-                  <li key={g.title}>
-                    <button
-                      type="button"
-                      aria-pressed={!custom.trim() && goal?.title === g.title}
-                      onClick={() => {
-                        setGoal(g);
-                        setCustom("");
-                      }}
-                      className={cn("ascent-choice flex min-h-14 w-full items-center gap-3 rounded-tile px-4 text-left text-[15px] font-medium", !custom.trim() && goal?.title === g.title && "ascent-choice-on")}
-                    >
-                      <area.icon className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
-                      <span className="flex-1">{g.title}</span>
-                      {g.target_value ? (
-                        <span className="text-[12px] text-muted">
-                          {g.target_value} {g.target_unit}/{g.period}
-                        </span>
-                      ) : null}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4">
-                <label htmlFor="custom-goal" className="mb-1.5 block text-[13px] text-muted">
-                  Or in your own words
-                </label>
-                <Input id="custom-goal" value={custom} maxLength={120} onChange={(e) => setCustom(e.target.value)} placeholder="e.g. Run a half marathon" />
-                {custom.trim() ? (
-                  <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Kind of goal">
-                    {(["recurring", "one_time"] as const).map((t) => (
-                      <button key={t} type="button" role="radio" aria-checked={customType === t} onClick={() => setCustomType(t)} className={cn("ascent-choice h-10 flex-1 rounded-full text-[13px] font-medium", customType === t && "ascent-choice-on")}>
-                        {t === "recurring" ? "A habit (3× a week)" : "Something to finish"}
+            <Step title="What would you like to accomplish?" subtitle="Say it the way you'd say it to a friend. I'll turn it into something measurable.">
+              <label htmlFor="intention" className="sr-only">
+                What you&apos;d like to accomplish
+              </label>
+              <Textarea
+                id="intention"
+                value={text}
+                maxLength={600}
+                rows={3}
+                autoFocus
+                onChange={(e) => setText(e.target.value)}
+                placeholder="e.g. I want to get in better shape, become more disciplined and start saving money."
+                className="text-[16px]"
+              />
+              {!text.trim() ? (
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Examples">
+                  {(focus.length ? focus : (["fitness", "finances", "habits"] as FocusKey[])).slice(0, 3).map((f) => (
+                    <li key={f}>
+                      <button type="button" onClick={() => setText(EXAMPLES[f])} className="ascent-choice rounded-full px-3 py-1.5 text-[13px]">
+                        {EXAMPLES[f]}
                       </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-              <Primary className="mt-auto" disabled={!chosenGoal} onClick={() => go(5)}>
-                Continue
-              </Primary>
-            </Step>
-          ) : null}
-
-          {shown === 5 && chosenGoal ? (
-            <Step title="Set your timeline." subtitle={`How long are you giving “${chosenGoal.title}”?`}>
-              <div className="flex gap-2" role="radiogroup" aria-label="Timeline">
-                {TIMELINES.map((t) => (
-                  <button key={t.days} type="button" role="radio" aria-checked={timeline === t.days} onClick={() => setTimeline(t.days)} className={cn("ascent-choice h-12 flex-1 rounded-full text-[14px] font-semibold", timeline === t.days && "ascent-choice-on")}>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p className="mb-2 mt-7 text-[13px] font-medium text-muted" id="timeline-label">
+                By when?
+              </p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="timeline-label">
+                {TIMELINE_OPTIONS.map((t) => (
+                  <button key={t.key} type="button" role="radio" aria-checked={timeline === t.key} onClick={() => setTimeline(t.key)} className={cn("ascent-choice h-10 rounded-full px-4 text-[13px] font-medium", timeline === t.key && "ascent-choice-on")}>
                     {t.label}
                   </button>
                 ))}
               </div>
-              <p className="mt-4 text-[14px] text-muted">
-                {timeline === 30 ? "A focused sprint: enough to prove it to yourself." : timeline === 90 ? "Ninety days is long enough for a habit to take root." : "A year to make it part of who you are."}
-              </p>
-              <Primary className="mt-auto" onClick={() => go(6)}>
-                Continue
-              </Primary>
-            </Step>
-          ) : null}
-
-          {shown === 6 && area ? (
-            <Step title="Your first move." subtitle="What's one action you can take this week? It goes on today's plan.">
-              <ul className="flex flex-col gap-2.5">
-                {[...area.moves, "__other"].map((m) => (
-                  <li key={m}>
-                    <button type="button" aria-pressed={move === m} onClick={() => setMove(m)} className={cn("ascent-choice flex min-h-14 w-full items-center gap-3 rounded-tile px-4 text-left text-[15px] font-medium", move === m && "ascent-choice-on")}>
-                      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[6px] border", move === m ? "border-transparent bg-accent text-accent-foreground" : "border-line")}>
-                        {move === m ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : null}
-                      </span>
-                      {m === "__other" ? "Something else…" : m}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {move === "__other" ? <Input className="mt-3" aria-label="Your first move" value={otherMove} maxLength={200} autoFocus onChange={(e) => setOtherMove(e.target.value)} placeholder="e.g. Sign up for a 5K" /> : null}
               <FormMessage>{error}</FormMessage>
-              <Primary className="mt-auto" disabled={!firstMove || pending} onClick={save}>
-                {pending ? "Saving your plan…" : "Make it my plan"}
+              <Primary className="mt-auto" disabled={text.trim().length < 3 || pending} onClick={draft}>
+                {pending ? (
+                  <>
+                    <span className="ascent-thinking" aria-hidden /> Thinking it through…
+                  </>
+                ) : (
+                  <>
+                    Continue <ArrowRight className="size-4" aria-hidden />
+                  </>
+                )}
               </Primary>
             </Step>
           ) : null}
 
-          {shown === 7 && chosenGoal ? (
-            <Step title="Your plan is ready.">
-              <div className="mb-6 flex justify-center">
-                <MoonRing className="size-36">
-                  <ArovennaSymbol className="size-16 text-gold" />
-                </MoonRing>
+          {shown === 4 && plan ? (
+            <Step title="Your first action." subtitle="The best plans start with something you can actually do this week.">
+              <Advisor>
+                <p>
+                  I&apos;ve framed your goal as <strong className="font-semibold">{plan.goal.title}</strong>
+                  {measure(plan.goal) ? <span className="text-muted"> ({measure(plan.goal)})</span> : null}. Let&apos;s start with something manageable:
+                </p>
+              </Advisor>
+              <div className="mt-4 rounded-tile border border-gold/50 bg-surface p-4 shadow-card" aria-live="polite">
+                {editingAction ? (
+                  <>
+                    <label htmlFor="first-action" className="mb-1.5 block text-[13px] text-muted">
+                      Your first action
+                    </label>
+                    <Input id="first-action" value={action} maxLength={200} autoFocus onChange={(e) => setAction(e.target.value)} />
+                  </>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                    </span>
+                    <div>
+                      <p className="text-[16px] font-semibold leading-snug">{action}</p>
+                      {plan.firstAction.minutes && action === plan.firstAction.title ? <p className="mt-1 text-[13px] text-muted">About {plan.firstAction.minutes} minutes · added to today as a priority</p> : <p className="mt-1 text-[13px] text-muted">Added to today as a priority</p>}
+                    </div>
+                  </div>
+                )}
               </div>
-              <ul className="flex flex-col gap-3 text-[15px]">
-                <Summary label="Goal" value={chosenGoal.title} />
-                <Summary label="Timeline" value={TIMELINES.find((t) => t.days === timeline)!.label} />
-                <Summary label="First move" value={firstMove} note="On today's plan, marked as a priority" />
-                <Summary label="Focus" value={area?.label ?? ""} />
-              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={another} disabled={pending} className="ascent-choice inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium disabled:opacity-50">
+                  <RefreshCw className={cn("size-3.5", pending && "animate-spin")} aria-hidden /> Suggest another
+                </button>
+                <button type="button" onClick={() => setEditingAction(!editingAction)} className="ascent-choice inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium">
+                  <Pencil className="size-3.5" aria-hidden /> {editingAction ? "Done editing" : "Change it"}
+                </button>
+              </div>
               <FormMessage>{error}</FormMessage>
-              <Primary className="mt-auto" onClick={() => go(8)}>
-                Continue
+              <Primary className="mt-auto" disabled={!action.trim() || pending} onClick={() => go(5)}>
+                Accept <ArrowRight className="size-4" aria-hidden />
               </Primary>
             </Step>
           ) : null}
 
-          {shown === 8 ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <span className="celebrate-bloom flex size-28 items-center justify-center rounded-full shadow-[0_0_60px_-10px_var(--gold)] ring-1 ring-gold">
-                <svg viewBox="0 0 24 24" className="celebrate-check size-12 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
-                </svg>
-              </span>
-              <h1 className="type-display mt-8 text-[44px] leading-none">First Win!</h1>
-              <p className="mt-4 max-w-[30ch] text-[16px] text-muted">
-                {done ? "You've already taken your first step. That's the climb begun." : "You chose your direction and committed to a first move. That's how every climb begins."}
-              </p>
-              {saved?.taskId && !done ? (
-                <button type="button" onClick={markDone} disabled={pending} className="mt-5 text-[14px] font-medium text-gold-ink underline decoration-gold/50 underline-offset-4 hover:decoration-current">
-                  {pending ? "Saving…" : "I've already done it"}
-                </button>
+          {shown === 5 && plan ? (
+            <Step title="Your starting plan." subtitle="Here's where we begin. You can change any of it later.">
+              <div className="flex flex-col gap-3">
+                <PlanCard label="Primary goal">
+                  <Input aria-label="Primary goal" value={goalTitle} maxLength={120} onChange={(e) => setGoalTitle(e.target.value)} className="h-11 border-transparent bg-transparent px-0 text-[17px] font-semibold shadow-none focus:border-line" />
+                  <p className="text-[13px] text-muted">
+                    {[measure(plan.goal), TIMELINE_OPTIONS.find((t) => t.key === timeline)?.label].filter(Boolean).join(" · ")}
+                  </p>
+                  <ol className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3">
+                    {plan.milestones.map((m, i) => (
+                      <li key={m} className="flex items-start gap-2.5 text-[14px]">
+                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-gold/60 text-[11px] font-semibold text-gold-ink">{i + 1}</span>
+                        {m}
+                      </li>
+                    ))}
+                  </ol>
+                </PlanCard>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <PlanCard label="First action">
+                    <p className="text-[15px] font-semibold leading-snug">{action}</p>
+                    <p className="mt-1 text-[13px] text-muted">On today&apos;s plan</p>
+                  </PlanCard>
+                  <PlanCard label="Routine">
+                    <p className={cn("text-[15px] font-semibold leading-snug", !keepHabit && "text-muted line-through")}>{plan.habit.title}</p>
+                    <p className="mt-1 text-[13px] text-muted">
+                      {dayList(plan.habit.days)} at {formatTime12(plan.habit.time)}, on your Today page
+                    </p>
+                    <label className="mt-2 inline-flex min-h-8 items-center gap-2 text-[13px]">
+                      <input type="checkbox" checked={keepHabit} onChange={(e) => setKeepHabit(e.target.checked)} className="size-4 accent-[var(--accent)]" /> Add this routine
+                    </label>
+                  </PlanCard>
+                </div>
+                <PlanCard label="This week's priority">
+                  <p className="text-[15px] leading-snug">{plan.weeklyPriority}</p>
+                </PlanCard>
+                {plan.alsoGoals.length ? (
+                  <PlanCard label="Also on your mind">
+                    <ul className="flex flex-col gap-1">
+                      {plan.alsoGoals.map((g, i) => (
+                        <li key={g.title}>
+                          <label className="flex min-h-9 items-center gap-2.5 text-[14px]">
+                            <input type="checkbox" checked={extras[i] ?? false} onChange={(e) => setExtras(extras.map((x, j) => (j === i ? e.target.checked : x)))} className="size-4 accent-[var(--accent)]" />
+                            <span className="flex-1">{g.title}</span>
+                            {measure(g) ? <span className="text-[12px] text-muted">{measure(g)}</span> : null}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </PlanCard>
+                ) : null}
+                <Advisor>
+                  <p className="font-semibold">Why this plan</p>
+                  <p className="mt-1 text-muted">{plan.why}</p>
+                  <p className="mt-3 font-semibold">How I&apos;ll help</p>
+                  <ul className="mt-1 flex flex-col gap-1 text-muted">
+                    {plan.support.map((s) => (
+                      <li key={s} className="flex gap-2">
+                        <span className="mt-2 size-1 shrink-0 rounded-full bg-gold" aria-hidden />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </Advisor>
+              </div>
+              <FormMessage>{error}</FormMessage>
+              <Primary className="mt-6" disabled={pending || !action.trim()} onClick={begin}>
+                {pending ? "Setting up your plan…" : "Let's Begin"}
+              </Primary>
+            </Step>
+          ) : null}
+
+          {shown === 6 ? (
+            <div className="flex flex-1 flex-col pt-4">
+              <div className="flex items-center gap-3">
+                <span className="celebrate-bloom flex size-14 shrink-0 items-center justify-center rounded-full shadow-[0_0_40px_-10px_var(--gold)] ring-1 ring-gold">
+                  <svg viewBox="0 0 24 24" className="celebrate-check size-7 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
+                  </svg>
+                </span>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">Your first win</p>
+              </div>
+              <h1 className="type-display mt-5 text-[38px] leading-[1.05]">{firstName ? `Welcome, ${firstName}.` : "Welcome."}</h1>
+              <Advisor className="mt-5">
+                <p>We&apos;ve established where you want to go. Now let&apos;s work on getting there.</p>
+                <p className="mt-2">I&apos;ll help you organize your time, keep track of your progress and adjust when life doesn&apos;t go according to plan.</p>
+              </Advisor>
+
+              {plan ? (
+                <div className="mt-4 rounded-tile border border-line bg-surface p-4 shadow-card">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted">Your goal</p>
+                  <p className="mt-1 text-[16px] font-semibold">{goalTitle.trim() || plan.goal.title}</p>
+                  <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
+                    <button
+                      type="button"
+                      onClick={markDone}
+                      disabled={!saved?.taskId || done || pending}
+                      aria-pressed={done}
+                      aria-label={done ? "First action done" : "Mark your first action done"}
+                      className={cn("flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors", done ? "border-transparent bg-accent text-accent-foreground" : "border-line hover:border-gold")}
+                    >
+                      {done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : null}
+                    </button>
+                    <div>
+                      <p className={cn("text-[15px] font-medium", done && "text-muted line-through")}>{action}</p>
+                      <p className="text-[12px] text-muted">{done ? "Done. That's the climb begun." : "Today's first action. Already done it? Check it off."}</p>
+                    </div>
+                  </div>
+                </div>
               ) : null}
-              <form action={completeOnboarding} className="mt-10 w-full">
-                <Primary type="submit" className="w-full">
-                  Enter {brand.name} <ArrowRight className="size-4" aria-hidden />
+              <FormMessage>{error}</FormMessage>
+
+              <form action={completeOnboarding} className="mt-6">
+                <label htmlFor="first-ask" className="mb-2 block text-[13px] font-medium text-muted">
+                  Ask your advisor anything
+                </label>
+                <div className="flex gap-2">
+                  <Input id="first-ask" name="ask" value={ask} maxLength={500} onChange={(e) => setAsk(e.target.value)} placeholder="e.g. Help me plan my day" className="h-12" />
+                  <button type="submit" disabled={!ask.trim()} aria-label="Ask" className="ascent-orb flex size-12 shrink-0 items-center justify-center rounded-full disabled:opacity-40">
+                    <ArrowRight className="size-5" aria-hidden />
+                  </button>
+                </div>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {ASK_EXAMPLES.map((q) => (
+                    <li key={q}>
+                      <button type="button" onClick={() => setAsk(q)} className="ascent-choice rounded-full px-3 py-1.5 text-[13px]">
+                        {q}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </form>
+              <form action={completeOnboarding} className="mt-auto pt-8">
+                <Primary type="submit" className="mt-0">
+                  Go to my home <ArrowRight className="size-4" aria-hidden />
                 </Primary>
               </form>
-              <p className="mt-4 text-[13px] text-muted">Next: an optional 2–10 minute setup, whenever you like.</p>
+              <p className="mt-3 text-center text-[13px] text-muted">Routines, calendar, health, finances and check-ins can be set up anytime.</p>
             </div>
           ) : null}
         </div>
 
-        {step > 0 && step < 8 ? (
-          <ol className="mt-8 flex justify-center gap-1.5" aria-label={`Step ${step} of ${STEPS - 1}`}>
-            {Array.from({ length: STEPS - 1 }, (_, i) => (
-              <li key={i} className={cn("h-1.5 rounded-full transition-all duration-(--dur-3)", i + 1 === step ? "w-6 bg-gold" : i + 1 < step ? "w-1.5 bg-gold/60" : "w-1.5 bg-line")} />
+        {shown > 0 && shown < 6 ? (
+          <ol className="mt-8 flex justify-center gap-1.5" aria-label={`Step ${shown} of ${STEPS}`}>
+            {Array.from({ length: STEPS }, (_, i) => (
+              <li key={i} className={cn("h-1.5 rounded-full transition-all duration-(--dur-3)", i + 1 === shown ? "w-6 bg-gold" : i + 1 < shown ? "w-1.5 bg-gold/60" : "w-1.5 bg-line")} />
             ))}
           </ol>
         ) : null}
@@ -389,24 +492,30 @@ export function Ascent({ initialStep, name }: { initialStep: number; name: strin
 function Step({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-1 flex-col pt-6">
-      <h1 className="type-display text-[36px] leading-[1.05]">{title}</h1>
+      <h1 className="type-display text-[34px] leading-[1.06]">{title}</h1>
       {subtitle ? <p className="mt-3 text-[15px] leading-relaxed text-muted">{subtitle}</p> : null}
       <div className="mt-7 flex flex-1 flex-col">{children}</div>
     </section>
   );
 }
 
-function Summary({ label, value, note }: { label: string; value: string; note?: string }) {
+function Advisor({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-        <Check className="size-3" strokeWidth={3} aria-hidden />
+    <div className={cn("flex items-start gap-3 rounded-tile border border-line bg-surface/80 p-4 text-[14px] leading-relaxed backdrop-blur", className)}>
+      <span className="brand-mark size-8 shrink-0" aria-hidden>
+        <ArovennaSymbol className="brand-mark-symbol" />
       </span>
-      <span>
-        <span className="font-semibold">{label}:</span> {value}
-        {note ? <span className="block text-[13px] text-muted">{note}</span> : null}
-      </span>
-    </li>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+function PlanCard({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-tile border border-line bg-surface p-4 shadow-card">
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink">{label}</h2>
+      <div className="mt-1.5">{children}</div>
+    </section>
   );
 }
 
@@ -423,33 +532,38 @@ function Primary({ className, ...props }: React.ComponentProps<"button">) {
   );
 }
 
-function NameStep({ name, onDone }: { name: string; onDone: () => void }) {
+function NameStep({ name, onDone }: { name: string; onDone: (name: string) => void }) {
   const [state, action, pending] = useActionState<ActionResult, FormData>(saveName, { ok: false });
+  const [value, setValue] = useState(name);
   const tz = useSyncExternalStore(noopSubscribe, () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? "", () => "");
   const handled = useRef<ActionResult | null>(null);
   useEffect(() => {
     if (state.ok && handled.current !== state) {
       handled.current = state;
-      onDone();
+      onDone(value);
     }
-  }, [state, onDone]);
+  }, [state, onDone, value]);
   return (
     <form action={action} className="flex flex-1 flex-col pt-6" noValidate>
-      <h1 className="type-display text-[40px] leading-[1.04]">
-        Your next chapter
-        <br />
-        starts here.
-      </h1>
-      <p className="mt-3 text-[15px] text-muted">First, what should we call you?</p>
+      <h1 className="type-display text-[38px] leading-[1.05]">First, what should I call you?</h1>
+      <p className="mt-3 text-[15px] text-muted">So your advisor knows who it&apos;s talking to.</p>
       <input type="hidden" name="onboarding" value="1" />
       <input type="hidden" name="timezone" value={tz} />
-      <Input className="mt-7 h-14 text-[17px]" name="display_name" aria-label="Your name" defaultValue={name} autoComplete="given-name" autoFocus maxLength={80} placeholder="First name or nickname" />
+      <Input
+        className="mt-7 h-14 text-[17px]"
+        name="display_name"
+        aria-label="Your name"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        autoComplete="given-name"
+        autoFocus
+        maxLength={80}
+        placeholder="First name or nickname"
+      />
       <FormMessage>{state.ok ? null : (state.fieldErrors?.display_name ?? state.error)}</FormMessage>
-      <div className="mt-auto flex justify-center">
-        <button type="submit" disabled={pending} aria-label="Continue" className="ascent-orb mt-10 flex size-20 items-center justify-center rounded-full disabled:opacity-50">
-          <ArrowRight className="size-6" aria-hidden />
-        </button>
-      </div>
+      <Primary type="submit" disabled={pending || !value.trim()} className="mt-auto">
+        {pending ? "Saving…" : "Continue"}
+      </Primary>
     </form>
   );
 }

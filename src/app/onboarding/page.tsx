@@ -12,7 +12,7 @@ export const metadata: Metadata = { ...appInstallMetadata, title: "The Ascent" }
 
 /**
  * First run: The Ascent. Someone who already named themselves resumes at
- * "what do you want more of"; someone who already has a goal (e.g. from the
+ * "what do you want help with"; someone who already has a goal (e.g. from the
  * previous onboarding) only needs to step in.
  */
 export default async function OnboardingPage() {
@@ -22,7 +22,7 @@ export default async function OnboardingPage() {
   if (profile.onboarding_completed_at) redirect("/dashboard");
   const goals = await getGoals(supabase, userId, ["active", "paused"]);
   const { theme, appearance } = resolvePersonalization(profile);
-  const initialStep = goals.length ? 8 : profile.display_name ? 2 : 0;
+  const initialStep = goals.length ? 6 : profile.display_name ? 2 : 0;
 
   return (
     <div data-theme={theme} data-mode={appearance} className="min-h-dvh bg-background text-foreground">
