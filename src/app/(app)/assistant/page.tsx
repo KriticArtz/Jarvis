@@ -11,7 +11,7 @@ import { activeConversationToday } from "@/lib/assistant/active";
 import { localDate, zonedParts } from "@/lib/time";
 import { Chat } from "@/components/assistant/chat";
 import type { ConversationSummary } from "@/components/assistant/history-sheet";
-import { PERSONALITY_OPTIONS, resolvePersonalization } from "@/lib/personalization";
+import { LEGACY_PERSONALITY_OPTIONS, PERSONALITY_OPTIONS, resolvePersonalization } from "@/lib/personalization";
 
 export const metadata: Metadata = { title: "Advisor" };
 
@@ -35,7 +35,7 @@ export default async function AssistantPage({ searchParams }: PageProps<"/assist
   const prompt = typeof params.q === "string" ? params.q.trim().slice(0, 4000) || null : null;
   const focusTaskId = typeof params.task === "string" && uuid.safeParse(params.task).success ? params.task : null;
   const { personality } = resolvePersonalization(profile);
-  const personalityTitle = PERSONALITY_OPTIONS.find((p) => p.value === personality)?.title ?? "";
+  const personalityTitle = [...PERSONALITY_OPTIONS, ...LEGACY_PERSONALITY_OPTIONS].find((p) => p.value === personality)?.title ?? "";
   const tz = profile.timezone || "UTC";
 
   // Opening the Assistant resumes today's conversation (see activeConversationToday).

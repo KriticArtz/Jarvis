@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import {
   ASSISTANT_NAME_MAX,
   ASSISTANT_NAME_SUGGESTIONS,
+  LEGACY_PERSONALITY_OPTIONS,
   PERSONALITY_OPTIONS,
   assistantNameSchema,
   type Personality,
@@ -115,7 +116,7 @@ export function AssistantIdentityForm({
         <legend className="mb-1 text-[15px] font-medium">Personality</legend>
         <p className="mb-3 text-[13px] text-muted">How {preview.success ? preview.data : "your assistant"} talks to you. It never changes what&apos;s true or safe.</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          {PERSONALITY_OPTIONS.map((p) => (
+          {[...PERSONALITY_OPTIONS, ...LEGACY_PERSONALITY_OPTIONS.filter((l) => l.value === initialPersonality)].map((p) => (
             <label key={p.value} className="group cursor-pointer">
               <input
                 type="radio"

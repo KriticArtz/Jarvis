@@ -22,7 +22,7 @@ const FEATURES = [
   {
     icon: MessageCircle,
     title: "Ask the advisor",
-    body: `Try “${EXHAUSTED}” It answers from Alex's schedule, sleep, commitments and goals.`,
+    body: `Try “${EXHAUSTED}” It answers from Alex's schedule, sleep, commitments and goals. Switch its style (Balanced, Structured or Challenging) in Settings.`,
     href: `/assistant?q=${encodeURIComponent(EXHAUSTED)}`,
     cta: "Ask it",
     mode: "Live AI, sample life",

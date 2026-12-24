@@ -7,6 +7,7 @@ import {
   DEFAULT_THEME,
   PERSONALITIES,
   PERSONALITY_OPTIONS,
+  LEGACY_PERSONALITY_OPTIONS,
   THEMES,
   THEME_OPTIONS,
   appearanceSchema,
@@ -49,9 +50,10 @@ describe("assistant name validation", () => {
 });
 
 describe("personality and theme values", () => {
-  it("offers exactly the five personalities, each with a description", () => {
+  it("offers the three advisor styles and keeps the older two valid", () => {
     expect([...PERSONALITIES]).toEqual(["supportive", "direct", "motivational", "tough_love", "professional"]);
-    expect(PERSONALITY_OPTIONS.map((p) => p.value)).toEqual([...PERSONALITIES]);
+    expect(PERSONALITY_OPTIONS.map((p) => p.title)).toEqual(["Balanced", "Structured", "Challenging"]);
+    expect([...PERSONALITY_OPTIONS, ...LEGACY_PERSONALITY_OPTIONS].map((p) => p.value).sort()).toEqual([...PERSONALITIES].sort());
     for (const p of PERSONALITY_OPTIONS) expect(p.body.length).toBeGreaterThan(10);
   });
 
