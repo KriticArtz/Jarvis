@@ -32,10 +32,28 @@ describe("computeClimb", () => {
     expect(c.streak).toBe(3);
   });
 
-  it("breaks the streak on a missed day", () => {
-    const c = computeClimb([today, addDays(today, -1), addDays(today, -3)], today);
-    expect(c.streak).toBe(2);
-    expect(c.activeDays).toBe(3);
+  it("keeps the streak through one rest day a week, without counting it", () => {
+    // 2026-03-11 is a Wednesday: Mon, Tue, (rest Wed), Thu, Fri.
+    const fri = "2026-03-13";
+    const c = computeClimb(["2026-03-09", "2026-03-10", "2026-03-12", fri], fri);
+    expect(c.streak).toBe(4);
+    expect(c.restDays).toEqual(["2026-03-11"]);
+    expect(c.activeDays).toBe(4);
+  });
+
+  it("breaks the streak on a second missed day in the same week", () => {
+    const fri = "2026-03-13";
+    const c = computeClimb(["2026-03-09", fri], fri);
+    expect(c.streak).toBe(1);
+    expect(c.restDays).toEqual([]);
+  });
+
+  it("allows one rest day in each week", () => {
+    // Sun 3/8 rest (week of 3/2), Wed 3/11 rest (week of 3/9).
+    const fri = "2026-03-13";
+    const c = computeClimb(["2026-03-06", "2026-03-07", "2026-03-09", "2026-03-10", "2026-03-12", fri], fri);
+    expect(c.streak).toBe(6);
+    expect(c.restDays).toEqual(["2026-03-11", "2026-03-08"]);
   });
 
   it("ignores duplicate dates", () => {

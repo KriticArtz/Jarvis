@@ -100,6 +100,9 @@ const beginSchema = z.object({
   alsoGoals: z.array(planGoalSchema).max(2),
   timeline: z.enum(TIMELINE_KEYS),
   firstAction: z.string().trim().min(1, "Choose or write your first action.").max(200),
+  /** When they'll do it today (an implementation intention); null for "any time". */
+  firstActionTime: timeHHMM.nullable().optional(),
+  firstActionMinutes: z.number().int().min(5).max(240).nullable().optional(),
   habit: z.object({ title: z.string().trim().min(1).max(120), days: z.array(z.number().int().min(1).max(7)).min(1).max(7), time: timeHHMM }).nullable(),
   focus: z.array(z.enum(FOCUS_KEYS)).max(FOCUS_KEYS.length),
   intention: z.string().trim().max(600),
@@ -144,7 +147,15 @@ export async function beginAscent(input: BeginInput): Promise<ActionResult & { g
 
   const { data: task, error: taskError } = await supabase
     .from("tasks")
-    .insert({ user_id: userId, goal_id: goalId, title: p.firstAction, task_date: today, is_priority: true })
+    .insert({
+      user_id: userId,
+      goal_id: goalId,
+      title: p.firstAction,
+      task_date: today,
+      is_priority: true,
+      scheduled_start: p.firstActionTime ?? null,
+      duration_minutes: p.firstActionTime ? (p.firstActionMinutes ?? 30) : (p.firstActionMinutes ?? null),
+    })
     .select("id")
     .single();
 

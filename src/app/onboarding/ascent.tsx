@@ -81,6 +81,13 @@ function measure(g: FirstPlan["goal"]): string | null {
 const ASK_EXAMPLES = ["Help me plan my day", "What should I prioritize this week?", "How do I make this goal stick?"];
 const noopSubscribe = () => () => {};
 
+const WHEN = [
+  { label: "Morning", time: "08:00" },
+  { label: "Midday", time: "12:30" },
+  { label: "Evening", time: "18:30" },
+  { label: "Any time", time: null },
+] as const;
+
 export function Ascent({ initialStep, name: initialName }: { initialStep: number; name: string }) {
   const [step, setStep] = useState(initialStep);
   const [name, setName] = useState(initialName);
@@ -99,6 +106,8 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
   const [done, setDone] = useState(false);
   const [ask, setAsk] = useState("");
   const [pending, start] = useTransition();
+  // When they'll do the first action (deciding when makes it far likelier to happen).
+  const [when, setWhen] = useState<string | null>(null);
   // How long the climb took, shown at the summit (from Get Started).
   const startedAt = useRef<number | null>(null);
   const [took, setTook] = useState<number | null>(null);
@@ -144,6 +153,8 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
         alsoGoals: plan.alsoGoals.filter((_, i) => extras[i]),
         timeline,
         firstAction: action.trim(),
+        firstActionTime: when,
+        firstActionMinutes: action === plan.firstAction.title ? plan.firstAction.minutes : null,
         habit: keepHabit ? plan.habit : null,
         focus,
         intention: text,
@@ -340,6 +351,23 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                   <Pencil className="size-3.5" aria-hidden /> {editingAction ? "Done editing" : "Change it"}
                 </button>
               </div>
+              <fieldset className="mt-6">
+                <legend className="text-[14px] font-medium">When will you do it today?</legend>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {WHEN.map((w) => (
+                    <button
+                      key={w.label}
+                      type="button"
+                      aria-pressed={when === w.time}
+                      onClick={() => setWhen(w.time)}
+                      className={cn("ascent-choice inline-flex h-10 items-center rounded-full px-4 text-[13px] font-medium", when === w.time && "ascent-choice-on")}
+                    >
+                      {w.label}
+                      {w.time ? <span className="ml-1.5 text-muted">{formatTime12(w.time)}</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
               <FormMessage>{error}</FormMessage>
               <Primary className="mt-auto" disabled={!action.trim() || pending} onClick={() => go(5)}>
                 Accept <ArrowRight className="size-4" aria-hidden />
@@ -367,7 +395,7 @@ export function Ascent({ initialStep, name: initialName }: { initialStep: number
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <PlanCard label="First action">
                     <p className="text-[15px] font-semibold leading-snug">{action}</p>
-                    <p className="mt-1 text-[13px] text-muted">On today&apos;s plan</p>
+                    <p className="mt-1 text-[13px] text-muted">{when ? `Today at ${formatTime12(when)}` : "On today's plan"}</p>
                   </PlanCard>
                   <PlanCard label="Routine">
                     <p className={cn("text-[15px] font-semibold leading-snug", !keepHabit && "text-muted line-through")}>{plan.habit.title}</p>

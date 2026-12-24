@@ -1,5 +1,5 @@
 import type { DB } from "@/lib/data/db";
-import { addDays } from "@/lib/time";
+import { addDays, weekStart } from "@/lib/time";
 
 /**
  * The climb: Arovenna's mountain, driven only by what the user has actually
@@ -38,8 +38,14 @@ export interface Climb {
   /** Active days still needed to reach the next stage; null at the summit. */
   toNext: number | null;
   nextName: string | null;
-  /** Consecutive active days ending today (or yesterday, if today has nothing yet). */
+  /**
+   * Active days in the current run, ending today (or yesterday, if today has
+   * nothing yet). One missed day per week (Monday to Sunday) is a rest day
+   * and doesn't break the run; it isn't counted as active either.
+   */
   streak: number;
+  /** Rest days the current streak used, newest first. */
+  restDays: string[];
   /** True when today already has activity. */
   activeToday: boolean;
 }
@@ -59,11 +65,23 @@ export function computeClimb(activeDates: Iterable<string>, today: string): Clim
 
   const activeToday = dates.has(today);
   let streak = 0;
+  let oldestActive: string | null = null;
+  const restDays: string[] = [];
+  const restWeeks = new Set<string>();
   let cursor = activeToday ? today : addDays(today, -1);
-  while (dates.has(cursor) && streak < STREAK_LOOKBACK_DAYS) {
-    streak++;
-    cursor = addDays(cursor, -1);
+  for (let i = 0; i < STREAK_LOOKBACK_DAYS; i++, cursor = addDays(cursor, -1)) {
+    if (dates.has(cursor)) {
+      streak++;
+      oldestActive = cursor;
+      continue;
+    }
+    const week = weekStart(cursor);
+    if (restWeeks.has(week)) break;
+    restWeeks.add(week);
+    restDays.push(cursor);
   }
+  // A rest day only counts between active days.
+  const rests = oldestActive ? restDays.filter((d) => d > oldestActive!) : [];
 
   const s = STAGES[stage];
   return {
@@ -76,6 +94,7 @@ export function computeClimb(activeDates: Iterable<string>, today: string): Clim
     toNext: next ? next.min - activeDays : null,
     nextName: next ? next.name : null,
     streak,
+    restDays: rests,
     activeToday,
   };
 }

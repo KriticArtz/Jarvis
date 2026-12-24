@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useOptimistic, useTransition } from "react";
+import { useActionState, useEffect, useOptimistic, useTransition } from "react";
+import { useTodayClimb } from "@/components/home/today-climb";
 import Link from "next/link";
 import { BellRing, Check, ChevronRight, Plus } from "lucide-react";
 import { setTaskStatus } from "@/lib/actions/tasks";
@@ -32,14 +33,22 @@ export function TodaysFocus({ tasks, limit = 4 }: { tasks: FocusTask[]; limit?: 
   const toast = useToast();
   const shown = items.slice(0, limit);
   const more = items.length - shown.length;
+  // On Home, today's climb (ring, mountain, wins) follows this list.
+  const climb = useTodayClimb();
+  const counted = items.filter((t) => t.status !== "skipped");
+  const doneCount = counted.filter((t) => t.status === "done").length;
+  useEffect(() => {
+    climb?.report(doneCount, counted.length);
+  }, [climb, doneCount, counted.length]);
 
   const toggle = (t: FocusTask) =>
     start(async () => {
       const status = t.status === "done" ? "pending" : "done";
       apply({ id: t.id, status });
+      if (status === "done") climb?.win();
       const res = await setTaskStatus(t.id, status);
       if (!res.ok) toast({ title: "Couldn't update that task", description: "Nothing was changed.", tone: "danger" });
-      else if (status === "done") toast({ title: `Done: ${t.title}`, tone: "success" });
+      else if (status === "done" && !climb) toast({ title: `Done: ${t.title}`, tone: "success" });
     });
 
   if (!items.length) {

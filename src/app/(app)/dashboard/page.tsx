@@ -21,27 +21,27 @@ import { loadFitnessSummary } from "@/lib/integrations/fitness/store";
 import { combineDays, loadHealthEntries } from "@/lib/health/entries";
 import { buildMoneyContext } from "@/lib/money/ai-context";
 import { loadMoneyBase } from "@/lib/money/data";
-import { loadClimb } from "@/lib/progress/climb";
+import { loadActiveDates, loadClimb } from "@/lib/progress/climb";
 import { getConnections } from "@/lib/integrations/connections";
 import { loadReminders, remindersOn } from "@/lib/reminders";
 import { PlanSheetProvider } from "@/components/today/plan-sheet";
 import { PlanButton, RecommendationCard } from "@/components/today/recommendation";
 import { CheckInPrompt } from "@/components/today/check-in-prompt";
 import { AccountabilityStatus } from "@/components/today/overview";
-import { StreakChip } from "@/components/brand/climb";
+import { StageTrack } from "@/components/brand/climb";
 import { TodaysFocus, TodaysReminders, type FocusTask } from "@/components/today/focus";
 import { SetupChecklist, type SetupItem } from "@/components/today/setup-checklist";
 import { AddTaskForm } from "@/components/dashboard/add-task-form";
 import { AreaCard } from "@/components/home/area-card";
 import { AskAdvisor } from "@/components/home/ask-advisor";
 import { HealthQuickLog } from "@/components/home/health-quick-log";
+import { StreakMilestone, TodayClimbProvider, TodayRing, WeekRidge, type WeekDay } from "@/components/home/today-climb";
 import { BankPreview, CalendarPreview, DevicePreview, SimulatedFinanceMini } from "@/components/home/coming-soon";
 import { sampleRecurring, sampleTransactions } from "@/lib/demo/sample-money";
 import { budgetStatus } from "@/lib/money/summary";
 import { categoryLabel } from "@/lib/money/categories";
 import { money as usd } from "@/lib/money/format";
 import { Everything, catalogStatus, type EverythingGroup } from "@/components/home/everything";
-import { Mountain } from "@/components/brand/mountain";
 import { integrationCatalog } from "@/lib/integrations/catalog";
 import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { Presence } from "@/components/ui/presence";
@@ -72,7 +72,7 @@ export default async function HomePage() {
   const nowMinutes = localMinutesNow(tz);
   const monday = weekStart(today);
 
-  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, weekTasks, routines, climb, connections, reminders, entries, moneyBase] = await Promise.all([
+  const [tasks, goals, progress, checkIns, plan, prefs, activity, calendar, accepted, calendarState, fitness, weekTasks, routines, climb, activeDates, connections, reminders, entries, moneyBase] = await Promise.all([
     getTasksForDate(supabase, userId, today),
     getGoals(supabase, userId, ["active"]),
     getProgressSince(supabase, userId, [monthStart(today), monday, addDays(today, -1)].sort()[0]),
@@ -87,6 +87,7 @@ export default async function HomePage() {
     getTasksBetween(supabase, userId, monday, addDays(monday, 6)),
     getCommitments(supabase, userId),
     loadClimb(supabase, userId, today),
+    loadActiveDates(supabase, userId, addDays(today, -14)).catch(() => [] as string[]),
     getConnections(supabase, userId),
     loadReminders(supabase, userId).catch(() => []),
     loadHealthEntries(supabase, userId, addDays(today, -(HEALTH_DAYS - 1))).catch(() => []),
@@ -256,6 +257,22 @@ export default async function HomePage() {
     .filter((e) => e.date === today)
     .map((e) => (e.kind === "sleep" ? "sleep" : e.kind === "recovery" ? "energy" : "move"));
 
+  // This week as seven camps; a fresh start on Mondays, the 1st, or after a few quiet days.
+  const activeSet = new Set(activeDates);
+  // Days before they started aren't "missed".
+  const startedOn = profile.onboarding_completed_at ? localDate(tz, new Date(profile.onboarding_completed_at)) : null;
+  const weekDays: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    const label = ["M", "T", "W", "T", "F", "S", "S"][i];
+    const state: WeekDay["state"] =
+      date > today ? "future" : activeSet.has(date) ? "active" : date === today ? "today" : startedOn && date < startedOn ? "future" : climb.restDays.includes(date) ? "rest" : "missed";
+    return { date, label, state };
+  });
+  const restUsed = climb.restDays.some((d) => d >= monday);
+  const lastActive = [...activeSet].filter((d) => d < today).sort().at(-1) ?? null;
+  const quiet = !climb.activeToday && lastActive != null && lastActive <= addDays(today, -3);
+  const freshStart = dow === 1 ? "A new week" : today.endsWith("-01") ? "A new month" : quiet ? "A fresh start" : null;
+
   const prompts = ["Am I on track with my goals?", "What should I prioritize this week?", money ? "How much can I realistically save this month?" : "I'm struggling to stay consistent"];
   const justArrived = profile.onboarding_completed_at ? withinADay(profile.onboarding_completed_at) : false;
 
@@ -292,7 +309,6 @@ export default async function HomePage() {
           <div className="flex items-center justify-between gap-3">
             <p className="type-eyebrow">{formatLongDate(today)}</p>
             <div className="flex items-center gap-2">
-              <StreakChip streak={climb.streak} />
               <PlanButton replan={plan?.status === "accepted"} />
             </div>
           </div>
@@ -302,6 +318,44 @@ export default async function HomePage() {
           </h1>
           <p className="mt-3 max-w-[52ch] text-[17px] leading-snug text-muted sm:text-[19px]">{line}</p>
         </header>
+
+
+        <div className="flex min-w-0 flex-col gap-5 sm:gap-6 xl:col-start-1 xl:row-start-2">
+          <StreakMilestone streak={climb.streak} activeToday={climb.activeToday} />
+          {freshStart ? (
+            <Link
+              href={`/assistant?q=${encodeURIComponent("Help me choose this week's one focus")}`}
+              className="group flex items-center justify-between gap-4 rounded-[24px] border border-gold/40 bg-[color-mix(in_oklab,var(--gold)_8%,var(--surface-raised))] p-4 transition-colors hover:border-gold/70 sm:p-5"
+            >
+              <span>
+                <span className="block text-[12px] font-semibold uppercase tracking-[0.18em] text-gold-ink">{freshStart}</span>
+                <span className="type-display mt-0.5 block text-[22px] leading-tight">What&apos;s the one thing for this week?</span>
+              </span>
+              <ArrowUpRight className="size-5 shrink-0 text-gold-ink transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          ) : null}
+          <TodayClimbProvider initialDone={doneToday} initialTotal={counted.length}>
+            <section aria-labelledby="focus-title" className="flex flex-col gap-4 rounded-panel bg-surface-raised p-4 shadow-card sm:p-5">
+              <h2 id="focus-title" className="sr-only">
+                Today&apos;s climb
+              </h2>
+              <TodayRing part={part} />
+              <div className="px-1">
+                <WeekRidge days={weekDays} streak={climb.streak} restUsed={restUsed} />
+              </div>
+              <div className="border-t border-hairline px-1 pt-2">
+                <TodaysFocus tasks={focus} />
+                <TodaysReminders reminders={remindersOn(reminders, dow)} nowMinutes={nowMinutes} />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-1 pt-3">
+                <AddTaskForm goals={goals.map((g) => ({ id: g.id, title: g.title }))} />
+                <Link href="/plan" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-muted hover:text-foreground">
+                  Your whole day <ArrowUpRight className="size-3.5" aria-hidden />
+                </Link>
+              </div>
+            </section>
+          </TodayClimbProvider>
+        </div>
 
         <aside aria-label={assistantName} className="console flex flex-col gap-5 rounded-[28px] p-5 sm:p-7 xl:sticky xl:top-8 xl:col-start-2 xl:row-span-3 xl:row-start-1">
           <div className="flex items-center gap-3.5">
@@ -327,23 +381,6 @@ export default async function HomePage() {
           </div>
         </aside>
 
-        <section aria-labelledby="focus-title" className="paper flex flex-col rounded-panel p-5 sm:p-6 xl:col-start-1 xl:row-start-2">
-          <div className="mb-2 flex items-baseline justify-between gap-3">
-            <h2 id="focus-title" className="type-display text-[26px] leading-tight">
-              What matters today
-            </h2>
-            <span className="type-num text-[13px] text-muted">{counted.length ? `${doneToday} of ${counted.length} complete` : "Nothing yet"}</span>
-          </div>
-          <TodaysFocus tasks={focus} />
-          <TodaysReminders reminders={remindersOn(reminders, dow)} nowMinutes={nowMinutes} />
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-3">
-            <AddTaskForm goals={goals.map((g) => ({ id: g.id, title: g.title }))} />
-            <Link href="/plan" className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-muted hover:text-foreground">
-              Your whole day <ArrowUpRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
-        </section>
-
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 xl:col-start-1 xl:row-start-3">
           {areas.map((a) => (
             <AreaCard key={a.key} area={a}>
@@ -352,13 +389,28 @@ export default async function HomePage() {
               {a.key === "health" && !isDemo && !(fitness?.sources.length) ? <DevicePreview /> : null}
               {a.key === "finances" && !banksConnected && !isDemo ? <BankPreview status={bankStatus} /> : null}
               {a.key === "finances" && simulated ? <SimulatedFinanceMini {...simulated} /> : null}
-              {a.key === "progress" ? <Mountain altitude={climb.altitude} id="home-climb" className="relative z-0 mt-4 h-28 w-full overflow-hidden rounded-2xl" label={`${climb.stageName}: ${climb.activeDays} active days`} /> : null}
+              {a.key === "progress" ? <StageTrack stage={climb.stage} className="relative z-10 mt-5" /> : null}
             </AreaCard>
           ))}
         </div>
 
         <div className="xl:col-start-1">
-          <Everything groups={everything} isDemo={isDemo} />
+          <details className="group">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-panel border border-hairline px-5 text-[14px] font-medium hover:border-gold/50 [&::-webkit-details-marker]:hidden">
+              <span>
+                Everything in Arovenna{" "}
+                <span className="font-normal text-muted">
+                  · {everything.flatMap((g) => g.items).filter((i) => i.status === "ready" || i.status === "connected").length} ready now, {everything.flatMap((g) => g.items).filter((i) => i.status === "coming_soon").length} coming
+                </span>
+              </span>
+              <span className="text-muted transition-transform group-open:rotate-180" aria-hidden>
+                ⌄
+              </span>
+            </summary>
+            <div className="mt-4">
+              <Everything groups={everything} isDemo={isDemo} />
+            </div>
+          </details>
         </div>
 
         {isDemo ? null : (
