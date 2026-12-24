@@ -46,7 +46,8 @@ describe.each(Object.entries(PAGES))("policy page %s", (href, Page) => {
     expect(isPublicPath(href)).toBe(true);
     const markup = html(Page);
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(text(Page)).toContain(`Last updated: ${brand.legal.lastUpdated}`);
+    const date = href === "/privacy" ? brand.legal.privacyLastUpdated : brand.legal.lastUpdated;
+    expect(text(Page)).toContain(`Last updated: ${date}`);
   });
 
   it("has no placeholders or drafting notes", () => {

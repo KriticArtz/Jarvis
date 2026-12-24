@@ -1,0 +1,219 @@
+/* Early-access form. Two tones that follow the landing page's appearance:
+   dark = emerald night, light = ivory morning. */
+.root {
+  --ea-ink: #ece6d6;
+  --ea-muted: rgba(236, 230, 214, 0.7);
+  --ea-gold: #d8be80;
+  --ea-gold-ink: #10201a;
+  --ea-field: rgba(9, 22, 17, 0.55);
+  --ea-line: rgba(216, 190, 128, 0.32);
+  --ea-focus: #e7cf94;
+  --ea-error: #f3b4a2;
+  color: var(--ea-ink);
+  font-family: var(--font-sans), "Geist", system-ui, sans-serif;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.root[data-tone="light"] {
+  --ea-ink: #17271f;
+  --ea-muted: rgba(23, 39, 31, 0.68);
+  /* Forest-green button on ivory: champagne is too light for white text here. */
+  --ea-gold: #1f4d3a;
+  --ea-gold-ink: #f6f1e6;
+  --ea-field: rgba(255, 252, 244, 0.9);
+  --ea-line: rgba(23, 60, 45, 0.22);
+  --ea-focus: #1f5a42;
+  --ea-error: #a3402a;
+}
+
+.intro {
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.75rem;
+}
+
+.body {
+  margin: 0;
+  color: var(--ea-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--ea-muted);
+}
+
+.optional {
+  opacity: 0.75;
+}
+
+.field input {
+  height: 3rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ea-line);
+  background: var(--ea-field);
+  color: var(--ea-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: var(--ea-muted);
+  opacity: 0.6;
+}
+
+.field input:focus-visible {
+  outline: none;
+  border-color: var(--ea-focus);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ea-focus) 28%, transparent);
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+  align-items: start;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ea-ink);
+  cursor: pointer;
+}
+
+.consent input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.12rem;
+  accent-color: var(--ea-gold);
+}
+
+.consent input:focus-visible {
+  outline: 2px solid var(--ea-focus);
+  outline-offset: 2px;
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.turnstile:empty {
+  display: none;
+}
+
+.submit {
+  height: 3.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ea-gold);
+  color: var(--ea-gold-ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--ea-focus);
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.error {
+  min-height: 1.3em;
+  margin: -0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ea-error);
+}
+
+.fineprint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ea-muted);
+}
+
+.fineprint a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.success {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--ea-line);
+  background: var(--ea-field);
+  animation: ea-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.success p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.successIcon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: var(--ea-gold);
+  color: var(--ea-gold-ink);
+}
+
+@keyframes ea-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success {
+    animation: none;
+  }
+}
