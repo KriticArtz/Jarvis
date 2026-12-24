@@ -27,7 +27,7 @@ Every variable is documented in [`.env.example`](.env.example).
 | `NEXT_PUBLIC_APP_URL` | recommended | Your site origin (`http://localhost:3000` locally) | yes |
 | `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) | for SMS | Supabase → API keys (secret) | **never** |
 | `OPENAI_API_KEY` | for AI | platform.openai.com → API keys | **never** |
-| `OPENAI_MODEL` | no (default `gpt-5-mini`) | any Responses API model with JSON-schema output | no |
+| `OPENAI_MODEL` | no (default `gpt-6-luna`; retired `gpt-5*` values are upgraded automatically) | any Responses API model with JSON-schema output | no |
 | `SMS_MODE` | no (default `test`) | `test` / `live` / `disabled` | no |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | for live SMS | Twilio Console → Account Info | **never** |
 | `TWILIO_PHONE_NUMBER` (alias `TWILIO_FROM_NUMBER`) or `TWILIO_MESSAGING_SERVICE_SID` | for live SMS | Twilio Console → Phone Numbers / Messaging | no |

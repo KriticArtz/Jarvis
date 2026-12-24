@@ -51,12 +51,36 @@ export function testBaseURL(value: string | undefined, vercelEnv: string | undef
   }
 }
 
+/**
+ * Small, low-cost default. gpt-5-mini was shut down by OpenAI on 2026-12-11
+ * (replacement list: https://developers.openai.com/api/docs/deprecations).
+ * Override with OPENAI_MODEL, e.g. "gpt-6.1-terra" for a larger model.
+ */
+export const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
+
+/**
+ * Models OpenAI has shut down, with the cheap replacement used instead, so an
+ * old OPENAI_MODEL value (e.g. copied from .env.example) can't silently turn
+ * every AI feature off.
+ */
+const RETIRED_MODELS: Record<string, string> = {
+  "gpt-5": "gpt-6-luna",
+  "gpt-5-mini": "gpt-6-luna",
+  "gpt-5-nano": "gpt-6-luna",
+};
+
+export function currentModel(model: string): string {
+  const m = model.trim().toLowerCase();
+  const base = m.replace(/-\d{4}-\d{2}-\d{2}$/, "");
+  return RETIRED_MODELS[base] ?? model.trim();
+}
+
 export function openAIConfig(): { apiKey: string; model: string; baseURL: string } | null {
   const apiKey = read("OPENAI_API_KEY");
   if (!apiKey) return null;
   return {
     apiKey,
-    model: read("OPENAI_MODEL") ?? "gpt-5-mini",
+    model: currentModel(read("OPENAI_MODEL") ?? DEFAULT_OPENAI_MODEL),
     baseURL: testBaseURL(read("OPENAI_BASE_URL"), read("VERCEL_ENV")) ?? OPENAI_DEFAULT_BASE_URL,
   };
 }

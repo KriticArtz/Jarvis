@@ -5,6 +5,9 @@ describe("responseParams", () => {
   it("adds reasoning headroom for reasoning models", () => {
     expect(isReasoningModel("gpt-5-mini")).toBe(true);
     expect(isReasoningModel("o4-mini")).toBe(true);
+    expect(isReasoningModel("gpt-6-luna")).toBe(true);
+    expect(isReasoningModel("gpt-6.1-terra")).toBe(true);
+    expect(responseParams("gpt-6-luna", 300)).toEqual({ max_output_tokens: 4300, reasoning: { effort: "low" } });
     expect(responseParams("gpt-5-mini", 300)).toEqual({ max_output_tokens: 4300, reasoning: { effort: "low" } });
   });
 
