@@ -44,6 +44,8 @@ export const brand = {
     governingLaw: null as string | null,
     minimumAge: 13,
     lastUpdated: "October 18, 2026",
+    /** The Privacy Policy changed on its own (early-access list section). */
+    privacyLastUpdated: "December 24, 2026",
   },
 } as const;
 

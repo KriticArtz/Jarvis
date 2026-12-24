@@ -23,7 +23,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-[32px] font-bold leading-tight sm:text-[36px]">Privacy Policy</h1>
-      <p className="text-muted">Last updated: {legal.lastUpdated}</p>
+      <p className="text-muted">Last updated: {legal.privacyLastUpdated}</p>
 
       <p>
         This policy explains what information {brand.name} collects when you use the {brand.name} website, web app, companion mobile app,
