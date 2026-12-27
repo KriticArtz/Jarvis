@@ -7,8 +7,12 @@ import * as THREE from "three";
 export async function startScene(canvas, assets) {
 
 const PHONE = matchMedia("(max-width: 700px)").matches;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !PHONE, powerPreference: "high-performance" });
-renderer.setPixelRatio(window.__REC ? 1 : Math.min(devicePixelRatio, PHONE ? 1.5 : 1.75));
+// The landscape sits behind softened, veiled interface, so it is drawn at a modest resolution: at most 1.5x on
+// desktop and 1.25x on phones, and lower still (down to 0.75x) on a device that can't keep up, measured live.
+// High-density screens skip multisampling, which costs the most there and shows the least.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !PHONE && devicePixelRatio < 1.5, powerPreference: "high-performance" });
+const MAX_PR = window.__REC ? 1 : Math.min(devicePixelRatio, PHONE ? 1.25 : 1.5), MIN_PR = Math.min(MAX_PR, .75);
+let pr = MAX_PR; renderer.setPixelRatio(pr);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new THREE.Scene();
@@ -196,8 +200,8 @@ function terrainMesh(half, res, drop, mask) {
     if (mask && Math.max(Math.abs(x), Math.abs(z)) < NEAR.half - 60) y -= drop; p.setY(i, y); }
   g.computeVertexNormals(); bakeAO(g); return new THREE.Mesh(g, terrainMaterial());
 }
-const nearMesh = terrainMesh(NEAR.half, PHONE ? 420 : 620, 0, false); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
-const farMesh = terrainMesh(FAR.half, PHONE ? 220 : 300, 30, true); scene.add(farMesh);
+const nearMesh = terrainMesh(NEAR.half, PHONE ? 320 : 480, 0, false); nearMesh.castShadow = nearMesh.receiveShadow = true; scene.add(nearMesh);
+const farMesh = terrainMesh(FAR.half, PHONE ? 160 : 220, 30, true); scene.add(farMesh);
 
 // a horizon of further ranges, so the land never simply ends
 function ring(radius, amp, base, seed, fogK) {
@@ -294,6 +298,7 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
 // cloud decks: valley fog, a broken mid deck the camera rises through, the sea of cloud at the summit
+const decks = []; // a deck with no cloud showing is not drawn at all
 function deck(y, scale, cov, key) {
   const m = new THREE.ShaderMaterial({ uniforms: { ...U, uA: { value: 0 }, uCov: { value: cov }, uSc: { value: scale } }, transparent: true, depthWrite: false,
     vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -309,7 +314,7 @@ function deck(y, scale, cov, key) {
       c = mix(c, skyCol(d), 1.-exp(-dist/12000.));
       gl_FragColor = vec4(c + grain(), a); }` });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2), m); mesh.position.y = y; scene.add(mesh);
-  U[key] = m.uniforms.uA;
+  U[key] = m.uniforms.uA; decks.push([mesh, m.uniforms.uA]);
 }
 deck(120, 600, .47, "uMistA");
 deck(820, 1300, .52, "uMidA");
@@ -418,7 +423,23 @@ function place(t, th) {
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); buildPath(); }
 window.addEventListener("resize", resize); resize();
 renderer.shadowMap.needsUpdate = true;
-window.SCENE = { render(t, theme, timeMs) { U.uTime.value = timeMs / 1000; place(t, theme); renderer.render(scene, camera); }, height, SUMMIT_Y, camera };
+// frame-time governor: while frames come back to back, a slow average steps the resolution down; a long run of
+// fast frames lets it climb back, at most once every few seconds
+let avg = 16, lastAt = 0, fastSince = 0, lastChange = 0;
+function govern() {
+  if (window.__REC) return;
+  const t = performance.now(), dt = t - lastAt; lastAt = t;
+  if (dt > 100) return; // first frame after a pause
+  avg += (dt - avg) * .08;
+  if (avg > 24 && pr > MIN_PR && t - lastChange > 700) { pr = Math.max(MIN_PR, pr - .15); renderer.setPixelRatio(pr); resize(); lastChange = t; avg = 16; fastSince = t; }
+  else if (avg < 15 && pr < MAX_PR) { if (t - fastSince > 4000 && t - lastChange > 4000) { pr = Math.min(MAX_PR, pr + .1); renderer.setPixelRatio(pr); resize(); lastChange = t; fastSince = t; } }
+  else fastSince = t;
+}
+window.SCENE = { render(t, theme, timeMs) {
+  U.uTime.value = timeMs / 1000; place(t, theme);
+  for (const [mesh, a] of decks) mesh.visible = a.value > .004;
+  renderer.render(scene, camera); govern();
+}, height, SUMMIT_Y, camera };
 return () => {
   window.removeEventListener("resize", resize); window.SCENE = null;
   scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
