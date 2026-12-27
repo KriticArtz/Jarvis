@@ -26,7 +26,12 @@ const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.query
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const ez = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-function show(el, k, dy = 10) { if (!el) return; el.style.opacity = k; el.style.transform = k >= 1 ? "" : `translateY(${(1 - k) * dy}px)`; }
+function show(el, k, dy = 10) {
+  if (!el) return; k = Math.round(k * 1000) / 1000; if (el.__k === k) return; el.__k = k;
+  el.style.opacity = k; el.style.transform = k >= 1 ? "" : `translateY(${(1 - k) * dy}px)`;
+}
+const setHTML = (el, h) => { if (el.__h !== h) { el.__h = h; el.innerHTML = h; } };
+const setText = (el, h) => { if (el.__h !== h) { el.__h = h; el.textContent = h; } };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // ------------------------------------------------------------------ appearance (dark / light), smoothly blended
@@ -41,7 +46,9 @@ const PAL = { // name: [dark, light]; 3 numbers = rgb triplet var, 4 = rgba colo
 };
 let theme = (() => { try { return localStorage.getItem("landing-appearance") === "light" ? 1 : 0; } catch { return 0; } })(), themeFrom = theme, themeTo = theme, themeT0 = -1e9;
 function themeValue(t) { return RM ? themeTo : themeFrom + (themeTo - themeFrom) * ez((t - themeT0) / 900); }
+let appliedTheme = -1;
 function applyTheme(k) {
+  if (k === appliedTheme) return; appliedTheme = k;
   const r = root.style;
   for (const [n, [a, b]] of Object.entries(PAL)) {
     const v = a.map((x, i) => x + (b[i] - x) * k);
@@ -57,7 +64,7 @@ $("#theme").addEventListener("click", () => {
 });
 
 // ------------------------------------------------------------------ sections and scroll
-const secs = $$(".sec").map(el => ({ el, h: +el.dataset.h, T: el.dataset.t.split(",").map(Number), id: el.id, started: false, t0: 0 }));
+const secs = $$(".sec").map(el => ({ el, stage: $(".stage", el), rs: $$(".r", el), h: +el.dataset.h, T: el.dataset.t.split(",").map(Number), id: el.id, started: false, t0: 0, near: true, hidden: false }));
 function layout() {
   const vh = innerHeight; let y = 0;
   for (const s of secs) { s.el.style.height = (s.h * vh / 100) + "px"; s.top = y; s.H = s.h * vh / 100; y += s.H; }
@@ -81,31 +88,30 @@ const SCRIPTS = [
   { chip: "Get back into shape", message: "I want to get back into shape.",
     ctx: [["calendar", "c-work", "Work", "9:00 – 5:30"], ["calendar", "c-free", "Free", "5:45 – 10:00 PM"], ["goal", "g-fit", "Work out 3×/week", "1 of 3", .33], ["goal", "g-garage", "Clear out the garage", "20%", .2], ["goal", "g-save", "Save $2,000 by June", "45%", .45], ["task", "t-1", "Grocery run", "Today"], ["energy", "e-sleep", "Slept 7h 30m", "Good energy"]],
     steps: [["g-fit", "Checking your goals"], ["c-free", "Finding time that fits"], ["t-1", "Working around your to-dos"], ["e-sleep", "Checking your energy"]],
-    reply: "Let's keep it realistic. You're free after work, so a 45-minute workout at 6 — that's #2 of the 3 you wanted this week. Dinner after, and the rest of the night is yours.",
+    reply: "You're free after work, so a 45-minute workout at 6. That's #2 of 3 this week, and the night is still yours.",
     plan: [["6:00 PM", "Workout — 45 min", "Workout #2 of 3 this week"], ["7:15 PM", "Dinner + grocery run", "On your list for today"], ["8:00 PM", "Free time", "Rest counts too"]],
-    foot: "I'll check in at 5:45 to make sure it's still on." },
+    foot: "I'll check in at 5:45." },
   { chip: "Busy day tomorrow", message: "I've got a busy day tomorrow. Help me figure it out.",
     ctx: [["calendar", "c-work", "Meetings", "9:00 – 2:00"], ["calendar", "c-free", "Open", "2:30 – 5:00"], ["goal", "g-fit", "Work out 3×/week", "1 of 3", .33], ["goal", "g-garage", "Clear out the garage", "20%", .2], ["goal", "g-save", "Save $2,000 by June", "45%", .45], ["task", "t-1", "Send the proposal", "Due tomorrow"], ["energy", "e-sleep", "Slept 6h 05m", "A bit short"]],
     steps: [["c-work", "Checking tomorrow's calendar"], ["t-1", "Looking at what's due"], ["c-free", "Finding focus time"], ["e-sleep", "Factoring in your sleep"]],
-    reply: "Your morning is back-to-back until 2. I'd send the proposal in the 2:30 gap while it's quiet, leave by 5:15 for pickup, and keep tonight light — you're running short on sleep.",
+    reply: "Meetings until 2. Send the proposal in the 2:30 gap, leave by 5:15 for pickup, and get to bed early.",
     plan: [["2:30 PM", "Finish + send the proposal", "Due tomorrow"], ["5:15 PM", "Leave for school pickup", "Pickup at 5:30"], ["10:00 PM", "Lights out", "Only 6 hours last night"]],
-    foot: "Your workout moves to Thursday — you're still on track for the week." },
+    foot: "Your workout moves to Thursday." },
   { chip: "Putting something off", message: "I've been putting this project off all week.",
     ctx: [["calendar", "c-work", "Tonight", "Free after 7:00"], ["calendar", "c-free", "Saturday", "Open until 1:00"], ["goal", "g-fit", "Work out 3×/week", "2 of 3", .67], ["goal", "g-garage", "Clear out the garage", "20%", .2], ["goal", "g-save", "Save $2,000 by June", "45%", .45], ["task", "t-1", "Donation drop-off", "Sunday"], ["energy", "e-sleep", "Slept 7h 10m", "Okay energy"]],
     steps: [["g-garage", "Looking at the project"], ["c-work", "Checking tonight"], ["c-free", "Checking the weekend"], ["t-1", "Finding a finish line"]],
-    reply: "No judgment — big projects are easy to avoid. Let's make it small: 30 minutes tonight, just the shelves by the door. Saturday morning takes the rest, and Sunday's drop-off is the finish line.",
+    reply: "Let's make it small: 30 minutes tonight, just the shelves. Saturday morning takes the rest.",
     plan: [["7:30 PM", "Garage: just the shelves — 30 min", "Start small"], ["Sat 10:00 AM", "Garage: the rest — 2 hrs", "You're free all morning"], ["Sunday", "Donation drop-off", "The finish line"]],
-    foot: "I'll check in tomorrow — not to nag, just to see how it went." },
+    foot: "I'll check in tomorrow." },
 ];
 const chipHTML = (s, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${s.chip}</button>`;
-$("#hchips").innerHTML = SCRIPTS.map(chipHTML).join("");
 $("#chips2").innerHTML = SCRIPTS.map(chipHTML).join("");
 
 // ------------------------------------------------------------------ 2 intention to action
 const D2 = { i: 0, t0: null };
 function build2() {
   const sc = SCRIPTS[D2.i];
-  $$("#chips2 .chip,#hchips .chip").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === D2.i)));
+  $$("#chips2 .chip").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === D2.i)));
   $("#p2me").textContent = sc.message;
   const used = new Set(sc.steps.map(s => s[0]));
   const grp = (k, name) => `<div class="g"><span class="lbl gl">${name}</span>${sc.ctx.filter(c => c[0] === k).map(c =>
@@ -116,24 +122,22 @@ function build2() {
 }
 function pick2(i) { D2.i = i; D2.t0 = vnow(); build2(); }
 $("#chips2").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) pick2(+b.dataset.i); });
-$("#hchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; pick2(+b.dataset.i); S("s2").started = true;
-  if (!REC) scrollTo({ top: S("s2").top + innerHeight * .05, behavior: "smooth" }); });
 function render2(t) {
   const sc = SCRIPTS[D2.i], e = D2.t0 == null ? -1 : t - D2.t0;
   show($("#p2me"), ez(e / 350));
-  const stepAt = i => 700 + i * 700, nS = sc.steps.length, done = stepAt(nS);
+  const stepAt = i => 500 + i * 450, nS = sc.steps.length, done = stepAt(nS);
   const st = $("#p2st"); show(st, ez((e - 600) / 300));
   let cur = -1; for (let i = 0; i < nS; i++) if (e >= stepAt(i)) cur = i;
-  st.querySelector("span").textContent = e >= done ? `Plan ready · read ${nS} of your sources` : cur >= 0 ? `${sc.steps[cur][1]} · ${cur + 1} of ${nS}` : "Reading your context";
+  setText(st.querySelector("span"), e >= done ? `Plan ready · read ${nS} of your sources` : cur >= 0 ? `${sc.steps[cur][1]} · ${cur + 1} of ${nS}` : "Reading your context");
   $$("#p2ctx .ci").forEach(el => { const k = sc.steps.findIndex(s => s[0] === el.dataset.id);
     el.classList.toggle("scan", k >= 0 && k === cur && e < done); el.classList.toggle("done", k >= 0 && (k < cur || e >= done)); });
-  const rStart = done + 200, typing = e >= rStart && e < rStart + 600, chars = Math.floor((e - rStart - 600) / 16);
+  const rStart = done + 200, typing = e >= rStart && e < rStart + 500, chars = Math.floor((e - rStart - 500) / 11);
   const rep = $("#p2reply"); show(rep, ez((e - rStart) / 300));
-  rep.innerHTML = e < rStart ? "" : typing ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(sc.reply.slice(0, Math.max(0, chars)));
-  const rEnd = rStart + 600 + sc.reply.length * 16;
+  setHTML(rep, e < rStart ? "" : typing ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(sc.reply.slice(0, Math.max(0, chars))));
+  const rEnd = rStart + 500 + sc.reply.length * 11;
   $("#p2plan").style.setProperty("--ln", ez((e - rEnd) / 900));
   $$("#p2plan .pi").forEach((p, i) => show(p, ez((e - rEnd - 150 - i * 300) / 400)));
-  show($("#p2foot"), ez((e - rEnd - 1200) / 400));
+  show($("#p2foot"), ez((e - rEnd - 900) / 400));
 }
 
 // ------------------------------------------------------------------ 5 it acts
@@ -143,14 +147,14 @@ const D5 = { phase: "proposed", tp: 0 };
   g.style.height = (R * (H.length - 1)) + "px";
   g.innerHTML = H.map((h, i) => `<div class="h" style="top:${i * R}px">${h}</div><div class="l" style="top:${i * R}px"></div>`).join("") +
     `<div class="vl" style="left:calc(40px + (100% - 40px)/2)"></div><div class="slot" id="p5slot">Open</div><div class="ev" id="p5ev"><b>Study session</b><span id="p5evt">8 – 9 PM</span></div>`;
-  D5.R = R;
+  D5.R = R; D5.W = g.clientWidth - 40; on(window, "resize", () => { D5.W = g.clientWidth - 40; });
 })();
 $("#p5yes").addEventListener("click", () => { if (D5.phase !== "proposed") return; D5.phase = "confirmed"; D5.tp = vnow(); });
 $("#p5no").addEventListener("click", () => { if (D5.phase !== "proposed") return; D5.phase = "cancelled"; D5.tp = vnow(); });
 function render5(t) {
   const s = S("s5"), e = s.started ? t - s.t0 : -1, R = D5.R;
   show($("#p5me"), ez(e / 350)); show($("#p5reply"), ez((e - 900) / 350)); show($("#p5ok"), ez((e - 1700) / 400));
-  const g = $("#p5grid"), w = g.clientWidth - 40, col = w / 2;
+  const col = D5.W / 2;
   const k = D5.phase === "confirmed" ? ez((t - D5.tp) / 900) : 0;
   const ev = $("#p5ev"), x0 = 40 + 3, x1 = 40 + col + 3, y0 = 3 * R + 2, y1 = 2 * R + 2;
   ev.style.left = (x0 + (x1 - x0) * k) + "px"; ev.style.top = (y0 + (y1 - y0) * k) + "px"; ev.style.width = (col - 6) + "px"; ev.style.height = (R - 4) + "px";
@@ -184,8 +188,8 @@ function render6(t) {
   if (e >= 0 && D6.bT0 == null) { D6.bT0 = t; pick6(0); }
   if (D6.bT0 != null && !D6.manual) { const i = Math.floor((t - D6.bT0) / 3600) % 5; if (i !== D6.i) pick6(i); }
   const st = STYLES[D6.i], k = t - D6.ti, n = Math.floor((k - 250) / 22);
-  $("#p6style").textContent = st[0] + " style";
-  $("#p6q").innerHTML = esc(st[2].slice(0, clamp(n, 0, st[2].length))) + (n < st[2].length ? '<span class="cursorword"></span>' : "");
+  setText($("#p6style"), st[0] + " style");
+  setHTML($("#p6q"), esc(st[2].slice(0, clamp(n, 0, st[2].length))) + (n < st[2].length ? '<span class="cursorword"></span>' : ""));
 }
 
 // ------------------------------------------------------------------ 7 bigger picture
@@ -213,20 +217,30 @@ function render8(t) {
 on(root, "click", e => { const b = e.target.closest("[data-ea]"); if (b) { e.preventDefault(); opts.openEarlyAccess(b.dataset.ea); } });
 
 // ------------------------------------------------------------------ frame
-let camT = 0, lastRender = -1, lastKey = "";
+// The product sections share one fixed stage, so only the one showing takes clicks; a keyboard user who tabs into
+// another section is scrolled to it.
+function setOn(s, v) { if (s.on !== v) { s.on = v; s.stage.style.pointerEvents = v ? "" : "none"; } }
+on(root, "focusin", e => { const s = secs.find(x => x.el.contains(e.target)); if (s && !s.on && !REC) scrollTo({ top: s.top + (s.id === "s1" ? 0 : innerHeight * .1) }); });
+const DEMOS = [["s2", render2], ["s5", render5], ["s6", render6], ["s7", render7], ["s8", render8]];
+let camT = 0, lastRender = -1, lastKey = "", lastMove = 0, sceneClock = 0;
+on(window, "resize", () => { lastMove = now(); });
 function frame(t, exact) {
   const y = scrollY, vh = innerHeight;
   const th = themeValue(t); applyTheme(th);
   tickVT(t, y); const rt = t; t = VT;
   // sections: reveal, demo start
   for (const s of secs) {
-    const enter = sm(s.top - vh * .8, s.top - vh * .1, y), exit = 1 - sm(s.top + s.H - vh * 1.02, s.top + s.H - vh * .55, y);
-    const k = Math.min(enter, exit);
-    $$(".r", s.el).forEach((el, i) => { const kk = s.id === "s1" ? exit : clamp(k * 1.25 - i * .08); el.style.opacity = kk; el.style.transform = kk >= 1 ? "" : `translateY(${(1 - kk) * 24}px)`; });
+    if (y < s.top - vh * 1.2 || y > s.top + s.H + vh * .2) { s.near = false; if (!s.hidden) { s.hidden = true; s.rs.forEach(el => show(el, 0, 24)); setOn(s, false); } continue; }
+    s.near = true; s.hidden = false;
+    // each section fades in where it stands, holds, and hands over to the next one with no empty stretch between
+    const enter = sm(s.top - vh * .35, s.top - vh * .05, y), exit = s.id === "s9" ? 1 : 1 - sm(s.top + s.H - vh * .65, s.top + s.H - vh * .35, y);
+    const k = s.id === "s1" ? exit : Math.min(enter, exit);
+    s.rs.forEach((el, i) => show(el, s.id === "s1" ? exit : clamp(k * 1.25 - i * .08), 24));
+    setOn(s, k > .5);
     const active = y >= s.top - vh * .45 && y < s.top + s.H - vh * .5;
     if (active && !s.started) { s.started = true; s.t0 = t; if (s.id === "s2" && D2.t0 == null) pick2(D2.i); }
   }
-    render2(t); render5(t); render6(t); render7(t); render8(t);
+  for (const [id, fn] of DEMOS) if (S(id).near) fn(t);
   // the hero's phone scrim reads bottom-up; the rest top-down
   $("#scrim").classList.toggle("hero-m", PHONE && y < vh * .6);
   const s9 = S("s9"), k9 = sm(s9.top - vh * .7, s9.top - vh * .1, y);
@@ -238,7 +252,11 @@ function frame(t, exact) {
   const target = storyT(y);
   camT = exact || RM ? target : camT + (target - camT) * .2; if (Math.abs(target - camT) < 1e-4) camT = target;
   const key = camT.toFixed(5) + "|" + th.toFixed(3);
-  if (window.SCENE && (exact || key !== lastKey || rt - lastRender > 90)) { window.SCENE.render(camT, th, RM ? 0 : rt); lastRender = rt; lastKey = key; }
+  if (key !== lastKey) { lastKey = key; lastMove = rt; }
+  if (window.SCENE && (exact || rt - lastMove < 1200 || lastRender < 0)) {
+    sceneClock += lastRender < 0 ? 0 : Math.min(50, rt - lastRender);
+    window.SCENE.render(camT, th, RM ? 0 : exact ? rt : sceneClock); lastRender = rt;
+  }
 }
 applyTheme(theme);
 if (REC) {

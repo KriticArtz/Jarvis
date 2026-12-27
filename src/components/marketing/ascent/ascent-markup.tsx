@@ -23,25 +23,23 @@ export function AscentSections() {
   return (
     <>
       {/* 1 THE ASCENT */}
-      <section className="sec" id="s1" data-h="110" data-t="0,0.1"><div className="stage">
+      <section className="sec" id="s1" data-h="85" data-t="0,0.1"><div className="stage">
         <div className="copy hero r">
           <div className="eb">Your AI accountability partner</div>
           <h1>Turn what you want to do into <em>what you actually do.</em></h1>
-          <p className="lede">Tell Arovenna what you&rsquo;re trying to accomplish. It plans around your real life, checks in when it matters, and helps you follow through.</p>
+          <p className="lede">Tell it what you want to get done. It plans around your real life and helps you follow through.</p>
           <div className="ctas"><Link href="/demo" className="btn-g big" data-demo="">Try the Demo &rarr;</Link><Link href="/signup" className="btn-o big">Create Your Account</Link></div>
-          <p className="note">No sign-up needed. Explore a sample week in seconds.</p>
-          <p className="ea-line">Not ready yet? <button className="ea-link" data-ea="hero">Get Early Access</button> and hear when Arovenna launches.</p>
-          <div className="hchips"><span className="small-cap">Or start with what&rsquo;s on your mind</span><div className="chips" id="hchips"></div></div>
+          <p className="ea-line">The demo needs no sign-up. Not ready? <button className="ea-link" data-ea="hero">Get Early Access</button></p>
         </div>
         <div className="brandline r">Your Life. <em>In Alignment.</em></div>
         <div className="scrollhint r">Scroll to begin the ascent</div>
       </div></section>
 
       {/* 2 FROM INTENTION TO ACTION */}
-      <section className="sec" id="s2" data-h="140" data-t="0.1,0.27"><div className="stage">
+      <section className="sec" id="s2" data-h="100" data-t="0.1,0.27"><div className="stage">
         <div className="copy r"><div className="eb">From intention to action</div>
-          <h2>Say what you&rsquo;re trying to do. <em>Get a plan you can keep.</em></h2>
-          <p className="lede">It reads your calendar, goals and energy first, so the plan fits the day you actually have.</p>
+          <h2>Say what you want. <em>Get a plan you can keep.</em></h2>
+          <p className="lede">Built around your calendar, goals and energy.</p>
           <div className="chips v" id="chips2"></div></div>
         <div className="panel p2 r" id="p2">
           <div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small>Your accountability partner</small></div><span className="tag">Example</span></div>
@@ -57,11 +55,11 @@ export function AscentSections() {
       </div></section>
 
       {/* 5 IT ACTS */}
-      <section className="sec" id="s5" data-h="140" data-t="0.27,0.44"><div className="stage">
-        <div className="copy r"><div className="eb">It doesn&rsquo;t just plan</div>
+      <section className="sec" id="s5" data-h="85" data-t="0.27,0.44"><div className="stage">
+        <div className="copy r"><div className="eb">Your calendar</div>
           <h2>It acts. <em>Only with your OK.</em></h2>
-          <p className="lede">Ask it to move, add or cancel something. Anything that changes your calendar waits for your OK.</p>
-          <p className="fine">Works with Google Calendar today. Outlook and Apple Calendar are coming soon.</p></div>
+          <p className="lede">Nothing changes until you confirm.</p>
+          <p className="fine">Works with Google Calendar.</p></div>
         <div className="panel p5 r" id="p5">
           <div className="p5chat"><div className="ph"><span className="av"><img src="/brand/arovenna-emblem.png" alt="" /></span><div><b>Arovenna</b><small>Connected to Google Calendar</small></div><span className="tag">Example</span></div>
             <div className="chat"><div className="bub me" id="p5me">Move my study session to tomorrow at 7.</div><div className="bub ai" id="p5reply">Tomorrow at 7 PM is open. Want me to move it?</div>
@@ -70,45 +68,41 @@ export function AscentSections() {
               <div className="result" id="p5res"></div></div></div>
           <div className="p5cal"><div className="lbl">Calendar</div><div className="calh"><span></span><span>Today</span><span className="gold">Tomorrow</span></div><div className="grid" id="p5grid"></div></div>
         </div>
-        <Link className="nudge r" href="/demo" data-demo="">See what it feels like &mdash; try the demo &rarr;</Link>
       </div></section>
 
       {/* 6 HOW IT TALKS TO YOU: check-ins by text, in the voice you choose */}
-      <section className="sec" id="s6" data-h="140" data-t="0.44,0.62"><div className="stage">
-        <div className="copy r"><div className="eb">How it talks to you</div>
+      <section className="sec" id="s6" data-h="90" data-t="0.44,0.62"><div className="stage">
+        <div className="copy r"><div className="eb">Check-ins</div>
           <h2>It checks in by text, <em>in the voice you choose.</em></h2>
-          <p className="lede">No app to open. Reply like you&rsquo;d text a friend, and your plan keeps up.</p>
           <div className="chips" id="chips6" role="radiogroup" aria-label="Accountability style"></div>
           <div className="voice"><small id="p6style">Supportive style</small><p id="p6q"></p></div></div>
         <div className="phone r" id="p6phone"><div className="pbar"><span>9:41</span><span className="pnm"><span className="av sm"><img src="/brand/arovenna-emblem.png" alt="" /></span>Arovenna</span><span></span></div><div className="thread" id="p6thread"></div><div className="plock" id="p6upd"></div></div>
       </div></section>
 
       {/* 7 THE BIGGER PICTURE */}
-      <section className="sec" id="s7" data-h="125" data-t="0.62,0.75"><div className="stage">
-        <div className="copy r"><div className="eb">The bigger picture</div>
-          <h2>Your AI sees <em>the bigger picture.</em></h2>
-          <p className="lede">Sleep and activity from Apple Health or Health Connect become context, so the plan fits the day you&rsquo;re actually having.</p></div>
+      <section className="sec" id="s7" data-h="85" data-t="0.62,0.75"><div className="stage">
+        <div className="copy r"><div className="eb">Health</div>
+          <h2>It sees <em>the bigger picture.</em></h2>
+          <p className="lede">Sleep and activity from Apple Health or Health Connect shape the plan.</p></div>
         <div className="panel p7 r" id="p7">
-          <div className="sample">Illustrative example using made-up sample data</div>
+          <div className="sample">Sample data</div>
           <div className="ins">
             <div className="card in"><div className="lbl">Sleep</div><div className="num">5h 12m</div><div className="warn">2 hours under your usual</div></div>
             <div className="card in"><div className="lbl">This morning</div><div className="mid">Booked 8:00 &ndash; 12:00</div><div className="sub">Workout planned at 7:00 AM</div></div>
             <div className="card in"><div className="lbl">Goal</div><div className="mid">Work out 3&times;/week</div><div className="bar"><i style={{ width: "67%" }}></i></div><div className="sub">2 of 3 &middot; Free after 5:30 PM today</div></div>
           </div>
           <div className="arrow" id="p7arr"></div>
-          <div className="card sug" id="p7sug"><div className="lbl gold">Example &middot; Arovenna suggests</div><p>You slept poorly and have a packed morning. I&rsquo;d move your workout to this evening &mdash; you&rsquo;re free after 5:30 and still on track for three this week.</p><div className="row"><span className="b-gold">Move to 6:00 PM</span><span className="b-line">Keep 7:00 AM</span></div></div>
-          <div className="disc"><span>Apple Health &middot; Health Connect &middot; only what you choose to share</span><span>All figures above are made up for illustration. Never medical advice &mdash; just a better plan.</span></div>
+          <div className="card sug" id="p7sug"><div className="lbl gold">Example &middot; Arovenna suggests</div><p>Short night, packed morning. Move your workout to 6 PM? You&rsquo;re free after 5:30.</p><div className="row"><span className="b-gold">Move to 6:00 PM</span><span className="b-line">Keep 7:00 AM</span></div></div>
+          <div className="disc"><span>Made-up figures. Only what you choose to share. Not medical advice.</span></div>
         </div>
-        <Link className="nudge r" href="/demo" data-demo="">Try it with a full sample week &rarr;</Link>
       </div></section>
 
       {/* 8 EXPERIENCE AROVENNA */}
-      <section className="sec" id="s8" data-h="135" data-t="0.75,0.86"><div className="stage">
-        <div className="copy r"><div className="eb">Experience Arovenna</div>
-          <h2>See what it feels like to have an AI that knows <em>what you&rsquo;re working toward.</em></h2>
-          <p className="lede">A full account with goals, a schedule and history &mdash; ready in one click. Nothing to set up.</p>
-          <ul className="tries"><li>&ldquo;I only have two hours tonight. What should I do?&rdquo;</li><li>Plan a day around a real schedule</li><li>Check off a task and watch your goals move</li><li>Read an honest weekly review</li></ul>
-          <div className="ctas"><Link className="btn-g huge" id="demoBtn" href="/demo">▶  Try the Demo</Link><span className="note">No sign-up needed. <br />Sample data, reset any time.</span></div></div>
+      <section className="sec" id="s8" data-h="85" data-t="0.75,0.86"><div className="stage">
+        <div className="copy r"><div className="eb">The demo</div>
+          <h2>Try it now. <em>No sign-up.</em></h2>
+          <p className="lede">A full sample account, ready in one click.</p>
+          <div className="ctas"><Link className="btn-g huge" id="demoBtn" href="/demo">▶  Try the Demo</Link><span className="note">Sample data, reset any time.</span></div></div>
         <div className="shots r" id="p8">
           <div className="tabs" id="p8tabs"></div>
           <div className="desk"><img id="p8d" alt="The Arovenna app with a sample week" /></div>
@@ -118,13 +112,12 @@ export function AscentSections() {
       </div></section>
 
       {/* 9 THE SUMMIT */}
-      <section className="sec" id="s9" data-h="130" data-t="0.86,1"><div className="stage">
+      <section className="sec" id="s9" data-h="100" data-t="0.86,1"><div className="stage">
         <div className="copy summit r">
           <h2 className="huge-h">Your Life. <em>In Alignment.</em></h2>
-          <p className="lede">Stop keeping your life in your head. Give your AI the context. Let it help you figure out what comes next.</p>
+          <p className="lede">Stop keeping your life in your head.</p>
           <div className="ctas c"><Link href="/signup" className="btn-g big">Create Your Account &rarr;</Link><Link href="/demo" className="btn-o big" data-demo="">Try the Demo</Link></div>
-          <p className="note">The demo needs no sign-up.</p>
-          <div className="ea-card"><b>Get Early Access</b><p>Be among the first to experience Arovenna. Join the early-access list and be notified when Arovenna launches.</p><button className="btn-o" data-ea="summit">Get Early Access</button></div></div>
+          <div className="ea-card"><b>Get Early Access</b><p>Hear first when Arovenna launches.</p><button className="btn-o" data-ea="summit">Get Early Access</button></div></div>
       </div></section>
       <footer className="foot-band"><div className="fi"><span className="brand sm"><img src="/brand/arovenna-emblem.png" alt="" /><span>&copy; 2026 Arovenna</span></span>
         <span className="fl"><Link href="/demo" data-demo="">Demo</Link><Link href="/early-access">Early access</Link><Link href="/login">Sign in</Link><Link href="/signup">Create account</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/subscriptions">Subscription &amp; Refunds</Link><Link href="/cookies">Cookie Policy</Link><Link href="/accessibility">Accessibility</Link><Link href="/privacy-requests">Data Deletion &amp; Privacy Requests</Link></span></div>
