@@ -132,28 +132,48 @@ export function twilioApiBaseUrl(): string {
   return (read("TWILIO_API_BASE_URL") ?? "https://api.twilio.com").replace(/\/$/, "");
 }
 
-export type PhoneVerificationMode = "off" | "test";
+export type PhoneVerificationMode = "off" | "test" | "twilio";
 
-/**
- * PHONE_VERIFICATION_MODE:
- *   off  (default) no verification flow is offered
- *   test local development only: codes are generated and checked in-app and
- *        shown on screen instead of being texted. Refused in production.
- * A "twilio" mode (Twilio Verify) is the planned production provider; it is
- * not implemented yet — see src/lib/verification/provider.ts.
- */
-export function phoneVerificationMode(): PhoneVerificationMode {
-  const raw = read("PHONE_VERIFICATION_MODE")?.toLowerCase();
-  if (raw === "test") return process.env.NODE_ENV === "production" ? "off" : "test";
-  return "off";
+/** Twilio Verify service (Twilio Console → Verify → Services), e.g. "VA…". */
+export function twilioVerifyServiceSid(): string | undefined {
+  return read("TWILIO_VERIFY_SERVICE_SID");
 }
 
 /**
- * REQUIRE_PHONE_VERIFICATION=true makes a verified number mandatory for any
- * SMS (outbound and inbound). Default false keeps current SMS behavior.
+ * PHONE_VERIFICATION_MODE:
+ *   twilio  codes are texted by Twilio Verify (needs TWILIO_ACCOUNT_SID,
+ *           TWILIO_AUTH_TOKEN and TWILIO_VERIFY_SERVICE_SID). This is also
+ *           the default when those three are set and the mode is unset.
+ *   test    local development only: codes are generated and checked in-app
+ *           and shown on screen instead of being texted. Refused in production.
+ *   off     no verification flow is offered.
+ * "twilio" without its settings falls back to "off".
+ */
+export function phoneVerificationMode(): PhoneVerificationMode {
+  const raw = read("PHONE_VERIFICATION_MODE")?.toLowerCase();
+  const twilioReady = Boolean(read("TWILIO_ACCOUNT_SID") && read("TWILIO_AUTH_TOKEN") && twilioVerifyServiceSid());
+  if (raw === "test") return process.env.NODE_ENV === "production" ? "off" : "test";
+  if (raw === "off") return "off";
+  if (raw === "twilio" || raw === undefined) return twilioReady ? "twilio" : "off";
+  return "off";
+}
+
+/** Override for the Twilio Verify API origin. Only for automated tests: loopback only, never on Vercel production. */
+export function twilioVerifyApiBaseUrl(): string {
+  return testBaseURL(read("TWILIO_VERIFY_API_BASE_URL"), read("VERCEL_ENV")) ?? "https://verify.twilio.com";
+}
+
+/**
+ * Whether a verified number is required for any SMS (outbound and inbound).
+ * REQUIRE_PHONE_VERIFICATION=true/false decides when set. When unset it is
+ * required whenever texts really go out (SMS_MODE=live), so a mistyped or
+ * someone else's number never receives Arovenna texts.
  */
 export function requirePhoneVerification(): boolean {
-  return read("REQUIRE_PHONE_VERIFICATION")?.toLowerCase() === "true";
+  const raw = read("REQUIRE_PHONE_VERIFICATION")?.toLowerCase();
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return smsMode() === "live";
 }
 
 /** Secret used to hash verification codes (HMAC). */

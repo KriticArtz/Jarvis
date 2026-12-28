@@ -2,7 +2,7 @@
  * Scheduled email check-ins end to end against a real Supabase stack, with
  * the in-memory test provider and a stubbed draft: nothing is ever sent and
  * no model is called. Run: npm run test:integration (needs `supabase start`
- * with the 20261021000000_email_schedule migration). Skips itself if the
+ * with the 20261228000000_email_schedule migration). Skips itself if the
  * stack isn't reachable.
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";

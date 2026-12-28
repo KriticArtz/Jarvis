@@ -33,7 +33,7 @@ export interface VerificationRecord {
   verified_at: string | null;
 }
 
-export type CheckOutcome = "verified" | "invalid_code" | "expired" | "too_many_attempts" | "phone_changed" | "already_verified" | "not_found";
+export type CheckOutcome = "verified" | "ready" | "invalid_code" | "expired" | "too_many_attempts" | "phone_changed" | "already_verified" | "not_found";
 
 /** Decide the outcome of a code check without touching the database. */
 export function evaluateCode(input: {
@@ -43,18 +43,24 @@ export function evaluateCode(input: {
   secret: string;
   userId: string;
   now?: Date;
+  /**
+   * The provider checks the code itself (Twilio Verify): no hash is stored,
+   * and a record that passes every local check returns "ready" instead.
+   */
+  providerChecks?: boolean;
 }): CheckOutcome {
   const { record } = input;
-  if (!record || !record.code_hash) return "not_found";
+  if (!record || (!record.code_hash && !input.providerChecks)) return "not_found";
   if (record.verified_at) return "already_verified";
   if (!input.currentPhone || input.currentPhone !== record.phone) return "phone_changed";
   if (record.attempts >= record.max_attempts) return "too_many_attempts";
   if (Date.parse(record.expires_at) <= (input.now ?? new Date()).getTime()) return "expired";
   if (!/^\d{6}$/.test(input.code.trim())) return "invalid_code";
-  return codeMatches(input.secret, input.userId, record.phone, input.code, record.code_hash) ? "verified" : "invalid_code";
+  if (input.providerChecks) return "ready";
+  return codeMatches(input.secret, input.userId, record.phone, input.code, record.code_hash!) ? "verified" : "invalid_code";
 }
 
-export const OUTCOME_MESSAGE: Record<Exclude<CheckOutcome, "verified">, string> = {
+export const OUTCOME_MESSAGE: Record<Exclude<CheckOutcome, "verified" | "ready">, string> = {
   invalid_code: "That code isn't right. Check it and try again.",
   expired: "That code has expired. Send a new one.",
   too_many_attempts: "Too many incorrect attempts. Send a new code.",

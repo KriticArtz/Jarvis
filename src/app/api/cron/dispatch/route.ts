@@ -16,10 +16,10 @@ function authorized(request: NextRequest): boolean {
 }
 
 /**
- * Proactive notification dispatcher, meant to run every 15 minutes. It isn't
- * scheduled in vercel.json right now (Vercel Hobby only allows daily crons);
- * any scheduler can call it with `Authorization: Bearer $CRON_SECRET`, as
- * Vercel Cron does on Pro. See README → Deploying to Vercel.
+ * Proactive notification dispatcher, run every 15 minutes from the database
+ * (pg_cron + pg_net, migration 20261228010000_check_in_scheduler.sql) because
+ * Vercel Hobby only allows daily crons. Any scheduler can call it with
+ * `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
