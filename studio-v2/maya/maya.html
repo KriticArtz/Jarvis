@@ -1,0 +1,148 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:X;src:url(/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0d1838;font-family:X,sans-serif}
+#st{position:absolute;inset:0;overflow:hidden}
+.sl{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 3px,transparent 3px 6px);pointer-events:none;z-index:50}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55));z-index:49}
+#board{position:absolute;left:90px;top:110px;width:900px;height:250px;border-radius:40px;background:#141414;border:6px solid #c9a24a;box-shadow:0 18px 0 #000,0 0 60px rgba(255,200,80,.25);z-index:20;text-align:center}
+#bnum{font-size:150px;line-height:170px;color:transparent;-webkit-text-stroke:5px #ffcf4a;text-shadow:0 0 26px rgba(255,190,60,.7);letter-spacing:4px}
+#blab{font-size:46px;color:#e8e2d0;letter-spacing:4px;margin-top:-6px}
+#cap{position:absolute;left:0;right:0;top:1440px;text-align:center;z-index:30;font-size:96px;font-style:italic;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.6),0 0 30px rgba(0,0,0,.6)}
+#hook{position:absolute;left:0;right:0;top:400px;text-align:center;z-index:31;font-size:104px;line-height:1.05;color:#fff;text-shadow:0 8px 0 #000}#hook em{font-style:normal;color:#ff5a4a}
+#cap span{display:inline-block;margin:0 14px;transform-origin:50% 80%}
+#cap .k{color:#ffb12e}
+.note{position:absolute;width:150px;height:110px;background:#fffaf0;border-radius:10px;box-shadow:6px 8px 0 rgba(0,0,0,.35);font-size:30px;color:#333;padding:14px;box-sizing:border-box;z-index:8}
+.note b{display:block;height:10px;background:#d94a3a;border-radius:5px;margin-bottom:10px;width:70%}
+.note i{display:block;height:8px;background:#ccc;border-radius:4px;margin:8px 0;width:90%}
+#cal{position:absolute;left:640px;top:520px;width:300px;border-radius:30px;overflow:hidden;background:#fffaf0;box-shadow:10px 14px 0 rgba(0,0,0,.4);text-align:center;z-index:12}
+#cal .t{background:#d94a3a;color:#fff;font-size:50px;padding:14px}#cal .n{font-size:170px;color:#1a1a1a;line-height:190px}#cal .s{font-size:32px;color:#d94a3a;padding-bottom:20px}
+#endc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0b1f17 70%);z-index:40;text-align:center;color:#f6efdd}
+#endc img.l{width:230px;border-radius:52px;margin-top:150px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#endc .h{font-size:76px;line-height:1.1;margin:40px 60px 0}
+#endc .h em{color:#e6c27a;font-style:normal}
+#phone{position:absolute;left:270px;width:540px;height:1000px;border-radius:70px;background:#111;padding:16px;box-sizing:border-box;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#phone div{width:100%;height:100%;border-radius:56px;background:url(app.png) 0 -470px/548px auto no-repeat}
+#endc .c{position:absolute;bottom:110px;left:0;right:0;font-size:54px;color:#e6c27a}
+</style></head><body><div id="st">
+<svg id="bg" width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><radialGradient id="sky" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#22336e"/><stop offset="1" stop-color="#0a1230"/></radialGradient></defs>
+ <rect width="1080" height="1920" fill="url(#sky)"/>
+ <g id="stars"></g>
+ <!-- stage floor -->
+ <rect id="floor" x="0" y="1300" width="1080" height="620" fill="#5a3d2b"/>
+ <g id="planks"></g>
+ <!-- mountain (paper cut) -->
+ <rect id="ground" x="0" y="1290" width="1080" height="640" fill="#24463a"/>
+ <g id="mtn" transform="translate(0,900)">
+   <polygon points="-120,1320 260,620 640,1320" fill="#c2412f"/>
+   <polygon points="440,1320 880,560 1240,1320" fill="#e0b03a"/>
+   <polygon points="80,1320 540,330 1000,1320" fill="#f2ede0"/>
+   <polygon points="540,330 470,480 520,455 560,500 610,470" fill="#ffffff"/>
+   <polygon points="80,1320 540,330 560,1320" fill="#000" opacity=".08"/>
+   <path id="path" d="M330,1300 L620,1150 L420,1000 L660,850 L480,700 L560,560" fill="none" stroke="#9a6a2e" stroke-width="12" stroke-dasharray="26 18" stroke-linecap="round"/>
+   <g id="flags"></g>
+ </g>
+ <!-- Maya -->
+ <g id="maya">
+   <g id="legs"><rect x="-38" y="120" width="30" height="120" rx="14" fill="#25324f"/><rect x="8" y="120" width="30" height="120" rx="14" fill="#25324f"/>
+     <ellipse cx="-24" cy="244" rx="30" ry="14" fill="#111"/><ellipse cx="24" cy="244" rx="30" ry="14" fill="#111"/></g>
+   <g id="armL" transform="translate(-62,-10)"><rect x="-14" y="0" width="28" height="130" rx="14" fill="#1f7a52"/><circle cx="0" cy="134" r="18" fill="#c98d6b"/></g>
+   <g id="armR" transform="translate(62,-10)"><rect x="-14" y="0" width="28" height="130" rx="14" fill="#1f7a52"/><circle cx="0" cy="134" r="18" fill="#c98d6b"/></g>
+   <path d="M-70,-20 Q0,-50 70,-20 L60,140 L-60,140 Z" fill="#1f7a52" stroke="#111" stroke-width="5"/>
+   <path d="M-22,-34 L0,20 L22,-34 Z" fill="#f4efe2"/>
+   <g id="head"><circle cx="0" cy="-110" r="78" fill="#c98d6b" stroke="#111" stroke-width="5"/>
+     <path d="M-80,-120 Q-70,-200 0,-196 Q75,-200 82,-118 Q40,-160 -10,-150 Q-50,-150 -80,-120Z" fill="#2a1a14"/>
+     <circle cx="52" cy="-200" r="34" fill="#2a1a14"/>
+     <g id="eyes"><ellipse cx="-26" cy="-108" rx="8" ry="11" fill="#111"/><ellipse cx="26" cy="-108" rx="8" ry="11" fill="#111"/></g>
+     <path id="mouth" d="M-22,-70 Q0,-54 22,-70" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/></g>
+   <g id="tag"><rect x="-110" y="40" width="220" height="70" rx="12" fill="#fff" stroke="#d94a3a" stroke-width="6" transform="rotate(-6)"/><text x="0" y="92" text-anchor="middle" font-size="44" fill="#d94a3a" transform="rotate(-6)" font-family="X">MAYA</text></g>
+ </g>
+ <g id="conf"></g>
+</svg>
+<div id="notes"></div>
+<div id="cal"><div class="t">JAN</div><div class="n">8</div><div class="s">QUITTER'S DAY</div></div>
+<div id="board"><div id="bnum">0</div><div id="blab">RESOLUTIONS KEPT</div></div>
+<div id="cap"></div><div id="hook">She quit <em>12 goals</em><br>in 8 days.</div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">Your goal, as a <em>mountain</em><br>you can actually climb.</div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const E={out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.9;p--;return 1+(c+1)*p*p*p+c*p*p}};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)); const k=(t,a,b,f=E.out)=>f(cl((t-a)/(b-a)));
+const S=window.S; // line starts and durations from VO
+// stars & planks
+let st='';for(let i=0;i<90;i++){const x=(i*397)%1080,y=(i*733)%1250,r=1+(i%3);st+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.4+.6*((i*7)%10)/10}"/>`}$('#stars').innerHTML=st;
+let pl='';for(let i=0;i<8;i++)pl+=`<line x1="${i*150}" y1="1300" x2="${i*150-120}" y2="1920" stroke="#46301f" stroke-width="6"/>`;$('#planks').innerHTML=pl;
+const goals=['Gym 5x','Save $5k','Read 24','Learn Spanish','No sugar','Side hustle','Run 10K','Wake 6am','Journal','Meditate','Cook more','Less phone'];
+$('#notes').innerHTML=goals.map((g,i)=>`<div class="note" id="n${i}"><b></b>${g}<i></i></div>`).join('');
+const notePos=goals.map((g,i)=>{const a=i/12*Math.PI*2-Math.PI/2;return [540+Math.cos(a)*390-75,900+Math.sin(a)*420-55,(i%2?1:-1)*(6+i%5*3)]});
+const flagsAt=[[620,1150],[660,850],[560,560]];
+$('#flags').innerHTML=flagsAt.map(([x,y],i)=>`<g id="f${i}" transform="translate(${x},${y})"><line x1="0" y1="0" x2="0" y2="-110" stroke="#111" stroke-width="8"/><polygon points="0,-110 80,-88 0,-66" fill="${['#d94a3a','#ffb12e','#1f9e66'][i]}"/><text x="10" y="-125" font-size="34" fill="#fff" font-family="X">CAMP ${i+1}</text></g>`).join('');
+const pathPts=[[330,1300],[620,1150],[420,1000],[660,850],[480,700],[560,560]];
+function along(p){const segs=[];let L=0;for(let i=1;i<pathPts.length;i++){const d=Math.hypot(pathPts[i][0]-pathPts[i-1][0],pathPts[i][1]-pathPts[i-1][1]);segs.push(d);L+=d}let r=p*L;for(let i=0;i<segs.length;i++){if(r<=segs[i]){const q=r/segs[i];return [pathPts[i][0]+(pathPts[i+1][0]-pathPts[i][0])*q,pathPts[i][1]+(pathPts[i+1][1]-pathPts[i][1])*q]}r-=segs[i]}return pathPts[pathPts.length-1]}
+// caption words per line with key words
+const LINES=window.LINES;
+function caption(t){let html='';for(let i=0;i<LINES.length;i++){const s=S[i];if(t>=s.a&&t<s.a+s.d+0.15){const ws=LINES[i].w;const n=ws.length;
+  // show a chunk of up to 3 words at a time
+  const per=s.d/n;const idx=Math.min(n-1,Math.floor((t-s.a)/per));const c0=Math.floor(idx/3)*3;
+  for(let j=c0;j<Math.min(n,c0+3);j++){if(j>idx)break;const p=k(t,s.a+j*per,s.a+j*per+.12,E.back);const key=LINES[i].k.includes(j);
+   html+=`<span class="${key?'k':''}" style="transform:scale(${.6+.4*p});opacity:${p}">${ws[j]}</span>`}}}
+  $('#cap').innerHTML=html}
+function board(n,label,color){$('#bnum').textContent=n;$('#blab').textContent=label;$('#bnum').style.webkitTextStroke=`5px ${color||'#ffcf4a'}`}
+window.render=(t)=>{
+  const L=i=>S[i].a, Le=i=>S[i].a+S[i].d;
+  caption(t);{const h=$('#hook');const p=k(t,0,.18,E.back);h.style.opacity=t<1.6?1:0;h.style.transform=`scale(${.3+.7*p}) rotate(${-3+3*p}deg)`}
+  const m=$('#maya');
+  // defaults
+  let mx=540,my=1150,ms=1.6,armL=10,armR=-10,blur=0;
+  // board
+  if(t<L(1)) board('0','RESOLUTIONS KEPT','#ff5a4a');
+  else if(t<L(2)) board(String(Math.round(12*k(t,L(1)+.2,Le(1)))), 'GOALS SET');
+  else if(t<L(3)) board(String(12-Math.round(12*k(t,L(2)+.3,Le(2)))), 'GOALS LEFT','#ff5a4a');
+  else if(t<L(6)) board('1','GOAL THIS YEAR');
+  else if(t<L(8)) board(String(Math.max(1,Math.round(90*k(t,L(6),L(7)+.3,p=>p)))),'DAYS SHOWED UP');
+  // board bounce on change
+  $('#board').style.transform=`scale(${1+.05*Math.max(0,Math.sin(t*12))*(t<L(3)&&t>L(1)?1:0)}) translateY(${(1-k(t,0,.25,E.back))*-300}px)`;
+  // Maya entrance (hook)
+  const pin=k(t,0,.35,E.back); ms=1.6*pin; 
+  $('#tag').style.opacity=t<L(1)+.3?1:0;
+  // notes
+  goals.forEach((g,i)=>{const el=$('#n'+i);const [x,y,r]=notePos[i];let o=0,tx=x,ty=y,rot=r,f='';
+    const ap=L(1)+i*(S[1].d*0.85/12);
+    if(t>=ap&&t<L(4)){o=1;const p=k(t,ap,ap+.2,E.back);tx=540+(x-540)*p-75*(1-p);ty=900+(y-900)*p;
+      if(t>=L(2)&&t<L(3)){const fp=k(t,L(2)+.3+i*(S[2].d*.7/12),L(2)+.6+i*(S[2].d*.7/12),p=>p*p);ty+=fp*1400;rot+=fp*90}
+      if(t>=L(3)){const rp=k(t,L(3),L(3)+.3);o=rp;f=`blur(${10*rp}px)`;ty=y+Math.sin(t*2+i)*20}
+      if(t>=L(4)-.2){o*=1-k(t,L(4)-.2,L(4))}}
+    el.style.cssText=`left:${tx}px;top:${ty}px;opacity:${o};transform:rotate(${rot}deg) scale(${t>=L(3)?1.1:1});filter:${f}`});
+  // calendar slam
+  const cp=k(t,L(2)+.05,L(2)+.25,E.back);$('#cal').style.opacity=(t>=L(2)&&t<L(3))?1:0;$('#cal').style.transform=`scale(${2.2-1.2*cp}) rotate(${8-14*cp}deg)`;
+  // shrug in L3
+  if(t>=L(3)&&t<L(4)){const s=Math.sin((t-L(3))*6);armL=40+10*s;armR=-40-10*s;$('#mouth').setAttribute('d','M-22,-62 Q0,-74 22,-62')} else $('#mouth').setAttribute('d','M-22,-70 Q0,-54 22,-70');
+  // sad in L2
+  if(t>=L(2)&&t<L(3)){$('#mouth').setAttribute('d','M-22,-60 Q0,-78 22,-60');my=1150+10*Math.sin(t*20)}
+  // mountain rises
+  const mp=k(t,L(4),L(4)+.6,E.back); $('#mtn').setAttribute('transform',`translate(0,${900-900*mp+ (t>=L(4)?0:2000)})`);
+  // flags pop
+  [0,1,2].forEach(i=>{const p=k(t,L(5)+i*S[5].d/3.5,L(5)+i*S[5].d/3.5+.25,E.back);$('#f'+i).setAttribute('transform',`translate(${flagsAt[i][0]},${flagsAt[i][1]}) scale(${t>=L(5)?p:0})`)});
+  // Maya on mountain from L4
+  if(t>=L(4)){ms=.55;let pp=0;if(t>=L(6))pp=k(t,L(6),L(7)+.4,p=>p)*0.92;const [x,y]=along(pp);mx=x;my=y-75;
+    const walk=t>=L(6)&&t<L(7)+.4;if(walk){const s=Math.sin(t*16);armL=25*s;armR=-25*s;my+=Math.abs(s)*-8}
+    if(t>=L(7)+.4){armL=150;armR=-150}}
+  m.setAttribute('transform',`translate(${mx},${my}) scale(${ms})`);
+  $('#armL').setAttribute('transform',`translate(-62,-10) rotate(${armL})`);$('#armR').setAttribute('transform',`translate(62,-10) rotate(${armR})`);
+  // floor hides when mountain up
+  $('#floor').style.opacity=$('#planks').style.opacity=1-mp;$('#ground').style.opacity=mp;
+  // confetti at camp 3
+  let cf='';if(t>=L(7)+.4&&t<L(8)){const u=t-L(7)-.4;for(let i=0;i<60;i++){const a=i*2.4,v=300+(i*37)%400;const x=560+Math.cos(a)*v*u*1.2,y=480-Math.sin(a)*v*u+600*u*u;cf+=`<rect x="${x}" y="${y}" width="18" height="10" fill="${['#ffb12e','#d94a3a','#1f9e66','#fff'][i%4]}" transform="rotate(${i*30+u*400} ${x} ${y})"/>`}}$('#conf').innerHTML=cf;
+  // camera zoom to camp 3 at L7
+  const zp=t>=L(7)&&t<L(8)?k(t,L(7),L(7)+.4):0; $('#bg').style.transformOrigin='560px 520px';$('#bg').style.transform=`scale(${1+.6*zp})`;
+  // end card
+  const ep=k(t,L(8),L(8)+.3); $('#endc').style.opacity=t>=L(8)?1:0; $('#endc').style.transform=`translateY(${(1-ep)*1920}px)`;
+  $('#phone').style.top=(660+ (1-k(t,L(8)+.3,L(8)+.8,E.back))*900)+'px';
+  $('#board').style.opacity=t>=L(8)?0:1;
+  // global punch on each line start
+  let pz=0;S.forEach(s=>{if(t>=s.a&&t<s.a+.12)pz=1-(t-s.a)/.12});$('#st').style.transform=`scale(${1+.04*pz})`;
+};
+window.__ready=true;
+</script></body></html>
