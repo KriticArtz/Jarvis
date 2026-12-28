@@ -7,13 +7,13 @@ import type { AssistantContext } from "@/lib/ai/context-types";
 import { completeJSON } from "@/lib/ai/chat";
 import { getOrCreateEmailConversation } from "@/lib/assistant/conversation";
 import type { Conversation } from "@/lib/types/domain";
-import { emailEligibility, sendEmail, type EmailDeps, type SendEmailOutcome } from "./service";
+import { CHECK_IN_CAP_REASON, checkInCapReached, emailEligibility, sendEmail, type EmailDeps, type SendEmailOutcome } from "./service";
 import { fallbackCheckIn, type CheckInDraft } from "./templates";
 
 /**
- * Proactive accountability check-in by email — the foundation future
- * scheduling builds on (cron, the user's preferred times, missed-plan
- * detection). Today it's only triggered manually ("Send me a test check-in").
+ * Proactive accountability check-in by email. Triggered manually ("Send me a
+ * test check-in") or by the scheduler (./dispatch.ts: morning / afternoon /
+ * evening slots, each with a per-day dedupe key).
  *
  *   verify opted in -> gather context (same brain as chat/SMS)
  *   -> draft a short check-in -> send -> record in the email conversation.
@@ -60,6 +60,8 @@ export async function sendAccountabilityCheckIn(admin: DB, userId: string, conte
   // Check before spending a model call.
   const eligible = await emailEligibility(admin, userId);
   if (!eligible.ok) return { status: "skipped", reason: eligible.reason };
+  // Daily cap before drafting, so a capped user costs no model call (sendEmail re-checks it).
+  if (await checkInCapReached(admin, userId, eligible.dailyLimit)) return { status: "skipped", reason: CHECK_IN_CAP_REASON };
 
   const kind = context.kind ?? "check_in";
   const conversation = await getOrCreateEmailConversation(admin, userId);
