@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body{background:#000}
+#hdr{position:absolute;left:0;right:0;top:0;height:300px;background:#151517;border-bottom:2px solid #2a2a2e;z-index:20;text-align:center}
+#hdr .av{width:130px;height:130px;border-radius:50%;margin:60px auto 10px;background:#1d4a36;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hdr .av img{width:100%}
+#hdr .nm{color:#fff;font-size:40px;font-family:X}
+#list{position:absolute;left:0;right:0;top:300px;bottom:0;overflow:hidden}
+#inner{position:absolute;left:0;right:0;bottom:560px;padding:0 200px 0 50px}
+.m{max-width:680px;font-size:56px;line-height:1.2;padding:26px 36px;border-radius:44px;margin:16px 0;font-family:X,'Noto Color Emoji';transform-origin:var(--o)}
+.g{background:#2c2c30;color:#fff;--o:0 100%}
+.me{background:#2f7cf6;color:#fff;margin-left:auto;--o:100% 100%}
+.sep{text-align:center;color:#8e8e93;font-size:36px;margin:40px 0 10px}
+.seen{text-align:right;color:#8e8e93;font-size:32px}
+.typing{display:inline-flex;gap:12px;padding:30px 36px}.typing i{width:22px;height:22px;border-radius:50%;background:#8e8e93;display:block}
+#stamp{position:absolute;left:140px;top:820px;font-size:110px;color:#ff453a;border:12px solid #ff453a;border-radius:26px;padding:0 30px;transform:rotate(-12deg);opacity:0;z-index:25;background:rgba(0,0,0,.6)}
+#streak{position:absolute;left:0;right:0;top:400px;text-align:center;z-index:25;opacity:0}
+#streak span{display:inline-block;background:#ff9f0a;color:#111;font-size:80px;padding:20px 50px;border-radius:60px;font-family:X,'Noto Color Emoji';box-shadow:0 12px 0 rgba(0,0,0,.5)}
+#cap{top:1480px}
+.hook{font-family:X,'Noto Color Emoji'}
+</style></head><body><div id="st">
+<div id="hdr"><div class="av"><img src="logo.png"></div><div class="nm">My Goal 🏔️</div></div>
+<div id="list"><div id="inner"></div></div>
+<svg id="cv" width="1080" height="1920" style="position:absolute;inset:0;z-index:15;pointer-events:none"></svg><div id="stamp">LEFT ON READ</div>
+<div id="streak"><span>🔥 Day 47</span></div>
+<div class="hook" id="hook" style="top:620px;z-index:35;background:rgba(0,0,0,.75);padding:30px 0">When your goal<br><em>texts you</em> 💀</div>
+<div id="cap"></div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">One goal.<br>One <em>small step</em> a day.</div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div></div>
+<script src="common.js"></script><script>
+// [line, offsetFraction, html]
+const M=[
+ [1,0,'<div class="sep">Jan 1</div>'],[1,.25,'<div class="m me">LET\'S DO THIS 💪</div>'],[1,.6,'<div class="m me">5AM gym. Every. Single. Day. 🔥🔥🔥</div>'],[1,.85,'<div class="seen">Read</div>'],
+ [2,0,'<div class="sep">Jan 4 · 6:02 AM</div>'],[2,.2,'<div class="m g">You up? Gym? 🏋️</div>'],
+ [3,0,'<div class="sep">Jan 8</div>'],[3,.15,'<div class="m g">Hello??</div>'],[3,.5,'<div class="m g">👀</div>'],
+ [4,0,'<div class="sep">Feb 2</div>'],[4,.15,'<div class="m g">I guess we\'re done.</div>'],
+ [5,0,'@clear'],[5,.05,'<div class="sep">Today</div>'],[5,.3,'<div class="m g">I never needed every day.</div>'],
+ [6,0,'<div class="m g">Just 10 min today? 🙏</div>'],[6,.45,'<div class="m me">Done ✅</div>']];
+$('#cv').innerHTML=charSVG('p',{hair:'curly',hairC:'#2a1a14',skin:'#b0784f',shirt:'#7a3fb0'});
+window.render=t=>{caption(t);punch(t);
+ const hk=$('#hook');hk.style.opacity=t<Le(0)+.1?1:0;hk.style.transform=`scale(${.3+.7*k(t,0,.18,E.back)})`;
+ let html='';let start=0;M.forEach((m,i)=>{const at=L(m[0])+m[1]*S[m[0]].d;if(t>=at&&m[2]==='@clear')start=i+1});
+ M.forEach((m,i)=>{if(i<start||m[2]==='@clear')return;const at=L(m[0])+m[1]*S[m[0]].d;if(t<at)return;const p=k(t,at,at+.2,E.back);html+=`<div style="transform:scale(${p});opacity:${cl(p*1.5)}">${m[2]}</div>`});
+ // typing dots (me, then gives up) during line 2
+ if(t>=L(2)+.5&&t<Le(2)&&Math.floor(t*3)%3!==2)html+=`<div class="m me typing" style="width:auto;display:flex;margin-left:auto;max-width:180px"><i></i><i></i><i></i></div>`;
+ $('#inner').innerHTML=html;
+ const dim=t>=L(3)&&t<L(5);$('#list').style.filter=dim?`saturate(${t>=L(4)?.2:.6})`:'';
+ const sp=k(t,L(4)+.4,L(4)+.6,E.back);$('#stamp').style.opacity=t>=L(4)+.4&&t<L(5)?1:0;$('#stamp').style.transform=`rotate(-12deg) scale(${2-sp})`;
+ const zp=k(t,L(6)+S[6].d*.6,L(6)+S[6].d*.6+.25,E.back);$('#streak').style.opacity=t>=L(6)+S[6].d*.6&&t<L(7)?1:0;$('#streak').style.transform=`scale(${zp})`;
+ {let m='smile',l=10,r=-10,x=false,y=1300,rot=0;
+ if(t>=L(1)&&t<L(2)){m='open';l=150;r=-150}
+ if(t>=L(2)&&t<L(4)){x=true;m='flat';rot=-12;y=1320}
+ if(t>=L(4)&&t<L(5)){m='sad';l=40;r=-40}
+ if(t>=L(6)+S[6].d*.45){m='open';l=150;r=-150}
+ pose("p",975,y,.7,{m,l,r,x,rot})}
+ endcard(t,7);
+};
+window.__ready=true;
+</script></body></html>

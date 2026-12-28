@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#vf{position:absolute;inset:40px;z-index:28;pointer-events:none}
+#vf b{position:absolute;width:110px;height:110px;border:8px solid #fff;opacity:.9}
+#rec{position:absolute;left:90px;top:90px;color:#fff;font-size:44px;z-index:29;letter-spacing:3px}#rec i{display:inline-block;width:30px;height:30px;border-radius:50%;background:#ff3b30;margin-right:14px}
+#tc{position:absolute;right:90px;top:90px;color:#fff;font-size:44px;z-index:29;letter-spacing:3px}
+#lt{position:absolute;left:70px;top:1340px;z-index:29;opacity:0}
+#lt .a{display:inline-block;background:#ffcf4a;color:#111;font-size:54px;padding:12px 30px}
+#lt .b{display:block;background:rgba(0,0,0,.75);color:#fff;font-size:40px;padding:10px 30px;font-style:italic;width:max-content}
+#cap{top:1500px}
+</style></head><body><div id="st">
+<svg id="sc" width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a84b"/><stop offset=".6" stop-color="#f9d38a"/><stop offset="1" stop-color="#f3e2b0"/></linearGradient></defs>
+ <g id="world">
+ <rect x="-600" width="2400" height="1920" fill="url(#sk)"/>
+ <circle cx="760" cy="520" r="170" fill="#fff3c9" opacity=".9"/>
+ <g id="mtn" opacity="0"><polygon points="900,1300 1400,420 1900,1300" fill="#f2ede0"/><polygon points="1400,420 1350,520 1390,505 1420,540 1460,515" fill="#fff"/><polygon points="1300,1300 1600,820 1900,1300" fill="#e0b03a"/>
+   <path d="M1050,1290 L1380,1120 L1200,960 L1440,800 L1330,640 L1400,480" fill="none" stroke="#9a6a2e" stroke-width="12" stroke-dasharray="26 18"/></g>
+ <g fill="#3f5a2a"><path d="M80,1200 q60,-120 140,0 z"/><rect x="146" y="1120" width="12" height="120"/><ellipse cx="152" cy="1110" rx="120" ry="30"/></g>
+ <ellipse cx="-200" cy="1104" rx="130" ry="34" fill="#3f5a2a"/><rect x="-206" y="1104" width="14" height="140" fill="#3f5a2a"/>
+ <rect x="-600" y="1230" width="2400" height="700" fill="#c9a35a"/>
+ <g id="grass"></g>
+ <g id="couches"></g>
+ <g id="fan"></g>
+ <g id="herd"></g>
+ </g>
+ <g id="sci"></g>
+</svg>
+<div id="vf"><b style="left:0;top:0;border-right:0;border-bottom:0"></b><b style="right:0;top:0;border-left:0;border-bottom:0"></b><b style="left:0;bottom:0;border-right:0;border-top:0"></b><b style="right:0;bottom:0;border-left:0;border-top:0"></b></div>
+<div id="rec"><i></i>REC</div><div id="tc">00:00:00</div>
+<div id="lt"><span class="a" id="la"></span><span class="b" id="lb"></span></div>
+<div class="hook" id="hook" style="top:300px;z-index:35">Rare footage of someone<br>who <em>kept</em> their resolution</div>
+<div id="cap"></div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">Join the <em>rare ones.</em></div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div></div>
+<script src="common.js"></script><script>
+const HERD=[{hair:'short',hairC:'#2a1a14',skin:'#c98d6b',shirt:'#2a6fd6'},{hair:'bun',hairC:'#3a2416',skin:'#8d5a3b',shirt:'#d94a3a'},{hair:'curly',hairC:'#c98a3a',skin:'#f0c8a8',shirt:'#7a3fb0'},{hair:'ponytail',hairC:'#120c0a',skin:'#b0784f',shirt:'#e0702a'},{hair:'cap',hairC:'#1f9e66',skin:'#e2a982',shirt:'#555'},{hair:'short',hairC:'#d9b36a',skin:'#f0c8a8',shirt:'#2aa1b0'}];
+// hero = index 6
+$('#herd').innerHTML=HERD.map((o,i)=>charSVG('h'+i,o)).join('')+charSVG('hero',{hair:'bun',hairC:'#2a1a14',skin:'#c98d6b',shirt:'#1f7a52'});
+let gr='';for(let i=0;i<40;i++){const x=-600+i*62;gr+=`<path d="M${x},1240 l10,-40 l10,40 l10,-30 l8,30z" fill="#a88a45"/>`}$('#grass').innerHTML=gr;
+const couch=(x)=>`<g transform="translate(${x},1150) scale(.5,1)"><rect x="-130" y="40" width="260" height="90" rx="20" fill="#8a3a5a"/><rect x="-130" y="-10" width="260" height="70" rx="24" fill="#a84a70"/><rect x="-150" y="20" width="40" height="110" rx="14" fill="#7a2f4c"/><rect x="110" y="20" width="40" height="110" rx="14" fill="#7a2f4c"/></g>`;
+$('#sci').innerHTML=[0,1].map(i=>`<g id="s${i}">${charSVG('sc'+i,{hair:i?'bun':'short',hairC:'#ddd',skin:i?'#8d5a3b':'#f0c8a8',shirt:'#f4f4f4',glasses:true,hold:'<rect x="-30" y="110" width="60" height="80" fill="#c9a24a" stroke="#111" stroke-width="4"/>'})}<text id="q${i}" x="0" y="-240" font-size="120" text-anchor="middle" font-family="X" fill="#fff" stroke="#111" stroke-width="5">?</text></g>`).join('');
+window.render=t=>{caption(t);punch(t);
+ const hk=$('#hook');hk.style.opacity=t<Le(0)+.2?1:0;hk.style.transform=`scale(${.3+.7*k(t,0,.18,E.back)})`;
+ $('#rec i').style.opacity=Math.floor(t*2)%2?1:.2;const fr=Math.floor(t*24)%24,sec=Math.floor(t);$('#tc').textContent=`06:${String(12+Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}:${String(fr).padStart(2,'0')}`;
+ // lower third
+ let la='',lb='',lo=0;
+ if(t>=L(0)+.3&&t<L(2)){la='THE RESOLUTION MAKER';lb='Homo januarius'}
+ if(t>=L(1)+.3&&t<L(2)){la='MATING DISPLAY';lb='12 goals, all at once'}
+ if(t>=L(2)&&t<L(4)){la='JANUARY 8';lb='The herd thins'}
+ if(t>=L(4)&&t<L(6)){la='RARE SPECIMEN';lb='Homo one-step-a-day-ius'}
+ if(t>=L(6)&&t<L(7)){la='DAY 63';lb='Still climbing'}
+ $('#la').textContent=la;$('#lb').textContent=lb;$('#lt').style.opacity=la?1:0;
+ // camera pan: world translateX
+ let cam=0;if(t>=L(4))cam=-560*k(t,L(4),L(4)+.8);$('#world').setAttribute('transform',`translate(${cam},0)`);
+ $('#mtn').setAttribute('opacity',t>=L(4)?1:0);
+ // herd positions
+ const walk=Math.sin(t*14);
+ for(let i=0;i<6;i++){let x=-300,y=1150,m='smile',l=10,r=-10,rot=0,x2=false;
+   if(t>=L(2)){const p=k(t,L(2),L(2)+.8);x=60+i*120+p*100;l=30*Math.sin(t*14+i);r=-l;m='open';y=1150-Math.abs(Math.sin(t*14+i))*12;
+     if(t>=L(2)+S[2].d*.6&&i%2==0){x-=600*k(t,L(2)+S[2].d*.6,Le(2))}}
+   if(t>=L(3)){const sx=110+i*125;x=sx;const p=k(t,L(3)+.1*i,L(3)+.1*i+.4);rot=-80*p;y=1150+40*p;m='dead';x2=p>.5;l=80;r=-80}
+   pose('h'+i,x,y,.8,{m,l,r,rot,x:x2});$('#h'+i).setAttribute('opacity',t>=L(2)?1:0)}
+ $('#couches').innerHTML=t>=L(3)?[0,1,2,3,4,5].map(i=>couch(110+i*125)).join(''):'';
+ // hero
+ let hx=540,hy=1150,hs=1.1,hl=10,hr=-10,hm='smile';
+ if(t<L(2)){hx=-200+740*k(t,0,L(1)-.2);hl=25*walk;hr=-25*walk}
+ if(t>=L(1)&&t<L(2)){hm='open';hl=150;hr=-150}
+ if(t>=L(2)&&t<L(4)){hx=900;hs=.8;hm='smile'}
+ if(t>=L(4)){hs=.8;hm='smile';hx=900;
+   if(t>=L(5)){const pts=[[1050,1290],[1380,1120],[1200,960],[1440,800],[1330,640],[1400,480]];const p=k(t,L(5),Le(6),E.lin)*0.85;
+     let segs=[],tot=0;for(let j=1;j<pts.length;j++){const d=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);segs.push(d);tot+=d}
+     let rr=p*tot,q=pts[0];for(let j=0;j<segs.length;j++){if(rr<=segs[j]){const f=rr/segs[j];q=[pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f];break}rr-=segs[j];q=pts[j+1]}
+     hx=q[0];hy=q[1]-60;hs=.5;hl=25*walk;hr=-25*walk}}
+ pose('hero',hx,hy,hs,{l:hl,r:hr,m:hm});
+ // glow outline when rare specimen
+ $('#hero').style.filter=t>=L(4)&&t<L(5)+.5?'drop-shadow(0 0 18px #fff6a0) drop-shadow(0 0 30px #ffcf4a)':'';
+ // fan of goal papers
+ let fan='';if(t>=L(1)+.2&&t<L(2)){const p=k(t,L(1)+.2,L(1)+.7,E.back);for(let i=0;i<12;i++){const a=(-160+i*(140/11))*Math.PI/180;const R=330*p;const x=hx+Math.cos(a)*R,y=hy-80+Math.sin(a)*R;
+   fan+=`<g transform="translate(${x},${y}) rotate(${a*180/Math.PI+90})"><rect x="-45" y="-60" width="90" height="120" rx="8" fill="${['#fffaf0','#ffd27a','#ffb0a0'][i%3]}" stroke="#111" stroke-width="4"/><line x1="-25" y1="-30" x2="25" y2="-30" stroke="#d94a3a" stroke-width="8"/></g>`}}
+ $('#fan').innerHTML=fan;
+ // scientists
+ const sp=k(t,L(6),L(6)+.4,E.back);[0,1].forEach(i=>{pose('sc'+i,0,0,1,{m:'open',l:i?60:20,r:i?-20:-60});
+   $('#s'+i).setAttribute('transform',`translate(${200+i*680},${1800+(1-sp)*600}) scale(1.1)`);$('#q'+i).setAttribute('opacity',Math.floor(t*4+i)%2?1:.4)});
+ $('#sci').style.display=t>=L(6)&&t<L(7)?'':'none';
+ endcard(t,7);
+};
+window.__ready=true;
+</script></body></html>
