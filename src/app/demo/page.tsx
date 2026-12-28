@@ -5,7 +5,7 @@ import { ArrowUpRight, CalendarClock, HeartPulse, Landmark, ListChecks, MessageC
 import { brand } from "@/config/brand";
 import { createClient } from "@/lib/supabase/server";
 import { appViewport } from "@/config/app-viewport";
-import { Logo } from "@/components/logo";
+import { LogoMark, Wordmark } from "@/components/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { StartDemoForm } from "./start-demo-form";
 
@@ -45,69 +45,88 @@ export default async function DemoPage() {
   const signedInForReal = Boolean(claims?.sub) && claims?.is_anonymous !== true;
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-background text-foreground">
-      <div aria-hidden className="bg-assistant pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-70 blur-3xl" />
-      <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-        <Logo />
-        <ButtonLink href="/signup" variant="ghost" size="sm">
-          Create account
-        </ButtonLink>
+    // Always light, like the landing page and the other public pages.
+    <div data-mode="light" className="min-h-dvh bg-background text-foreground">
+      {/* Same bar as the landing page: brand, sign in, one gold action. */}
+      <header className="sticky top-0 z-20 border-b border-line bg-background/95">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" aria-label={`${brand.name} home`} className="inline-flex items-center gap-2.5">
+            <LogoMark className="size-[30px]" />
+            <Wordmark className="hidden h-[11px] sm:block" />
+          </Link>
+          <nav className="flex items-center gap-4 text-[15px] sm:gap-6">
+            {signedInForReal ? null : (
+              <Link href="/login" className="whitespace-nowrap text-muted hover:text-foreground">
+                Sign in
+              </Link>
+            )}
+            <ButtonLink href="/early-access" variant="gold" size="sm">
+              Get early access
+            </ButtonLink>
+          </nav>
+        </div>
       </header>
 
-      <main className="relative mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <section className="grid items-center gap-10 pt-6 sm:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-          <div>
-            <p className="type-eyebrow text-gold-ink">Interactive demo · sample data</p>
-            <h1 className="type-display mt-4 text-[44px] leading-[1.02] sm:text-[60px]">See what {brand.name} can become.</h1>
-            <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-muted">
-              Step into a week in the life of Alex: a full-time job, an online degree, a design studio on the side, and a goal to save. The advisor sees how it all fits together, and helps when it doesn&apos;t.
-            </p>
-            <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-muted">
-              Everything is sample data. No real accounts, banks, devices or calendars are connected, and nothing you do leaves the demo.
-            </p>
-          </div>
-          <div className="rounded-[28px] border border-line bg-surface p-6 shadow-card sm:p-8">
-            {inDemo ? (
-              <div className="flex flex-col gap-3">
-                <p className="type-display text-[26px] leading-tight">Your demo is ready.</p>
-                <ButtonLink href="/dashboard" size="lg" className="w-full">
-                  Continue the demo
-                </ButtonLink>
-                <StartDemoForm label="Start over with a fresh demo" />
-              </div>
-            ) : (
-              <>
-                <p className="type-display text-[26px] leading-tight">Explore it yourself.</p>
-                <p className="mb-5 mt-2 text-[14px] text-muted">No sign-up. The demo resets whenever you like.</p>
-                <StartDemoForm />
-              </>
-            )}
-            <p className="mt-3 text-[13px] text-muted">
-              {signedInForReal ? "You're signed in to your own account. Starting the demo signs you out first; your account isn't affected." : "Sample data only. Nothing you do here touches anyone's real account."}
-            </p>
+      <main>
+        <section className="hero-forest">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+            <div className="stagger">
+              <p className="type-eyebrow">Interactive demo · sample data</p>
+              <h1 className="type-display mt-4 text-[42px] leading-[1.02] sm:text-[64px]">
+                See the app. <em>With a sample life.</em>
+              </h1>
+              <p className="hero-muted mt-5 max-w-[46ch] text-[17px] leading-relaxed sm:text-[19px]">
+                Step into a week in the life of Alex: a full-time job, an online degree, a design studio on the side, and a goal to save. The advisor sees how it all fits together, and helps when it doesn&apos;t.
+              </p>
+              <p className="hero-muted mt-3 max-w-[52ch] text-[14px] leading-relaxed opacity-80">
+                Everything is sample data. No real accounts, banks, devices or calendars are connected, and nothing you do leaves the demo.
+              </p>
+            </div>
+            <div className="on-paper rounded-[22px] border border-line bg-surface p-6 text-foreground shadow-lift sm:p-8">
+              {inDemo ? (
+                <div className="flex flex-col gap-3">
+                  <p className="type-display text-[28px] leading-tight">Your demo is ready.</p>
+                  <ButtonLink href="/dashboard" variant="gold" size="lg" className="w-full">
+                    Continue the demo
+                  </ButtonLink>
+                  <StartDemoForm label="Start over with a fresh demo" secondary />
+                </div>
+              ) : (
+                <>
+                  <p className="type-display text-[28px] leading-tight">
+                    Explore it <em>yourself.</em>
+                  </p>
+                  <p className="mb-5 mt-2 text-[14px] text-muted">No sign-up. The demo resets whenever you like.</p>
+                  <StartDemoForm />
+                </>
+              )}
+              <p className="mt-3 text-[13px] text-muted">
+                {signedInForReal ? "You're signed in to your own account. Starting the demo signs you out first; your account isn't affected." : "Sample data only. Nothing you do here touches anyone's real account."}
+              </p>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="try-title" className="mt-16 sm:mt-24">
+        <section aria-labelledby="try-title" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="try-title" className="type-display text-[32px] leading-tight sm:text-[40px]">
-              What you can try
+            <h2 id="try-title" className="type-display text-[34px] leading-tight sm:text-[48px]">
+              What you can <em>try.</em>
             </h2>
-            <p className="max-w-[46ch] text-[14px] text-muted">Each card says what&apos;s live in the demo and what&apos;s simulated with sample data.</p>
+            <p className="max-w-[46ch] text-[15px] text-muted">Each card says what&apos;s live in the demo and what&apos;s simulated with sample data.</p>
           </div>
-          <ul className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
-              <li key={f.title} className="flex flex-col rounded-panel bg-surface-raised p-5 shadow-card">
+              <li key={f.title} className="flex flex-col rounded-[18px] border border-line bg-surface p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-gold-ink">
+                  <span className="flex size-10 items-center justify-center rounded-full border border-gold/50 text-gold-ink">
                     <f.icon className="size-5" strokeWidth={1.7} aria-hidden />
                   </span>
                   <span className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-muted">{f.mode}</span>
                 </div>
-                <p className="mt-4 text-[16px] font-semibold">{f.title}</p>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{f.body}</p>
+                <p className="mt-4 text-[17px] font-semibold">{f.title}</p>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{f.body}</p>
                 {inDemo ? (
-                  <Link href={f.href} className="mt-auto inline-flex items-center gap-1 pt-4 text-[14px] font-semibold text-gold-ink hover:underline">
+                  <Link href={f.href} className="mt-auto inline-flex items-center gap-1 pt-4 text-[15px] font-semibold text-gold-ink underline-offset-4 hover:underline">
                     {f.cta} <ArrowUpRight className="size-4" aria-hidden />
                   </Link>
                 ) : null}
@@ -116,38 +135,48 @@ export default async function DemoPage() {
           </ul>
         </section>
 
-        <section className="mt-12 grid grid-cols-1 gap-4 rounded-panel border border-line p-6 sm:grid-cols-2 sm:p-8">
-          <div>
-            <h2 className="text-[15px] font-semibold">Live in the demo</h2>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
-              The advisor (real AI, with a message limit), planning, tasks, goals, check-ins and reviews. Changes you make are saved in your demo and show up everywhere at once.
-            </p>
-          </div>
-          <div>
-            <h2 className="text-[15px] font-semibold">Simulated with sample data</h2>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
-              Health (entries, not a device), finances (a plan, not a bank), and the calendar (commitments, not a real calendar). Nothing pretends to be connected, and no real event or transaction is ever changed.
-            </p>
+        <section className="bg-surface-2">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 py-14 sm:grid-cols-2 sm:px-8">
+            <div className="border-t-2 border-gold pt-4">
+              <h2 className="type-display text-[26px]">Live in the demo</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                The advisor (real AI, with a message limit), planning, tasks, goals, check-ins and reviews. Changes you make are saved in your demo and show up everywhere at once.
+              </p>
+            </div>
+            <div className="border-t-2 border-gold pt-4">
+              <h2 className="type-display text-[26px]">Simulated with sample data</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                Health (entries, not a device), finances (a plan, not a bank), and the calendar (commitments, not a real calendar). Nothing pretends to be connected, and no real event or transaction is ever changed.
+              </p>
+            </div>
           </div>
         </section>
 
-        <p className="mt-14 text-center text-[15px] text-muted">
-          Ready for your own?{" "}
-          <Link href="/signup" className="font-medium text-gold-ink hover:underline">
-            Create your {brand.name}
-          </Link>
-        </p>
-        <p className="mt-4 text-center text-[13px] text-muted">
-          By starting the demo you agree to our{" "}
-          <Link href="/terms" className="underline-offset-2 hover:underline">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="underline-offset-2 hover:underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+          <div className="hero-forest flex flex-col items-stretch justify-between gap-5 rounded-[22px] p-7 sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <p className="type-eyebrow">Ready for your own?</p>
+              <p className="type-display mt-2 text-[30px] leading-tight">
+                Be first in when it <em>opens.</em>
+              </p>
+              <p className="hero-muted mt-1.5 text-[15px]">Free right now. No card.</p>
+            </div>
+            <ButtonLink href="/early-access" variant="gold" size="lg">
+              Get early access
+            </ButtonLink>
+          </div>
+          <p className="mt-8 text-center text-[13px] text-muted">
+            By starting the demo you agree to our{" "}
+            <Link href="/terms" className="underline-offset-2 hover:underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline-offset-2 hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </section>
       </main>
     </div>
   );

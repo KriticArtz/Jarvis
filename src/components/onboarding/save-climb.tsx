@@ -46,7 +46,7 @@ export function SaveClimb({ compact = false }: { compact?: boolean }) {
         <Input id="save-password" name="password" type="password" autoComplete="new-password" required minLength={8} />
       </Field>
       <FormMessage>{state.error}</FormMessage>
-      <SubmitButton pendingText="Saving…">Save my account</SubmitButton>
+      <SubmitButton variant="gold" pendingText="Saving…">Save my account</SubmitButton>
       <p className="text-center text-[12px] leading-relaxed text-muted">
         By saving, you confirm you&apos;re at least {brand.legal.minimumAge} and agree to our{" "}
         <Link href="/terms" className="underline-offset-2 hover:underline">

@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { RotateCcw } from "lucide-react";
-import { brand } from "@/config/brand";
-import { exitDemoToSignup, resetDemo } from "@/lib/actions/demo";
+import Link from "next/link";
+import { resetDemo } from "@/lib/actions/demo";
 
 /** Slim, always-visible reminder that this is a demo with sample data. */
 export function DemoBanner() {
@@ -27,11 +27,9 @@ export function DemoBanner() {
           >
             <RotateCcw className={pending ? "size-3.5 animate-spin" : "size-3.5"} /> <span>{pending ? "Resetting" : "Reset"}</span>
           </button>
-          <form action={exitDemoToSignup}>
-            <button type="submit" className="rounded-full bg-accent px-3 py-1.5 font-medium text-accent-foreground transition-all hover:bg-accent-hover active:scale-95">
-              Create your own<span className="hidden sm:inline"> {brand.name}</span>
-            </button>
-          </form>
+          <Link href="/early-access" className="btn-gold rounded-full px-3 py-1.5 font-semibold transition-all active:scale-95">
+            Get early access
+          </Link>
         </div>
       </div>
     </div>

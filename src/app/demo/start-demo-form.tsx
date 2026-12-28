@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 
 const noopSubscribe = () => () => {};
 
-export function StartDemoForm({ label = "Start the demo" }: { label?: string }) {
+export function StartDemoForm({ label = "Start the demo", secondary = false }: { label?: string; secondary?: boolean }) {
   const [state, action] = useActionState<DemoState, FormData>(startDemo, {});
   const tz = useSyncExternalStore(noopSubscribe, () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? "", () => "");
   return (
@@ -19,7 +19,7 @@ export function StartDemoForm({ label = "Start the demo" }: { label?: string }) 
         What should {brand.name} call you? (optional)
       </label>
       <Input id="demo-name" name="name" maxLength={40} autoComplete="given-name" placeholder="Your first name (optional)" className="h-[52px] text-center" />
-      <SubmitButton size="lg" className="w-full" pendingText="Setting up your demo…">
+      <SubmitButton variant={secondary ? "secondary" : "gold"} size="lg" className="w-full" pendingText="Setting up your demo…">
         {label} <ArrowRight className="size-4" />
       </SubmitButton>
       <FormMessage>{state.error}</FormMessage>

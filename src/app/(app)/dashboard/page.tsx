@@ -328,7 +328,7 @@ export default async function HomePage() {
        * right column. data-layout="wide" gives Home the wider canvas.
        */}
       <div data-layout="wide" className="grid grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,430px)]">
-        <header className="min-w-0 pt-1 xl:col-start-1 xl:row-start-1">
+        <header className="stagger min-w-0 pt-1 xl:col-start-1 xl:row-start-1">
           <div className="flex items-center justify-between gap-3">
             <p className="type-eyebrow">{formatLongDate(today)}</p>
             <div className="flex items-center gap-2">
@@ -338,7 +338,13 @@ export default async function HomePage() {
           </div>
           <h1 className="type-display mt-3 text-[40px] leading-[1.02] sm:text-[54px]">
             {greeting}
-            {firstName ? `, ${firstName}` : ""}.
+            {firstName ? (
+              <>
+                , <em>{firstName}.</em>
+              </>
+            ) : (
+              "."
+            )}
           </h1>
           <p className="mt-3 max-w-[52ch] text-[17px] leading-snug text-muted sm:text-[19px]">{line}</p>
         </header>
