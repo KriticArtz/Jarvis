@@ -145,12 +145,14 @@ export function ConvertLanding() {
           </div>
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-eyebrow lp-e1">AI planner for busy people with big goals</p>
+              <p className="lp-brandline lp-e1">
+                Your Life. <em>In Alignment.</em>
+              </p>
               <h1 id="hero-h" className="lp-e2">
                 Take control of the life <em>you&rsquo;re building.</em>
               </h1>
               <p className="lp-lede lp-e3">
-                One plan for your health, money, work and life, with a clear next step each day.
+                The AI planner for busy people with big goals. One plan for your health, money, work and life, with a clear next step each day.
               </p>
               <div className="lp-ctas lp-e4">
                 <EarlyAccessButton source="hero" />
