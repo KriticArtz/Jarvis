@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { RotateCcw } from "lucide-react";
 import { exitDemoToSignup, resetDemo } from "@/lib/actions/demo";
 import { brand } from "@/config/brand";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 
 export function DemoControls() {
@@ -28,8 +28,13 @@ export function DemoControls() {
         >
           <RotateCcw className="size-4" /> {pending ? "Resetting…" : "Reset demo"}
         </Button>
+        <ButtonLink href="/early-access" variant="gold">
+          Get early access
+        </ButtonLink>
         <form action={exitDemoToSignup}>
-          <Button type="submit">Create your own {brand.name}</Button>
+          <Button type="submit" variant="ghost">
+            Create your own {brand.name}
+          </Button>
         </form>
       </div>
       <FormMessage>{error}</FormMessage>

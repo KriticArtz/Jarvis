@@ -214,7 +214,9 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                 <ArovennaSymbol className="size-24 text-gold" />
               </MoonRing>
               <p className="mt-7 text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">The Ascent · From intention to action</p>
-              <h1 className="type-display mt-4 text-[38px] leading-[1.05] sm:text-[44px]">Let&apos;s get your life moving in the right direction.</h1>
+              <h1 className="type-display mt-4 text-[38px] leading-[1.05] sm:text-[44px]">
+                Let&apos;s get your life moving in the <em>right direction.</em>
+              </h1>
               <p className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-muted">
                 {brand.name} helps you bring your goals, responsibilities and routines together, so you can spend less time figuring everything out and more time actually doing it.
               </p>
@@ -278,7 +280,12 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
           ) : null}
 
           {shown === 3 ? (
-            <Step title="What would you like to accomplish?" subtitle="Say it the way you'd say it to a friend. I'll turn it into something measurable.">
+            <Step
+              title={
+                <>
+                  What would you like to <em>accomplish?</em>
+                </>
+              } subtitle="Say it the way you'd say it to a friend. I'll turn it into something measurable.">
               <label htmlFor="intention" className="sr-only">
                 What you&apos;d like to accomplish
               </label>
@@ -342,7 +349,12 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
           ) : null}
 
           {shown === 4 && plan ? (
-            <Step title="Your first action." subtitle="The best plans start with something you can actually do this week.">
+            <Step
+              title={
+                <>
+                  Your <em>first action.</em>
+                </>
+              } subtitle="The best plans start with something you can actually do this week.">
               <Advisor>
                 <p>
                   I&apos;ve framed your goal as <strong className="font-semibold">{plan.goal.title}</strong>
@@ -402,7 +414,12 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
           ) : null}
 
           {shown === 5 && plan ? (
-            <Step title="Your starting plan." subtitle="Here's where we begin. You can change any of it later.">
+            <Step
+              title={
+                <>
+                  Your <em>starting plan.</em>
+                </>
+              } subtitle="Here's where we begin. You can change any of it later.">
               <div className="flex flex-col gap-3">
                 <PlanCard label="Primary goal">
                   <Input aria-label="Primary goal" value={goalTitle} maxLength={120} onChange={(e) => setGoalTitle(e.target.value)} className="h-11 border-transparent bg-transparent px-0 text-[17px] font-semibold shadow-none focus:border-line" />
@@ -488,7 +505,13 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                   </p>
                 </div>
               </div>
-              <h1 className="type-display mt-5 text-[38px] leading-[1.05]">{firstName ? `Welcome, ${firstName}.` : "Welcome."}</h1>
+              <h1 className="type-display mt-5 text-[38px] leading-[1.05]">{firstName ? (
+                  <>
+                    Welcome, <em>{firstName}.</em>
+                  </>
+                ) : (
+                  "Welcome."
+                )}</h1>
               <Advisor className="mt-5">
                 <p>We&apos;ve established where you want to go. Now let&apos;s work on getting there.</p>
                 <p className="mt-2">I&apos;ll help you organize your time, keep track of your progress and adjust when life doesn&apos;t go according to plan.</p>
@@ -573,7 +596,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
   );
 }
 
-function Step({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+function Step({ title, subtitle, children }: { title: React.ReactNode; subtitle?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-1 flex-col pt-6">
       <h1 className="type-display text-[34px] leading-[1.06]">{title}</h1>

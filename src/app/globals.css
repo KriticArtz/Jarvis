@@ -1168,6 +1168,15 @@ h3 {
   .btn-secondary {
     box-shadow: inset 0 0 0 1px var(--hairline);
   }
+  /* The landing page's champagne action (same values as .lp-btn-gold). */
+  .btn-gold {
+    color: #15281f;
+    background: linear-gradient(180deg, #e8d3a2, #c9a660);
+    box-shadow: 0 10px 24px -12px rgba(201, 166, 96, 0.9);
+  }
+  .btn-gold:hover {
+    box-shadow: 0 14px 28px -12px rgba(201, 166, 96, 1);
+  }
   /* The landing page keeps its original button depth. */
   .landing .btn-primary {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -2082,10 +2091,8 @@ h3 {
 }
 .ascent-primary {
   color: #15281f;
-  background: linear-gradient(180deg, #f0d9a6, #c9a35e);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 10px 30px -12px rgba(201, 163, 94, 0.8);
+  background: linear-gradient(180deg, #e8d3a2, #c9a660);
+  box-shadow: 0 10px 24px -12px rgba(201, 166, 96, 0.9);
 }
 /* Today's climb on Home: the ring fills, the sky follows the time of day, wins pop. */
 .today-vista {
@@ -2506,5 +2513,48 @@ h3 {
   100% {
     opacity: 0;
     transform: translate(-50%, -50%);
+  }
+}
+
+/* ------------------------------------------------- Landing page (V7) language */
+/* Big serif headings can end on a gold italic phrase, as on the landing page.
+   It follows each mode's --gold-ink; the forest band sets its own lighter gold. */
+.type-display em {
+  font-style: italic;
+  color: var(--em-gold, var(--gold-ink));
+}
+/* The landing page's forest hero band. */
+.hero-forest {
+  --em-gold: #e3c98f;
+  color: #ece6d6;
+  background: radial-gradient(120% 80% at 80% 0%, #1e3a2c 0%, #15281f 45%, #0c1a14 100%);
+}
+/* A paper card sitting on the forest band keeps the light-ground gold. */
+.hero-forest .on-paper {
+  --em-gold: var(--gold-ink);
+}
+.hero-forest .type-eyebrow {
+  color: #d8be80;
+}
+.hero-forest .hero-muted {
+  color: rgba(236, 230, 214, 0.78);
+}
+/* Staggered entrance: children rise in once, 60ms apart (250-400ms each). */
+.stagger > * {
+  animation: stagger-in 380ms var(--ease-soft) both;
+}
+.stagger > :nth-child(2) { animation-delay: 60ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 180ms; }
+.stagger > :nth-child(n + 5) { animation-delay: 240ms; }
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none;
   }
 }

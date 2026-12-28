@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "gold" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 /*
- * Pill buttons. Primary carries the accent (the one thing to do here);
+ * Pill buttons. Gold is the screen's one main action (as on the landing
+ * page); primary carries the accent;
  * secondary is a quiet filled surface; ghost is text-weight. Press feedback
  * is a short spring scale; focus uses the accent ring.
  */
@@ -15,6 +16,8 @@ const base =
 const variants: Record<Variant, string> = {
   // Depth lives in .btn-primary / .btn-secondary (globals.css, components layer) so a page's own shadow-* class can override it.
   primary: "btn-primary bg-accent text-accent-foreground hover:bg-accent-hover",
+  // The landing page's champagne action: one per screen, for the main thing to do.
+  gold: "btn-gold font-semibold",
   secondary: "btn-secondary bg-surface-2 text-foreground hover:bg-[color-mix(in_oklab,var(--surface-2)_88%,var(--foreground))]",
   ghost: "text-accent hover:bg-accent-soft",
   danger: "bg-danger-soft text-danger hover:bg-[color-mix(in_oklab,var(--danger-soft)_85%,var(--danger))]",

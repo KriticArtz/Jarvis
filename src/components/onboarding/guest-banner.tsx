@@ -23,7 +23,7 @@ export function GuestBanner({ isGuest }: { isGuest: boolean }) {
           <span className="font-semibold text-foreground">You&apos;re climbing as a guest.</span>
           <span className="hidden sm:inline"> Save your account so your plan isn&apos;t lost.</span>
         </p>
-        <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-full bg-accent px-3 py-1.5 font-semibold text-accent-foreground transition-all hover:bg-accent-hover active:scale-95">
+        <button type="button" onClick={() => setOpen(true)} className="btn-gold shrink-0 rounded-full px-3 py-1.5 font-semibold transition-all active:scale-95">
           Save my account
         </button>
       </div>
