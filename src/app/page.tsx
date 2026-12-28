@@ -3,7 +3,7 @@ import { ConvertLanding } from "@/components/marketing/convert/landing";
 
 const TITLE = "Arovenna — Take control of the life you're building";
 const DESCRIPTION =
-  "Arovenna is an AI planner for busy people with big goals. It turns your goals for health, money, work and life into one plan, with a clear next step each day. Free, no card.";
+  "Arovenna is an AI planner for busy people with big goals. It turns your goals for health, money, work and life into one plan, with a clear next step each day. Join early access or try the live demo, no sign-up.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

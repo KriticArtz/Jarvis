@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/logo";
 import { BeginButton } from "./begin-button";
+import { EarlyAccessButton } from "./early-access-button";
+import { LandingMotion } from "./motion";
 import { ProductTour, type TourStop } from "./product-tour";
 import "./landing.css";
 
 /**
  * The public landing page, built to convert: what it is and who it's for in the first screen, the real app early,
- * one primary action (Begin your ascent, which starts the guest climb) and one secondary (the no-sign-up demo).
+ * one primary action (Get early access, the real waitlist form) and one secondary (the no-sign-up demo). People who
+ * want to start today can still begin the guest climb from a quiet text link.
+ * Motion is purposeful and optional (motion.tsx): a short hero entrance, reveal-once sections, a slow mountain
+ * parallax, a sticky product tour and one animated progress ring. Everything reads without JavaScript.
  * Everything stated here is true of the live product today; anything not ready says "coming".
  */
 
@@ -84,8 +89,12 @@ const FAQ = [
     a: "People with real goals and busy lives: a job, studies, a side project, a family. If you keep starting over on the same goals, it's built for you.",
   },
   {
-    q: "What happens when I click Begin your ascent?",
-    a: "You start right away, with no account. Pick a goal, answer a few quick questions, and get your first plan in about a minute. If you like it, save it with your email at the end.",
+    q: "What do I get with early access?",
+    a: "You're on the list to hear first when Arovenna launches, including the iPhone and Android apps. Just your email, no payment, and you can unsubscribe any time.",
+  },
+  {
+    q: "Can I use it now?",
+    a: "Yes. The web app is open. Begin your ascent to make your first plan in about a minute with no account, and save it with your email at the end. Or explore the full demo first.",
   },
   {
     q: "Is it free?",
@@ -125,7 +134,7 @@ export function ConvertLanding() {
             <a href="#product" className="lp-hide-m">The app</a>
             <a href="#faq" className="lp-hide-m">FAQ</a>
             <Link href="/login">Sign in</Link>
-            <BeginButton size="sm" />
+            <EarlyAccessButton source="nav" size="sm" />
           </nav>
         </div>
       </header>
@@ -133,24 +142,37 @@ export function ConvertLanding() {
       <main>
         {/* 1 HERO: what it is, who it's for, why it matters, what to do next */}
         <section className="lp-hero" aria-labelledby="hero-h">
+          <div className="lp-hero-bg" aria-hidden>
+            <div className="lp-hero-art" />
+            <div className="lp-hero-glow" />
+          </div>
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-eyebrow">AI planner for busy people with big goals</p>
-              <h1 id="hero-h">
+              <p className="lp-eyebrow lp-e1">AI planner for busy people with big goals</p>
+              <h1 id="hero-h" className="lp-e2">
                 Take control of the life <em>you&rsquo;re building.</em>
               </h1>
-              <p className="lp-lede">
+              <p className="lp-lede lp-e3">
                 Arovenna turns your goals for health, money, work and life into one clear plan, and gives you the next step each day so you actually follow through.
               </p>
-              <div className="lp-ctas">
-                <BeginButton id="hero-begin" />
+              <div className="lp-ctas lp-e4">
+                <EarlyAccessButton source="hero" />
                 <Link href="/demo" className="lp-btn lp-btn-line">
                   Explore the demo
                 </Link>
               </div>
-              <p className="lp-reassure">Free, no card. Your first plan in about a minute. The demo needs no sign-up.</p>
+              <div className="lp-reassure lp-e4">
+                Early access is free, just your email. Want to start today? <BeginButton variant="link" />
+              </div>
             </div>
-            <figure className="lp-hero-shot">
+            <figure className="lp-hero-shot lp-e5">
+              <div className="lp-toast" aria-hidden>
+                <span className="lp-toast-check">&#10003;</span>
+                <span>
+                  <b>Workout done</b>
+                  <small>You moved up toward the summit</small>
+                </span>
+              </div>
               <picture>
                 <source media="(max-width: 760px)" srcSet="/landing/app/home-phone.webp" width={600} height={1218} />
                 <img src="/landing/app/home-desktop.webp" width={1600} height={953} alt="Arovenna Home: a goal shown as a mountain with milestones, and the advisor's next step" fetchPriority="high" />
@@ -162,7 +184,7 @@ export function ConvertLanding() {
 
         {/* 2 PROBLEM */}
         <section className="lp-sec" aria-labelledby="problem-h">
-          <div className="lp-wrap">
+          <div className="lp-wrap lp-rv">
             <h2 id="problem-h" className="lp-h2">
               Your goals are everywhere. <em>Your follow-through isn&rsquo;t.</em>
             </h2>
@@ -179,7 +201,7 @@ export function ConvertLanding() {
 
         {/* 3 SOLUTION: how the pieces come together */}
         <section className="lp-sec lp-sec-tint" id="how" aria-labelledby="how-h">
-          <div className="lp-wrap">
+          <div className="lp-wrap lp-rv">
             <h2 id="how-h" className="lp-h2">
               One place for all of it. <em>One next step.</em>
             </h2>
@@ -202,6 +224,16 @@ export function ConvertLanding() {
                 <b>Workout, upper body</b>
                 <span>It moves &ldquo;Exercise&rdquo; forward.</span>
               </div>
+              <div className="lp-ring" aria-label="Example goal: emergency fund, 52% of the way to the summit">
+                <svg viewBox="0 0 120 120" aria-hidden>
+                  <circle cx="60" cy="60" r="52" className="lp-ring-t" />
+                  <circle cx="60" cy="60" r="52" className="lp-ring-v" style={{ ["--p" as string]: 52 }} />
+                </svg>
+                <span className="lp-ring-n">
+                  <b className="lp-count" data-to="52">52</b>%
+                </span>
+                <span className="lp-ring-l">Emergency fund, to the summit</span>
+              </div>
             </div>
             <ol className="lp-steps">
               {STEPS.map((s) => (
@@ -221,10 +253,10 @@ export function ConvertLanding() {
         {/* 4 PRODUCT: show, don't tell */}
         <section className="lp-sec" id="product" aria-labelledby="product-h">
           <div className="lp-wrap">
-            <h2 id="product-h" className="lp-h2">
+            <h2 id="product-h" className="lp-h2 lp-rv">
               See the app. <em>The real one.</em>
             </h2>
-            <p className="lp-sub">Every screen here is the live app with a sample person, Alex. Anything that isn&rsquo;t ready yet says so.</p>
+            <p className="lp-sub lp-rv">Every screen here is the live app with a sample person, Alex. Anything that isn&rsquo;t ready yet says so.</p>
             <ProductTour stops={TOUR} />
             <div className="lp-demo-cta">
               <div>
@@ -240,7 +272,7 @@ export function ConvertLanding() {
 
         {/* 5 TRANSFORMATION */}
         <section className="lp-sec lp-sec-tint" aria-labelledby="outcome-h">
-          <div className="lp-wrap">
+          <div className="lp-wrap lp-rv">
             <h2 id="outcome-h" className="lp-h2">
               Less figuring it out. <em>More getting it done.</em>
             </h2>
@@ -257,7 +289,7 @@ export function ConvertLanding() {
 
         {/* 6 TRUST: privacy, honesty, pricing, questions */}
         <section className="lp-sec" id="trust" aria-labelledby="trust-h">
-          <div className="lp-wrap">
+          <div className="lp-wrap lp-rv">
             <h2 id="trust-h" className="lp-h2">
               Built to be trusted <em>with your life.</em>
             </h2>
@@ -283,10 +315,10 @@ export function ConvertLanding() {
                 <p className="lp-eyebrow">Pricing</p>
                 <h3>Free right now. No card.</h3>
                 <p>
-                  When paid plans arrive, there will still be a free plan, and prices will be posted here before anything is charged.
+                  The web app is free to use today, and early access is just your email. When paid plans arrive there will still be a free plan, and prices will be posted here before anything is charged.
                 </p>
               </div>
-              <BeginButton />
+              <EarlyAccessButton source="page" />
             </div>
 
             <div className="lp-faq" id="faq">
@@ -297,31 +329,37 @@ export function ConvertLanding() {
                   <p>{f.a}</p>
                 </details>
               ))}
-              <p className="lp-faq-more">
-                Waiting for the phone apps? <Link href="/early-access">Get notified when they launch</Link>.
-              </p>
+
             </div>
           </div>
         </section>
 
         {/* 7 FINAL CTA */}
-        <section className="lp-final" aria-labelledby="final-h">
+        <section className="lp-final lp-rv" aria-labelledby="final-h">
+          <div className="lp-final-art" aria-hidden>
+            <div className="lp-final-night" />
+            <div className="lp-final-dawn" />
+          </div>
           <div className="lp-wrap lp-final-in">
             <h2 id="final-h">
               Your next chapter <em>starts with a decision.</em>
             </h2>
-            <p>Make your first plan in about a minute. Free, no card.</p>
+            <p>Join early access and be first in line when Arovenna launches.</p>
             <div className="lp-ctas lp-ctas-c">
-              <BeginButton />
+              <EarlyAccessButton source="summit" />
               <Link href="/demo" className="lp-btn lp-btn-line">
                 Explore the demo
               </Link>
+            </div>
+            <div className="lp-final-start">
+              Ready now? <BeginButton variant="link" />
             </div>
             <p className="lp-tag">Your Life. In Alignment.</p>
           </div>
         </section>
       </main>
 
+      <LandingMotion />
       <footer className="lp-foot">
         <div className="lp-wrap lp-foot-in">
           <span className="lp-foot-brand">
