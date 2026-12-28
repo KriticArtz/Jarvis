@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#hud{position:absolute;left:40px;right:40px;top:60px;z-index:25}
+#lv{position:absolute;left:0;top:0;width:200px;height:200px;border-radius:30px;background:#141414;border:6px solid #c9a24a;text-align:center;color:#ffcf4a}
+#lv .a{font-size:40px;margin-top:22px;letter-spacing:4px;color:#e8e2d0}#lv .b{font-size:110px;line-height:110px}
+#xpw{position:absolute;left:230px;right:0;top:20px}
+#xpw .t{font-size:40px;color:#fff;letter-spacing:3px;display:flex;justify-content:space-between}
+#xpb{margin-top:10px;height:56px;border-radius:28px;background:#141414;border:5px solid #c9a24a;overflow:hidden}
+#xpf{height:100%;width:0;background:linear-gradient(90deg,#1f9e66,#7ce0a6);box-shadow:inset 0 -10px 0 rgba(0,0,0,.2)}
+#quest{position:absolute;left:0;right:0;top:240px;background:rgba(20,20,20,.88);border:5px solid #c9a24a;border-radius:26px;padding:22px 30px;color:#fff;font-size:46px}
+#quest .h{color:#ffcf4a;font-size:34px;letter-spacing:3px}#quest .r{display:flex;align-items:center;gap:18px;margin-top:10px}
+#quest .box{width:46px;height:46px;border:5px solid #fff;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#7ce0a6;font-size:44px}
+.big{position:absolute;left:0;right:0;text-align:center;z-index:28;font-size:150px;color:#ffcf4a;-webkit-text-stroke:6px #111;text-shadow:0 12px 0 #000;opacity:0}
+#xp{position:absolute;z-index:27;font-size:80px;color:#7ce0a6;-webkit-text-stroke:4px #111;opacity:0}
+#ach{position:absolute;left:90px;right:90px;top:820px;z-index:28;background:#141414;border:6px solid #ffcf4a;border-radius:30px;padding:26px;display:flex;align-items:center;gap:26px;color:#fff;opacity:0}
+#ach .tr{width:120px;height:120px;border-radius:24px;background:#ffcf4a;color:#141414;font-size:90px;text-align:center;line-height:120px}
+#ach .x{font-size:34px;color:#ffcf4a;letter-spacing:3px}#ach .y{font-size:64px}
+#bhp{position:absolute;left:520px;width:440px;top:800px;z-index:26;opacity:0}#bhp .t{color:#fff;font-size:34px;letter-spacing:2px}#bhp .b{height:36px;border:5px solid #111;background:#300;border-radius:12px;overflow:hidden}#bhp .f{height:100%;background:#d94a3a}
+</style></head><body><div id="st">
+<svg id="bg" width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient></defs>
+ <rect width="1080" height="1920" fill="url(#sky)" id="skyr"/>
+ <g id="clouds"></g><g id="hills"></g>
+ <g id="grd"></g>
+ <g id="boss" opacity="0"><path d="M0,0 L260,0 L260,330 Q200,300 160,340 Q110,300 60,340 Q20,300 0,330Z" fill="#fffaf0" stroke="#111" stroke-width="8"/>
+  <line x1="30" y1="70" x2="230" y2="70" stroke="#bbb" stroke-width="10"/><line x1="30" y1="110" x2="200" y2="110" stroke="#bbb" stroke-width="10"/>
+  <ellipse cx="85" cy="170" rx="26" ry="34" fill="#111"/><ellipse cx="175" cy="170" rx="26" ry="34" fill="#111"/><path d="M60,140 L110,155 M200,140 L150,155" stroke="#111" stroke-width="10"/>
+  <path d="M70,250 L100,230 L130,250 L160,230 L190,250" fill="none" stroke="#111" stroke-width="10"/>
+  <text x="130" y="-20" text-anchor="middle" font-family="X" font-size="40" fill="#fff" stroke="#111" stroke-width="2">THE LAST CHAPTER</text></g>
+ <g id="pages"></g>
+ <g id="chars"></g><g id="conf"></g>
+</svg>
+<div class="hook" id="hook" style="top:560px">Day 1 of treating<br>my life like a<br><em>video game.</em></div>
+<div id="hud"><div id="lv"><div class="a">LEVEL</div><div class="b" id="lvn">1</div></div>
+ <div id="xpw"><div class="t"><span id="day">DAY 1</span><span id="xpt">0 XP</span></div><div id="xpb"><div id="xpf"></div></div></div>
+ <div id="quest"><div class="h">MAIN QUEST</div><div>Write my first book</div><div class="r"><div class="box" id="chk"></div><span>Daily: write 1 page</span></div></div></div>
+<div id="xp">+50 XP</div>
+<div class="big" id="lvup" style="top:640px">LEVEL UP!</div>
+<div class="big" id="go" style="top:640px;color:#ff5a4a">GAME OVER</div>
+<div class="big" id="rs" style="top:820px;color:#7ce0a6;font-size:120px">RESPAWN</div>
+<div class="big" id="qc" style="top:560px;font-size:130px">QUEST<br>COMPLETE</div>
+<div id="ach"><div class="tr">★</div><div><div class="x">ACHIEVEMENT UNLOCKED</div><div class="y">Author</div></div></div>
+<div id="bhp"><div class="t">BOSS HP</div><div class="b"><div class="f" id="bhf"></div></div></div>
+<div id="cap"></div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">Your goals, as <em>quests</em><br>you'll actually finish.</div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div></div>
+<script src="common.js"></script><script>
+$('#chars').innerHTML=charSVG('c',{hair:'bun',hairC:'#3a2416',skin:'#e2a982',shirt:'#d94a3a',pants:'#22304a'});
+let cl_='';for(let i=0;i<6;i++)cl_+=`<g class="cl" data-x="${i*260}" data-y="${380+(i*97)%260}"><ellipse cx="0" cy="0" rx="90" ry="40" fill="#fff"/><ellipse cx="50" cy="-20" rx="60" ry="40" fill="#fff"/></g>`;$('#clouds').innerHTML=cl_;
+function scene(t){const sp=t*260;
+ document.querySelectorAll('.cl').forEach(c=>{const x=((+c.dataset.x-sp*.2)%1560+1560)%1560-240;c.setAttribute('transform',`translate(${x},${c.dataset.y})`)});
+ let h='';for(let i=-1;i<6;i++){const x=i*400-(sp*.5)%400;h+=`<ellipse cx="${x+200}" cy="1320" rx="260" ry="200" fill="#4fbf7a"/>`}$('#hills').innerHTML=h;
+ let g='<rect x="0" y="1390" width="1080" height="530" fill="#8a5a2b"/><rect x="0" y="1360" width="1080" height="40" fill="#3fa35f"/>';for(let i=-1;i<12;i++){const x=i*100-(sp)%100;g+=`<rect x="${x}" y="1400" width="96" height="96" fill="none" stroke="#6b4420" stroke-width="6"/>`}$('#grd').innerHTML=g}
+let XP=0;
+window.render=t=>{caption(t);punch(t);scene(t>=L(6)?L(6):t);
+ const hk=$('#hook');hk.style.opacity=t<Le(0)+.1?1:0;hk.style.transform=`scale(${.3+.7*k(t,0,.18,E.back)})`;
+ $('#quest').style.opacity=t>=L(1)?1:0;$('#quest').style.transform=`translateX(${(1-k(t,L(1),L(1)+.3,E.back))*-1100}px)`;
+ // days
+ let day=1;if(t>=L(4))day=Math.round(2+97*k(t,L(4),Le(5),E.lin));if(t>=L(6))day=100;$('#day').textContent='DAY '+day;
+ // xp + level
+ let xpp=0,lv=1;if(t>=L(2)+.5)xpp=.18*k(t,L(2)+.5,L(2)+.9);
+ if(t>=L(4))xpp=.18+.8*k(t,L(4),Le(4));
+ if(t>=L(5)){const n=3,per=S[5].d/n;const j=Math.min(n-1,Math.floor((t-L(5))/per));lv=2+j;xpp=k(t,L(5)+j*per,L(5)+(j+1)*per)}
+ if(t>=L(6)){lv=Math.max(lv,9)} if(t>=L(7))lv=10;
+ $('#lvn').textContent=lv;$('#xpf').style.width=(xpp*100)+'%';$('#xpt').textContent=(t<L(2)+.5?0:Math.round(day*50)).toLocaleString('en-US')+' XP';
+ $('#chk').textContent=(t>=L(2)+.5&&t<L(3))||(t>=L(4))?'✓':'';
+ // +50 popup
+ const xpo=t>=L(2)+.4&&t<Le(2)+.3;$('#xp').style.opacity=xpo?1-k(t,Le(2),Le(2)+.3):0;$('#xp').style.left='420px';$('#xp').style.top=(900-120*k(t,L(2)+.4,Le(2)))+'px';
+ // pages collectibles
+ let pg='';const page=(x,y)=>`<g transform="translate(${x},${y}) rotate(${Math.sin(t*6+x)*8})"><rect x="-34" y="-44" width="68" height="88" rx="6" fill="#fff" stroke="#111" stroke-width="5"/><line x1="-20" y1="-20" x2="20" y2="-20" stroke="#aaa" stroke-width="5"/><line x1="-20" y1="0" x2="20" y2="0" stroke="#aaa" stroke-width="5"/></g>`;
+ if(t>=L(2)-.3&&t<L(2)+.45){pg+=page(1000-700*k(t,L(2)-.3,L(2)+.45,E.lin),1080)}
+ if(t>=L(4)&&t<Le(5)){for(let i=0;i<10;i++){const s0=L(4)+i*(Le(5)-L(4))/10;if(t>=s0&&t<s0+.5)pg+=page(1050-650*(t-s0)/.5,1060+(i%3)*30)}}
+ $('#pages').innerHTML=pg;
+ // missed day: game over -> respawn
+ let ghost=1,rot=0,m='smile',cy=1150;
+ if(t>=L(3)&&t<L(4)){const p=(t-L(3))/S[3].d;
+   if(p<.45){rot=90*k(p,0,.15);cy=1150+80*k(p,0,.15);m='sad';$('#bg').style.filter='grayscale(1)';}else{$('#bg').style.filter='';ghost=k(p,.45,.6);}
+   $('#go').style.opacity=p<.45?1:(p<.55?1:0);$('#go').style.textDecoration=p>=.32?'line-through':'none';
+   $('#rs').style.opacity=p>=.5?(Math.floor(t*8)%2?1:.4):0;}
+ else{$('#go').style.opacity=0;$('#rs').style.opacity=0;$('#bg').style.filter=''}
+ // level up flashes
+ let lu=0;if(t>=L(5)&&t<Le(5)+.2){const per=S[5].d/3;const q=((t-L(5))%per)/per;lu=1-q;$('#lvup').style.transform=`scale(${.6+.6*k(q,0,.25,E.back)})`}
+ $('#lvup').style.opacity=lu>0?Math.min(1,lu*2):0;
+ // boss
+ const bp=k(t,L(6),L(6)+.4,E.back);$('#boss').setAttribute('opacity',t>=L(6)&&t<L(8)?1:0);
+ const hp=t<L(6)+.6?1:1-k(t,L(6)+.6,Le(6)+.2);
+ $('#boss').setAttribute('transform',`translate(${640+(1-bp)*500+(t>=L(6)+.6&&t<Le(6)?Math.sin(t*60)*10*(hp>0):0)},${1030-(t>=L(7)?k(t,L(7),L(7)+.4)*-900:0)}) scale(${t>=L(7)?1-k(t,L(7),L(7)+.3):1})`);
+ $('#bhp').style.opacity=t>=L(6)+.3&&t<L(7)?1:0;$('#bhf').style.width=(hp*100)+'%';
+ // character
+ const walk=t<L(6)&&!(t>=L(3)&&t<L(4)&&(t-L(3))/S[3].d<.45);const s=Math.sin(t*14);
+ let l=walk?25*s:10,r=walk?-25*s:-10;
+ if(t>=L(6)+.6&&t<Le(6)){r=-150+120*Math.abs(Math.sin(t*14));}
+ if(t>=L(7)){l=150;r=-150;m='open'}
+ pose('c',380,cy+(walk?-Math.abs(s)*10:0),1.05,{l,r,m,rot});$('#c').setAttribute('opacity',ghost);
+ // quest complete + achievement
+ const qp=k(t,L(7),L(7)+.25,E.back);$('#qc').style.opacity=t>=L(7)&&t<L(8)?1:0;$('#qc').style.transform=`scale(${qp})`;
+ $('#ach').style.opacity=t>=L(7)+.5&&t<L(8)?1:0;$('#ach').style.transform=`translateY(${(1-k(t,L(7)+.5,L(7)+.8,E.back))*600}px)`;$('#ach').style.top='1000px';
+ $('#conf').innerHTML=t>=L(7)&&t<L(8)?confetti(540,700,t-L(7)):'';
+ endcard(t,8);
+};
+window.__ready=true;
+</script></body></html>

@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#goal{position:absolute;left:60px;right:60px;top:150px;z-index:25;text-align:center}
+#goal .tag{display:inline-block;background:#141414;color:#ffcf4a;font-size:38px;letter-spacing:4px;padding:8px 24px;border-radius:14px;border:4px solid #c9a24a}
+#goal .txt{margin-top:18px;background:#fffaf0;color:#1a1a1a;font-size:58px;line-height:1.1;padding:26px 30px;border-radius:26px;box-shadow:0 12px 0 rgba(0,0,0,.45)}
+#stamp{position:absolute;left:80px;top:470px;width:400px;height:400px;border-radius:50%;border:16px solid #d94a3a;text-align:center;color:#d94a3a;z-index:26;background:rgba(255,250,240,.95);box-sizing:border-box}
+#stamp .g{font-size:230px;line-height:250px;margin-top:20px}#stamp .w{font-size:42px;letter-spacing:2px;line-height:1.1}
+</style></head><body><div id="st">
+<svg id="bg" width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1236"/><stop offset="1" stop-color="#1a0a1e"/></linearGradient>
+ <linearGradient id="tw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d94a3a"/><stop offset=".5" stop-color="#ffb12e"/><stop offset="1" stop-color="#1f9e66"/></linearGradient></defs>
+ <rect width="1080" height="1920" fill="url(#sky)"/>
+ <g opacity=".22" id="tent"></g>
+ <g id="bulbs"></g>
+ <rect x="0" y="1330" width="1080" height="600" fill="#5a3d2b"/>
+ <g id="tower"><rect x="855" y="430" width="90" height="820" rx="20" fill="#141414" stroke="#c9a24a" stroke-width="6"/>
+  <rect x="880" y="450" width="40" height="780" rx="12" fill="url(#tw)" opacity=".85"/>
+  <g font-family="X" font-size="44" fill="#fff" text-anchor="end"><text x="840" y="490">A+</text><text x="840" y="680">B</text><text x="840" y="880">C</text><text x="840" y="1060">D</text><text x="840" y="1220">F</text></g>
+  <circle id="bell" cx="900" cy="395" r="58" fill="#ffcf4a" stroke="#111" stroke-width="6"/>
+  <rect x="830" y="1240" width="140" height="40" rx="10" fill="#d94a3a" stroke="#111" stroke-width="5"/>
+  <rect x="820" y="1278" width="160" height="60" rx="8" fill="#333"/>
+  <rect id="puck" x="868" y="1180" width="64" height="44" rx="10" fill="#fff" stroke="#111" stroke-width="5"/></g>
+ <g id="chars"></g><g id="conf"></g>
+</svg>
+<div class="hook" id="hook" style="top:200px">We graded your<br><em>2027 goals.</em></div>
+<div id="goal"><div class="tag" id="gtag">GOAL 1 / 3</div><div class="txt" id="gtxt"></div></div>
+<div id="stamp"><div class="g" id="sg">F</div><div class="w" id="sw">TOO VAGUE</div></div>
+<div id="cap"></div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">Turn any goal<br>into an <em>A</em>.</div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div></div>
+<script src="common.js"></script><script>
+let tent='';for(let i=0;i<9;i++)tent+=`<polygon points="${i*130-20},0 ${i*130+110},0 ${i*130+45},1330" fill="${i%2?'#fff':'#d94a3a'}"/>`;$('#tent').innerHTML=tent;
+const mallet='<rect x="-9" y="110" width="18" height="190" rx="8" fill="#8a5a2b" stroke="#111" stroke-width="4"/><rect x="-55" y="280" width="110" height="64" rx="14" fill="#d94a3a" stroke="#111" stroke-width="5"/>';
+$('#chars').innerHTML=charSVG('c',{hair:'cap',hairC:'#d94a3a',skin:'#c98d6b',shirt:'#2a6fd6',hold:mallet});
+// goals: [goal line, grade line, height, grade, word]
+const G=[[1,2,.13,'F','TOO VAGUE · 12%'],[3,4,.38,'D','TOO FAST · 41%'],[5,6,1.0,'A+','CLEAR + TINY · 100%']];
+const TXT=['Get in shape.','Lose 30 lbs by February.','Run a 5K by June. 10 min a day.'];
+window.render=t=>{caption(t);punch(t);
+ let bl='';for(let i=0;i<14;i++){const on=((Math.floor(t*6)+i)%2)==0;bl+=`<circle cx="${40+i*77}" cy="70" r="14" fill="${on?'#ffe08a':'#6b4a2a'}"/>`}$('#bulbs').innerHTML=bl;
+ const h=$('#hook');h.style.opacity=t<Le(0)+.1?1:0;h.style.transform=`scale(${.3+.7*k(t,0,.18,E.back)})`;
+ // current goal
+ let gi=-1;G.forEach((g,i)=>{if(t>=L(g[0]))gi=i});
+ const gEl=$('#goal');gEl.style.opacity=gi>=0&&t<L(7)?1:0;
+ if(gi>=0){$('#gtag').textContent=`GOAL ${gi+1} / 3`;$('#gtxt').textContent=TXT[gi];gEl.style.transform=`translateX(${(1-k(t,L(G[gi][0]),L(G[gi][0])+.25,E.back))*-1100}px)`}
+ // swing
+ let r=-20,m='smile',py=0,stp=0;
+ if(gi>=0){const g=G[gi];const sw=Math.max(Le(g[0])-.35,L(g[0])+.4), hit=sw+.25;
+  if(t<sw) r=-20-160*k(t,L(g[0]),L(g[0])+.4);       // wind up
+  else r=-180+130*k(t,sw,hit,E.in);                 // smash
+  m=t>=hit?(g[2]>.9?'open':'sad'):'flat';
+  const up=k(t,hit,hit+.35), down=g[2]>.9?0:k(t,hit+.5,hit+1.1,E.in);
+  py=g[2]*up*(1-down);
+  // stamp
+  stp=t>=L(g[1])?k(t,L(g[1]),L(g[1])+.18,E.back):0;
+  $('#sg').textContent=g[3];$('#sw').innerHTML=g[4].replace(' · ','<br>');
+  const col=g[2]>.9?'#1f9e66':'#d94a3a';$('#stamp').style.borderColor=col;$('#stamp').style.color=col;
+  if(g[2]>.9&&t>=hit+.35){$('#conf').innerHTML=confetti(900,395,t-hit-.35);$('#bell').setAttribute('fill',Math.floor(t*12)%2?'#fff':'#ffcf4a')} else {$('#conf').innerHTML='';$('#bell').setAttribute('fill','#ffcf4a')}
+ }
+ if(t>=L(7)){$('#conf').innerHTML=''}
+ $('#stamp').style.opacity=stp?1:0;$('#stamp').style.transform=`scale(${2.4-1.4*stp}) rotate(${-14+6*stp}deg)`;
+ $('#puck').setAttribute('y',1180-760*py);
+ // shake on hit
+ const sh=gi>=0?Math.max(0,1-(t-(Le(G[gi][0])-.1))/.25):0;const shk=(t>=Le(G[gi]?.[0]??0)-.1&&sh>0&&sh<=1)?Math.sin(t*120)*14*sh:0;
+ pose('c',480,1100+shk,1.2,{r,l:20,m});
+ endcard(t,7);
+};
+window.__ready=true;
+</script></body></html>

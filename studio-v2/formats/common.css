@@ -1,0 +1,17 @@
+@font-face{font-family:X;src:url(/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0d1838;font-family:X,sans-serif}
+#st{position:absolute;inset:0;overflow:hidden}
+.sl{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 3px,transparent 3px 6px);pointer-events:none;z-index:50}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55));z-index:49;pointer-events:none}
+#cap{position:absolute;left:0;right:0;top:1460px;text-align:center;z-index:30;font-size:96px;font-style:italic;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.6),0 0 30px rgba(0,0,0,.6)}
+#cap span{display:inline-block;margin:0 14px;transform-origin:50% 80%}#cap .k{color:#ffb12e}
+.hook{position:absolute;left:0;right:0;text-align:center;z-index:31;font-size:104px;line-height:1.05;color:#fff;text-shadow:0 8px 0 #000}.hook em{font-style:normal;color:#ff5a4a}
+.board{position:absolute;border-radius:36px;background:#141414;border:6px solid #c9a24a;box-shadow:0 14px 0 #000,0 0 50px rgba(255,200,80,.25);text-align:center;z-index:20}
+.board .n{font-size:130px;line-height:150px;color:transparent;-webkit-text-stroke:5px #ffcf4a;text-shadow:0 0 26px rgba(255,190,60,.7)}
+.board .l{font-size:40px;color:#e8e2d0;letter-spacing:4px;margin-top:-4px}
+#endc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#1d4a36,#0b1f17 70%);z-index:40;text-align:center;color:#f6efdd;opacity:0}
+#endc img.l{width:230px;border-radius:52px;margin-top:150px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#endc .h{font-size:76px;line-height:1.1;margin:40px 60px 0}#endc .h em{color:#e6c27a;font-style:normal}
+#phone{position:absolute;left:280px;width:520px;height:960px;border-radius:70px;background:#111;padding:16px;box-sizing:border-box;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#phone div{width:100%;height:100%;border-radius:56px;background:url(app.png) 0 -470px/548px auto no-repeat}
+#endc .c{position:absolute;bottom:110px;left:0;right:0;font-size:54px;color:#e6c27a}
