@@ -2094,6 +2094,12 @@ h3 {
   background: linear-gradient(180deg, #e8d3a2, #c9a660);
   box-shadow: 0 10px 24px -12px rgba(201, 166, 96, 0.9);
 }
+/* The landing page's dark button, for when gold is already taken on the screen. */
+.ascent-primary.ascent-secondary {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  box-shadow: none;
+}
 /* Today's climb on Home: the ring fills, the sky follows the time of day, wins pop. */
 .today-vista {
   min-height: 152px;
