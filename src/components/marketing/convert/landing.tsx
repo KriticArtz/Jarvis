@@ -4,6 +4,7 @@ import { BeginButton } from "./begin-button";
 import { EarlyAccessButton } from "./early-access-button";
 import { LandingMotion } from "./motion";
 import { ProductTour, type TourStop } from "./product-tour";
+import { Pricing } from "./pricing";
 import "./landing.css";
 
 /**
@@ -16,16 +17,16 @@ import "./landing.css";
  */
 
 const PROBLEMS = [
-  { title: "Goals in five places", body: "A notes app, a fitness app, a budget sheet, a calendar, and your head." },
-  { title: "Routines that fade", body: "A great first week, then life gets busy and the plan quietly stops." },
-  { title: "One area wins, another slips", body: "Work gets the attention, so health and money wait until later." },
-  { title: "Knowing isn't doing", body: "You know what needs to change. Turning it into today's step is the hard part." },
+  { title: "Goals in five places", body: "Notes, a fitness app, a budget sheet, your head." },
+  { title: "Routines that fade", body: "Great first week. Then life gets busy." },
+  { title: "One area slips", body: "Work wins. Health and money wait." },
+  { title: "Knowing isn't doing", body: "You know what to change. Starting is the hard part." },
 ];
 
 const STEPS = [
-  { n: "1", title: "Say what you want", body: "Pick a goal and tell it about your week. About a minute, no account needed." },
-  { n: "2", title: "Get a plan that fits", body: "It breaks the goal into milestones and plans around your real time and energy." },
-  { n: "3", title: "Take today's step", body: "One clear next step each day. Finish it and you move up your mountain." },
+  { n: "1", title: "Say what you want", body: "One goal, about a minute." },
+  { n: "2", title: "Get a plan that fits", body: "Milestones around your real week." },
+  { n: "3", title: "Take today's step", body: "Finish it and you move up your mountain." },
 ];
 
 const TOUR: TourStop[] = [
@@ -33,84 +34,80 @@ const TOUR: TourStop[] = [
     id: "home",
     label: "Home",
     title: "One goal, one mountain, one next step",
-    body: "Your main goal is the mountain and its milestones are camps. The advisor picks today's next step, and every task you finish moves you up.",
+    body: "Your goal is the mountain, milestones are camps, and every task moves you up.",
     status: "Live",
   },
   {
     id: "advisor",
     label: "AI advisor",
     title: "An advisor that knows your week",
-    body: "Ask anything. It answers from your goals, plans and what you've logged, not from generic tips. Choose Balanced, Structured or Challenging.",
-    status: "Live. The reply shown is a real answer from the demo.",
+    body: "It answers from your goals and your week, not generic tips.",
+    status: "Live. A real answer from the demo.",
   },
   {
     id: "health",
     label: "Health",
     title: "Sleep, steps and energy shape the plan",
-    body: "Log how you slept and moved in seconds. A short night means a lighter plan, not a guilt trip.",
-    status: "Logging is live. Automatic sync from Apple Health and Health Connect is coming with the phone apps.",
+    body: "A short night means a lighter plan, not a guilt trip.",
+    status: "Logging is live. Phone sync is coming.",
   },
   {
     id: "finances",
     label: "Finances",
     title: "Money goals next to everything else",
-    body: "Budgets, spending and savings goals in one view, so your advisor can plan with real numbers.",
-    status: "Sample spending shown. Bank linking is coming soon.",
+    body: "Budgets and savings goals, planned alongside everything else.",
+    status: "Sample data. Bank linking is coming.",
   },
   {
     id: "progress",
     label: "Progress",
     title: "See that you're actually moving",
-    body: "Follow-through, active days, streaks and milestones across every area of your life. Meaningful, not points.",
+    body: "Follow-through, streaks and milestones across your whole life.",
     status: "Live",
   },
   {
     id: "review",
     label: "Weekly review",
     title: "Check-ins and a weekly review",
-    body: "Morning planning, evening check-ins and a weekly review that looks at what you really did, then adjusts next week.",
-    status: "Live in the app. Check-ins by text and email are coming soon.",
+    body: "A weekly look at what you really did, then a better next week.",
+    status: "Live. Text and email check-ins are coming.",
   },
 ];
 
 const OUTCOMES = [
-  { title: "Clarity", body: "You start each day knowing the one thing that matters, instead of rebuilding the plan in your head." },
-  { title: "Consistency", body: "Small steps on most days add up. You can see the climb, so it's easier to keep going." },
-  { title: "Control", body: "Work, health and money stop competing for attention, because one plan holds all of them." },
+  { title: "Clarity", body: "You know the one thing that matters today." },
+  { title: "Consistency", body: "Small steps, most days. You can see the climb." },
+  { title: "Control", body: "One plan holds work, health and money." },
 ];
 
 const FAQ = [
   {
     q: "What is Arovenna?",
-    a: "An AI planner and accountability partner for your whole life. You set goals for things like health, money, work or study, and it turns them into a plan around your real week, with one clear next step each day.",
+    a: "An AI planner for your whole life. It turns your goals into a plan around your real week, with one next step each day.",
   },
   {
     q: "Who is it for?",
-    a: "People with real goals and busy lives: a job, studies, a side project, a family. If you keep starting over on the same goals, it's built for you.",
+    a: "Busy people with real goals who keep starting over on them.",
   },
   {
     q: "What do I get with early access?",
-    a: "You're on the list to hear first when Arovenna launches, including the iPhone and Android apps. Just your email, no payment, and you can unsubscribe any time.",
+    a: "You hear first when Arovenna launches, including the phone apps. Just your email, no payment.",
   },
   {
     q: "Can I use it now?",
-    a: "Yes. The web app is open. Begin your ascent to make your first plan in about a minute with no account, and save it with your email at the end. Or explore the full demo first.",
-  },
-  {
-    q: "Is it free?",
-    a: "Yes, right now it's free and needs no card. When paid plans arrive there will still be a free plan, and prices will be shown here before anything is ever charged.",
+    a: "Yes. The web app is open and free. Begin your ascent, no account needed until you save.",
   },
   {
     q: "Is my data private?",
-    a: "We don't sell your personal information and we don't use it to train AI models. You choose what to connect, and you can delete your account and data at any time.",
+    a: "We don't sell it or use it to train AI models, and you can delete it any time.",
   },
   {
     q: "Does it work on my phone?",
-    a: "Yes. It works in your phone's browser today, and you can add it to your home screen. iPhone and Android apps are on the way.",
+    a: "Yes, in your phone's browser today. iPhone and Android apps are on the way.",
   },
   {
     q: "Is it medical or financial advice?",
-    a: "No. Arovenna helps you plan and follow through. It doesn't replace a doctor, a therapist or a financial adviser.",
+    a: "No. It helps you plan and follow through, and doesn't replace a professional.",
   },
 ];
 
@@ -148,12 +145,14 @@ export function ConvertLanding() {
           </div>
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-eyebrow lp-e1">AI planner for busy people with big goals</p>
+              <p className="lp-brandline lp-e1">
+                Your Life. <em>In Alignment.</em>
+              </p>
               <h1 id="hero-h" className="lp-e2">
                 Take control of the life <em>you&rsquo;re building.</em>
               </h1>
               <p className="lp-lede lp-e3">
-                Arovenna turns your goals for health, money, work and life into one clear plan, and gives you the next step each day so you actually follow through.
+                The AI planner for busy people with big goals. One plan for your health, money, work and life, with a clear next step each day.
               </p>
               <div className="lp-ctas lp-e4">
                 <EarlyAccessButton source="hero" />
@@ -205,8 +204,7 @@ export function ConvertLanding() {
             <h2 id="how-h" className="lp-h2">
               One place for all of it. <em>One next step.</em>
             </h2>
-            <p className="lp-sub">Arovenna connects your goals, schedule, health and money, then tells you what to do next.</p>
-            <div className="lp-flow" aria-label="How Arovenna brings it together">
+                        <div className="lp-flow" aria-label="How Arovenna brings it together">
               <ul className="lp-areas">
                 <li>Life</li>
                 <li>Health</li>
@@ -245,7 +243,7 @@ export function ConvertLanding() {
               ))}
             </ol>
             <p className="lp-diff">
-              To-do apps track tasks. Habit apps track streaks. <b>Arovenna connects the whole picture</b> and plans the next step for you.
+              To-do apps track tasks. Habit apps track streaks. <b>Arovenna connects the whole picture.</b>
             </p>
           </div>
         </section>
@@ -256,12 +254,12 @@ export function ConvertLanding() {
             <h2 id="product-h" className="lp-h2 lp-rv">
               See the app. <em>The real one.</em>
             </h2>
-            <p className="lp-sub lp-rv">Every screen here is the live app with a sample person, Alex. Anything that isn&rsquo;t ready yet says so.</p>
+            <p className="lp-sub lp-rv">The live app with a sample person, Alex.</p>
             <ProductTour stops={TOUR} />
             <div className="lp-demo-cta">
               <div>
-                <b>Try it with Alex&rsquo;s sample life.</b>
-                <span>The full app, no sign-up, reset any time.</span>
+                <b>Try it yourself.</b>
+                <span>No sign-up.</span>
               </div>
               <Link href="/demo" className="lp-btn lp-btn-dark">
                 Explore the demo
@@ -296,30 +294,21 @@ export function ConvertLanding() {
             <ul className="lp-grid3 lp-trust">
               <li className="lp-card">
                 <h3>Your data stays yours</h3>
-                <p>We don&rsquo;t sell your personal information or use it to train AI models. Delete everything any time.</p>
+                <p>Never sold, never used to train AI. Delete it any time.</p>
                 <Link href="/privacy">Privacy Policy</Link>
               </li>
               <li className="lp-card">
                 <h3>You stay in charge</h3>
-                <p>You choose what to connect. Nothing on your calendar changes until you confirm it.</p>
+                <p>Nothing on your calendar changes without your OK.</p>
               </li>
               <li className="lp-card">
                 <h3>No made-up reviews</h3>
-                <p>Arovenna is new, so there are no testimonials here yet. Try the full demo and judge for yourself.</p>
+                <p>We&rsquo;re new. Try the demo and judge for yourself.</p>
                 <Link href="/demo">Explore the demo</Link>
               </li>
             </ul>
 
-            <div className="lp-price" id="pricing">
-              <div>
-                <p className="lp-eyebrow">Pricing</p>
-                <h3>Free right now. No card.</h3>
-                <p>
-                  The web app is free to use today, and early access is just your email. When paid plans arrive there will still be a free plan, and prices will be posted here before anything is charged.
-                </p>
-              </div>
-              <EarlyAccessButton source="page" />
-            </div>
+            <Pricing />
 
             <div className="lp-faq" id="faq">
               <h3 className="lp-faq-h">Questions</h3>
@@ -344,7 +333,7 @@ export function ConvertLanding() {
             <h2 id="final-h">
               Your next chapter <em>starts with a decision.</em>
             </h2>
-            <p>Join early access and be first in line when Arovenna launches.</p>
+            <p>Join early access. Be first in line at launch.</p>
             <div className="lp-ctas lp-ctas-c">
               <EarlyAccessButton source="summit" />
               <Link href="/demo" className="lp-btn lp-btn-line">
