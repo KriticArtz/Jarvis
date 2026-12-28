@@ -7,7 +7,7 @@ import { computeMoney, loadMoneyBase, sinceFor } from "@/lib/money/data";
 import { money, monthYear, percent } from "@/lib/money/format";
 import { isPeriod, recurringTotals } from "@/lib/money/summary";
 import { localDate } from "@/lib/time";
-import { PageHeader } from "@/components/ui/card";
+import { AreaHero } from "@/components/app/area-hero";
 import { MoneyNav } from "@/components/money/money-nav";
 import { CashFlowSection } from "@/components/money/cash-flow";
 import { BudgetSection, DebtSection } from "@/components/money/budget-debt";
@@ -57,12 +57,21 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
 
   return (
     <>
-      <PageHeader title="Finances" subtitle="Your financial life, understood in one place. Read-only, from accounts you connect." />
-      <MoneyNav />
-
-      <div className="flex flex-col gap-14">
+      <AreaHero
+        eyebrow="Read-only · from accounts you connect"
+        title={<>Your <em>finances.</em></>}
+        line={connected ? "Your whole financial picture, in one place." : "Connect your bank, cards and investments to see net worth, cash flow and how long your goals will take."}
+        actions={
+          connected ? null : (
+            <>
+              <ConnectBankButton configured={configured} />
+              {isDemo ? <span className="hero-muted text-[14px]">Bank connections are available in your own account.</span> : null}
+            </>
+          )
+        }
+      >
         {connected ? (
-          <section aria-labelledby="overview-title" className="grid animate-fade-in gap-10 md:grid-cols-[1.25fr_1fr]">
+          <section aria-labelledby="overview-title" className="grid gap-10 md:grid-cols-[1.25fr_1fr]">
             <div>
               <p id="overview-title" className="type-eyebrow">
                 {ov.netWorth !== null ? "Net worth" : "Across connected accounts"}
@@ -111,23 +120,17 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
             </div>
           </section>
         ) : (
-          <section aria-labelledby="connect-title" className="rounded-panel bg-surface-raised p-6 shadow-card sm:p-8">
-            <h2 id="connect-title" className="type-display text-[32px] leading-tight sm:text-[40px]">
-              See your whole financial picture.
-            </h2>
-            <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-muted">
-              Connect your bank, cards and investments to see net worth, cash flow, recurring payments and how long your goals will take — and so your assistant can plan with your real numbers.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <ConnectBankButton configured={configured} />
-              {isDemo ? <span className="text-[14px] text-muted">Bank connections are available in your own account.</span> : null}
-            </div>
-            <p className="mt-6 flex max-w-[60ch] items-start gap-2 text-[13px] leading-relaxed text-muted">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Connections go through Plaid. We never see your bank password, and access is read-only: nothing here can move money, pay bills or cancel anything. You can still set a budget and goals without connecting.
-            </p>
-          </section>
+          <p className="hero-muted flex max-w-[64ch] items-start gap-2 text-[13.5px] leading-relaxed">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+            Connections go through Plaid. We never see your bank password, and access is read-only: nothing here can move money, pay bills or cancel anything. You can still set a budget and goals without connecting.
+          </p>
         )}
+      </AreaHero>
+      <div className="mt-8">
+        <MoneyNav />
+      </div>
+
+      <div className="flex flex-col gap-14">
 
         {isDemo && !connected ? <SimulatedSpending today={today} budgets={base.budgets} /> : null}
 

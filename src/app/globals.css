@@ -2558,3 +2558,28 @@ h3 {
     animation: none;
   }
 }
+
+/* Area hero: the landing page's forest band with its mountain photograph behind, faded toward the text. */
+.area-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/site/ascent-dark.webp") 70% 78% / cover no-repeat;
+  opacity: 0.34;
+  mask-image: linear-gradient(100deg, transparent 15%, #000 65%);
+}
+.area-hero-glow {
+  position: absolute;
+  z-index: -1;
+  width: 50vmax;
+  height: 50vmax;
+  right: -14vmax;
+  top: -28vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(227, 201, 143, 0.16), rgba(227, 201, 143, 0));
+}
+.area-hero .type-display { color: #f3ecdc; }
+.area-hero > * { --surface-raised: rgba(252, 248, 239, 0.06); }
+@media (max-width: 640px) {
+  .area-hero-art { background-image: url("/site/ascent-dark-tall.webp"); opacity: 0.26; mask-image: linear-gradient(180deg, transparent 10%, #000 70%); }
+}

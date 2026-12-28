@@ -8,9 +8,9 @@ import { summarizeGoalProgress } from "@/lib/progress";
 import { goalMilestones } from "@/lib/progress/milestones";
 import { loadFitnessSummary } from "@/lib/integrations/fitness/store";
 import { addDays, daysBetweenInclusive, localDate, monthStart, weekStart } from "@/lib/time";
-import { PageHeader } from "@/components/ui/card";
 import { TabLinks } from "@/components/ui/tab-links";
 import { ProgressBar, ProgressRing } from "@/components/ui/progress-bar";
+import { AreaHero } from "@/components/app/area-hero";
 import { ProgressNav } from "@/components/app/progress-nav";
 import { ClimbPanel } from "@/components/brand/climb";
 import { BarChart, Stat, type BarDatum } from "@/components/brand/charts";
@@ -96,30 +96,29 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
   return (
     <div className="flex flex-col gap-5">
       <ProgressNav />
-      <PageHeader title="Progress" subtitle="What you've actually done, and where it's taking you." action={<TabLinks label="Range" items={tabs} />} />
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section aria-labelledby="follow-title" className="flex flex-col items-center justify-center gap-4 rounded-panel bg-surface-raised p-6 text-center shadow-card">
-          <h2 id="follow-title" className="type-eyebrow">
-            Follow-through {rangeLabel}
-          </h2>
-          <ProgressRing value={followThrough} size={168} stroke={11} label={`Follow-through ${rangeLabel}`}>
+      <AreaHero
+        eyebrow={`Follow-through ${rangeLabel}`}
+        title={<>Your <em>progress.</em></>}
+        line={planned.length ? `${done} of ${planned.length} planned tasks done ${rangeLabel}. ${climb.stageName}.` : `No tasks planned ${rangeLabel} yet.`}
+        actions={<TabLinks label="Range" items={tabs} />}
+        aside={
+          <ProgressRing value={followThrough} size={190} stroke={11} label={`Follow-through ${rangeLabel}`}>
             <span className="flex flex-col items-center">
-              <span className="type-display text-[44px] leading-none">{followThrough == null ? "–" : `${Math.round(followThrough * 100)}%`}</span>
+              <span className="type-display text-[48px] leading-none">{followThrough == null ? "–" : `${Math.round(followThrough * 100)}%`}</span>
               <span className="mt-1 text-[12px] text-muted">of planned tasks done</span>
             </span>
           </ProgressRing>
-          <p className="type-num text-[14px] text-muted">{planned.length ? `${done} of ${planned.length} tasks` : `No tasks planned ${rangeLabel} yet`}</p>
-        </section>
-        <ClimbPanel climb={climb} href={null} />
-      </div>
+        }
+      >
+        <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+          <Stat label="Active days" value={String(activeInRange)} note={`of ${elapsed} ${rangeLabel}`} />
+          <Stat label="Streak" value={String(climb.streak)} unit={climb.streak === 1 ? "day" : "days"} />
+          <Stat label="Goals reached" value={String(completedGoals.length)} note={rangeLabel} />
+          <Stat label="Active goals" value={String(active.length)} />
+        </div>
+      </AreaHero>
 
-      <section className="grid grid-cols-2 gap-5 rounded-panel bg-surface-raised p-5 shadow-card sm:grid-cols-4 sm:p-6">
-        <Stat label="Active days" value={String(activeInRange)} note={`of ${elapsed} ${rangeLabel}`} />
-        <Stat label="Streak" value={String(climb.streak)} unit={climb.streak === 1 ? "day" : "days"} />
-        <Stat label="Goals reached" value={String(completedGoals.length)} note={rangeLabel} />
-        <Stat label="Active goals" value={String(active.length)} />
-      </section>
+      <ClimbPanel climb={climb} href={null} />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section aria-labelledby="trend-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">

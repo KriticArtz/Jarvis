@@ -17,7 +17,8 @@ import { addDays, isoWeekday, localDate } from "@/lib/time";
 import { HealthSettings, type FitnessState } from "@/components/settings/health";
 import { BarChart, Stat, type BarDatum } from "@/components/brand/charts";
 import { ProgressRing, ProgressBar } from "@/components/ui/progress-bar";
-import { Badge, PageHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/card";
+import { AreaHero } from "@/components/app/area-hero";
 import { HealthLogForm } from "@/components/health/log-form";
 import { HealthEntryList } from "@/components/health/entry-list";
 import { NativeHealthLink } from "@/components/health/native-health-link";
@@ -85,48 +86,39 @@ export default async function HealthPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Health"
-        subtitle={hasAny ? `${sourceLine.charAt(0).toUpperCase()}${sourceLine.slice(1)} · last ${DAYS} days` : "Sleep, activity and recovery, alongside your goals."}
-        action={
-          <div className="flex items-center gap-2">
-            {connected.length ? <Badge tone="success">Device connected</Badge> : <Badge>No device connected</Badge>}
-            <a href="#log" className={buttonClass("primary", "sm")}>
-              <Plus className="size-4" aria-hidden /> Log
+      <AreaHero
+        eyebrow={hasAny ? `${sourceLine.charAt(0).toUpperCase()}${sourceLine.slice(1)} · last ${DAYS} days` : "Sleep, activity and recovery"}
+        title={<>Your <em>health.</em></>}
+        line={hasAny ? `Today against your own ${DAYS}-day average, not a preset target.` : "Log last night's sleep or today's activity, or connect a device in the phone app."}
+        actions={
+          <>
+            <a href="#log" className={buttonClass("gold", "md")}>
+              <Plus className="size-4" aria-hidden /> Log today
             </a>
-          </div>
+            {connected.length ? <Badge tone="success">Device connected</Badge> : <Badge>No device connected</Badge>}
+          </>
         }
-      />
-
-      <section aria-labelledby="today-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
-        <h2 id="today-title" className="type-eyebrow mb-5">
-          Today
-        </h2>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+        aside={
           <ProgressRing
             value={todayRow.steps && avgSteps ? Math.min(1, todayRow.steps.value / avgSteps) : null}
-            size={150}
-            stroke={10}
+            size={190}
+            stroke={11}
             label="Steps today compared with your average"
           >
             <span className="flex flex-col items-center">
-              <span className="type-display text-[34px] leading-none">{todayRow.steps ? todayRow.steps.value.toLocaleString("en-US") : "–"}</span>
-              <span className="mt-1 text-[12px] text-muted">steps</span>
+              <span className="type-display text-[44px] leading-none">{todayRow.steps ? todayRow.steps.value.toLocaleString("en-US") : "–"}</span>
+              <span className="mt-1 text-[12px] text-muted">steps today</span>
             </span>
           </ProgressRing>
-          <div className="grid flex-1 grid-cols-2 gap-5 sm:grid-cols-4">
-            <SourcedStat icon={Bed} label="Last sleep" value={lastSleepDay?.sleepHours ? `${lastSleepDay.sleepHours.value}` : null} unit="h" source={lastSleepDay?.sleepHours ?? null} note={lastSleepDay && lastSleepDay.date !== today ? fmtDay(lastSleepDay.date) : undefined} />
-            <SourcedStat icon={Footprints} label="Steps" value={todayRow.steps ? todayRow.steps.value.toLocaleString("en-US") : null} source={todayRow.steps} note={avgSteps != null ? `avg ${Math.round(avgSteps).toLocaleString("en-US")}` : undefined} />
-            <SourcedStat icon={Activity} label="Active minutes" value={todayRow.activeMinutes != null ? String(todayRow.activeMinutes) : null} unit="min" source={todayRow.activeMinutes != null ? { value: todayRow.activeMinutes, source: "manual" } : null} />
-            <SourcedStat icon={HeartPulse} label="Energy" value={todayRow.energy != null ? `${todayRow.energy}/5` : null} source={todayRow.energy != null ? { value: todayRow.energy, source: "manual" } : null} />
-          </div>
+        }
+      >
+        <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+          <SourcedStat icon={Bed} label="Last sleep" value={lastSleepDay?.sleepHours ? `${lastSleepDay.sleepHours.value}` : null} unit="h" source={lastSleepDay?.sleepHours ?? null} note={lastSleepDay && lastSleepDay.date !== today ? fmtDay(lastSleepDay.date) : undefined} />
+          <SourcedStat icon={Footprints} label="Steps" value={todayRow.steps ? todayRow.steps.value.toLocaleString("en-US") : null} source={todayRow.steps} note={avgSteps != null ? `avg ${Math.round(avgSteps).toLocaleString("en-US")}` : undefined} />
+          <SourcedStat icon={Activity} label="Active minutes" value={todayRow.activeMinutes != null ? String(todayRow.activeMinutes) : null} unit="min" source={todayRow.activeMinutes != null ? { value: todayRow.activeMinutes, source: "manual" } : null} />
+          <SourcedStat icon={HeartPulse} label="Energy" value={todayRow.energy != null ? `${todayRow.energy}/5` : null} source={todayRow.energy != null ? { value: todayRow.energy, source: "manual" } : null} />
         </div>
-        <p className="mt-4 text-[12.5px] text-muted">
-          {hasAny
-            ? `The ring compares today's steps with your own ${DAYS}-day average, not a preset target.`
-            : "Nothing here yet. Log last night's sleep or today's activity below, or connect a device in the phone app."}
-        </p>
-      </section>
+      </AreaHero>
 
       {hasAny ? <HealthExplorer days={days} today={today} simulated={isDemo} /> : null}
 

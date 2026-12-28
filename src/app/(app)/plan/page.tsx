@@ -5,7 +5,7 @@ import { requireOnboardedUser } from "@/lib/auth";
 import { getCommitments, getGoals, getTasksBetween } from "@/lib/data/queries";
 import { loadCalendar } from "@/lib/integrations/calendar/context";
 import { addDays, formatLongDate, formatTime12, isoWeekday, localDate, weekStart } from "@/lib/time";
-import { PageHeader } from "@/components/ui/card";
+import { AreaHero } from "@/components/app/area-hero";
 import { PlanNav } from "@/components/plan/plan-nav";
 import { TodaysFocus, type FocusTask } from "@/components/today/focus";
 import { AddTaskForm } from "@/components/dashboard/add-task-form";
@@ -55,14 +55,16 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   return (
     <div data-layout="wide" className="mx-auto w-full max-w-[1100px]">
       <PlanNav />
-      <PageHeader
-        title="Life"
-        subtitle={monthLabel}
-        action={
-          <Link href="/plan/day" className={buttonClass("primary", "md")}>
+      <AreaHero
+        eyebrow={monthLabel}
+        title={<>Your <em>life,</em> this week.</>}
+        line="Your days, routines and calendar, in one place."
+        actions={
+          <Link href="/plan/day" className={buttonClass("gold", "md")}>
             <Sparkles className="size-4" aria-hidden /> Plan my day
           </Link>
         }
+        className="mb-6"
       />
 
       <nav aria-label="Week" className="mb-6 flex items-center gap-2">
