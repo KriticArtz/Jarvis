@@ -61,7 +61,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/goals">) {
   return (
     <>
       <ProgressNav />
-      <PageHeader title="Goals" subtitle="What you're climbing toward, in order of importance." />
+      <PageHeader title={<>Your <em>goals.</em></>} subtitle="What you're climbing toward, most important first." />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <TabLinks label="Goal status" items={tabs} />
       </div>

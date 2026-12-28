@@ -20,7 +20,7 @@ export default async function RecurringPage() {
 
   return (
     <>
-      <PageHeader title="Recurring" subtitle="Subscriptions, bills and loan payments that repeat." />
+      <PageHeader title={<>What <em>repeats.</em></>} subtitle="Subscriptions, bills and loan payments." />
       <MoneyNav />
       <div className="flex flex-col gap-12">
         <section aria-label="Total">

@@ -27,7 +27,7 @@ export default async function PlanPage() {
   return (
     <>
       <PlanNav />
-      <PageHeader title="Plan my day" subtitle={`${formatLongDate(today)} · with ${resolvePersonalization(profile).assistantName}`} />
+      <PageHeader title={<>Plan my <em>day.</em></>} subtitle={`${formatLongDate(today)} · with ${resolvePersonalization(profile).assistantName}`} />
       {hasAccepted && plan?.status !== "draft" ? (
         <div className="mb-5">
           <FormMessage tone="success">

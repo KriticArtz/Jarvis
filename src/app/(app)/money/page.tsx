@@ -57,7 +57,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
 
   return (
     <>
-      <PageHeader title="Finances" subtitle="Your financial life, understood in one place. Read-only, from accounts you connect." />
+      <PageHeader title={<>Your <em>finances.</em></>} subtitle="Read-only, from accounts you connect." />
       <MoneyNav />
 
       <div className="flex flex-col gap-14">

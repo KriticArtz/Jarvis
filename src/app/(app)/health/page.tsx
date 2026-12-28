@@ -86,7 +86,7 @@ export default async function HealthPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Health"
+        title={<>Your <em>health.</em></>}
         subtitle={hasAny ? `${sourceLine.charAt(0).toUpperCase()}${sourceLine.slice(1)} · last ${DAYS} days` : "Sleep, activity and recovery, alongside your goals."}
         action={
           <div className="flex items-center gap-2">

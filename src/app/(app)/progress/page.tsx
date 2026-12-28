@@ -96,7 +96,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
   return (
     <div className="flex flex-col gap-5">
       <ProgressNav />
-      <PageHeader title="Progress" subtitle="What you've actually done, and where it's taking you." action={<TabLinks label="Range" items={tabs} />} />
+      <PageHeader title={<>Your <em>progress.</em></>} subtitle="What you've done, and where it's taking you." action={<TabLinks label="Range" items={tabs} />} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section aria-labelledby="follow-title" className="flex flex-col items-center justify-center gap-4 rounded-panel bg-surface-raised p-6 text-center shadow-card">

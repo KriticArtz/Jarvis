@@ -56,7 +56,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
     <div data-layout="wide" className="mx-auto w-full max-w-[1100px]">
       <PlanNav />
       <PageHeader
-        title="Life"
+        title={<>Your <em>week.</em></>}
         subtitle={monthLabel}
         action={
           <Link href="/plan/day" className={buttonClass("primary", "md")}>

@@ -12,7 +12,7 @@ export interface Segment<T extends string> {
 
 /**
  * A few mutually exclusive options in one pill (Light / Dark / System,
- * Day / Week). A raised indicator slides to the selected segment. Keyboard:
+ * Day / Week), like the landing page's pricing switch: a forest thumb slides to the selected segment. Keyboard:
  * arrows move and select, like a radio group.
  */
 export function SegmentedControl<T extends string>({
@@ -45,13 +45,13 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       onKeyDown={onKeyDown}
-      className={cn("relative grid rounded-full bg-surface-2 p-1 shadow-[inset_0_0_0_1px_var(--hairline)]", className)}
+      className={cn("relative grid rounded-full border border-line bg-surface p-1", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } as CSSProperties}
       {...aria}
     >
       <span
         aria-hidden
-        className="absolute inset-y-1 left-1 rounded-full bg-surface-raised shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_12px_-6px_rgba(0,0,0,0.18),inset_0_0_0_1px_var(--hairline)] transition-transform duration-(--dur-3) ease-spring"
+        className="absolute inset-y-1 left-1 rounded-full bg-accent transition-transform duration-(--dur-3) ease-spring"
         style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)` }}
       />
       {options.map((o, i) => (
@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({
             "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 font-medium transition-colors duration-(--dur-2)",
             "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring",
             size === "sm" ? "h-8 text-[13px]" : "h-9 text-[14px]",
-            i === index ? "text-foreground" : "text-muted hover:text-foreground",
+            i === index ? "text-accent-foreground" : "text-muted hover:text-foreground",
           )}
         >
           {o.icon}

@@ -33,7 +33,7 @@ export default async function MilestonesPage() {
   return (
     <div className="flex flex-col gap-5">
       <ProgressNav />
-      <PageHeader title="Milestones" subtitle="The moments worth keeping on the way up." />
+      <PageHeader title={<>Your <em>milestones.</em></>} subtitle="The moments worth keeping on the way up." />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="trail-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-7">

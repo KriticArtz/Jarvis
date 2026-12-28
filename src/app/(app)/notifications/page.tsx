@@ -62,7 +62,7 @@ export default async function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Notifications" subtitle="Your reminders, how Arovenna reaches you, and what it has sent." />
+      <PageHeader title={<>Your <em>reminders.</em></>} subtitle="And what Arovenna has sent you." />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section aria-labelledby="rem-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">

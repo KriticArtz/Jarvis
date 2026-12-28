@@ -78,7 +78,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
 
   return (
     <>
-      <PageHeader title="Transactions" subtitle="Everything that moved through your connected accounts." />
+      <PageHeader title={<>Every <em>transaction.</em></>} subtitle="From your connected accounts." />
       <MoneyNav />
       <form method="get" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3" role="search" aria-label="Filter transactions">
         <label className="col-span-2 sm:col-span-3">

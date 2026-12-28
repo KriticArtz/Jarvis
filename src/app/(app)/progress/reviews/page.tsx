@@ -60,7 +60,7 @@ export default async function PeriodReviewPage({ searchParams }: PageProps<"/pro
     <div className="flex flex-col gap-5">
       <ProgressNav />
       <PageHeader
-        title={`${bounds.label} in review`}
+        title={<>{bounds.label} <em>in review.</em></>}
         subtitle={bounds.current ? `This ${noun} so far, through today.` : `Your ${noun}, from your own records.`}
         action={
           <TabLinks

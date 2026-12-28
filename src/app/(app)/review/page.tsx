@@ -39,7 +39,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/review">)
   return (
     <>
       <ProgressNav />
-      <PageHeader title="Weekly review" subtitle={`${formatShortDate(week)} – ${formatShortDate(addDays(week, 6))}${inProgress ? " · in progress" : ""}`} />
+      <PageHeader title={<>Weekly <em>review.</em></>} subtitle={`${formatShortDate(week)} – ${formatShortDate(addDays(week, 6))}${inProgress ? " · in progress" : ""}`} />
 
       <nav className="-mt-2 mb-5 flex items-center gap-2" aria-label="Choose week">
         <Link href={`/review?week=${addDays(week, -7)}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-muted hover:bg-surface-2 hover:text-foreground">

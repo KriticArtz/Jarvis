@@ -34,23 +34,23 @@
 :root,
 [data-mode="light"],
 [data-mode="system"] {
-  --background: #f5efe2;
-  --surface: #fbf7ee;
-  --surface-raised: #fffbf3;
-  --surface-2: #ede5d3;
-  --border: #ded3bd;
+  --background: #f6f1e6;
+  --surface: #fcf8ef;
+  --surface-raised: #fcf8ef;
+  --surface-2: #efe8d8;
+  --border: #e1d7c3;
   --hairline: rgba(21, 40, 31, 0.09);
-  --foreground: #15281f;
-  --muted: #536458;
+  --foreground: #17271f;
+  --muted: #56655c;
   --subtle: #7c8679;
-  --accent: #1f4d3a;
-  --accent-hover: #183f2f;
-  --accent-foreground: #fbf7ee;
+  --accent: #15281f;
+  --accent-hover: #1f3a2d;
+  --accent-foreground: #f6f1e6;
   --accent-soft: #e2e9dc;
   --grad-from: #c49d55;
   --grad-to: #8b6a2e;
   --gold: #9a7638;
-  --gold-ink: #7a5c22;
+  --gold-ink: #8a6a2c;
   --gold-soft: #f1e5c8;
   --success: #2b7349;
   --success-soft: #e6f0e4;
@@ -63,12 +63,12 @@
   --danger-soft: #f8e8e3;
   /* Text on a solid success/danger fill. */
   --on-status: #ffffff;
-  --ring: rgba(31, 77, 58, 0.28);
-  --shadow-card: 0 1px 2px rgba(21, 40, 31, 0.05), 0 8px 24px -12px rgba(60, 46, 20, 0.16);
+  --ring: rgba(201, 166, 96, 0.45);
+  --shadow-card: 0 0 0 1px rgba(23, 39, 31, 0.1), 0 12px 28px -22px rgba(23, 39, 31, 0.3);
   --shadow-lift: 0 1px 2px rgba(21, 40, 31, 0.05), 0 22px 44px -22px rgba(60, 46, 20, 0.28);
   --shadow-sheet: 0 -10px 40px -14px rgba(21, 40, 31, 0.22);
   --scrim: rgba(10, 19, 16, 0.34);
-  --line: rgba(21, 40, 31, 0.14);
+  --line: rgba(23, 39, 31, 0.12);
   --glow-strength: 16%;
   /* The mountain scene (components/brand/mountain.tsx). */
   --sky-top: #e9d6ad;
@@ -743,8 +743,8 @@
   /* Radius scale. */
   --radius-chip: 8px;
   --radius-control: 12px;
-  --radius-tile: 18px;
-  --radius-panel: 24px;
+  --radius-tile: 14px;
+  --radius-panel: 18px;
   --radius-sheet: 28px;
 
   /* Semantic spacing (on the 4px grid). */
@@ -2021,10 +2021,10 @@ h3 {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 24%, transparent);
 }
 
+/* Selected tab, as on the landing page's tour tabs: solid forest (gold at night). */
 .tab-active {
   color: var(--accent-foreground);
-  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, #fff), var(--accent));
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 14px -8px var(--accent);
+  background: var(--accent);
 }
 
 /* The Advisor's orb: the seal with a moonlit halo, as on the concept's Advisor screen. */
@@ -2093,6 +2093,12 @@ h3 {
   color: #15281f;
   background: linear-gradient(180deg, #e8d3a2, #c9a660);
   box-shadow: 0 10px 24px -12px rgba(201, 166, 96, 0.9);
+}
+/* The landing page's dark button, for when gold is already taken on the screen. */
+.ascent-primary.ascent-secondary {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  box-shadow: none;
 }
 /* Today's climb on Home: the ring fills, the sky follows the time of day, wins pop. */
 .today-vista {

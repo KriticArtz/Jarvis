@@ -70,10 +70,10 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
 
 export function PageHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-7 flex animate-fade-in flex-wrap items-end justify-between gap-3">
+    <header className="stagger mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="type-display text-[32px] leading-tight sm:text-[36px]">{title}</h1>
-        {subtitle ? <p className="mt-1 text-[16px] text-muted">{subtitle}</p> : null}
+        <h1 className="type-display text-[36px] leading-[1.05] tracking-[-0.01em] sm:text-[46px]">{title}</h1>
+        {subtitle ? <p className="mt-2 text-[16px] text-muted sm:text-[17px]">{subtitle}</p> : null}
       </div>
       {action}
     </header>

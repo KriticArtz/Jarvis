@@ -104,7 +104,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
   return (
     <>
-      <PageHeader title="Settings" subtitle={`Your AI, your account, and how ${personalization.assistantName} works with you.`} />
+      <PageHeader title={<>Make it <em>yours.</em></>} subtitle={`Your AI, your account, and how ${personalization.assistantName} works with you.`} />
       <div className="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <SettingsSectionNav />
       <div className="flex min-w-0 flex-col gap-5">

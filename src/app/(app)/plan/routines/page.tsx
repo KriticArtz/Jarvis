@@ -20,7 +20,7 @@ export default async function RoutinesPage() {
   return (
     <>
       <PlanNav />
-      <PageHeader title="Routines" subtitle={`The recurring shape of your week. ${assistantName} plans around it.`} />
+      <PageHeader title={<>Your <em>routines.</em></>} subtitle={`${assistantName} plans around them.`} />
       <div className="flex flex-col gap-5">
         <Card>
           <CardHeader title="Recurring commitments" subtitle="Classes, work, pickups, standing meetings: never scheduled over." />
