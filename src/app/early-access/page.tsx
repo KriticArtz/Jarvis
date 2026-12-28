@@ -14,7 +14,7 @@ export default function EarlyAccessPage() {
   return (
     <SiteShell>
       <section className="site-panel site-card wide">
-        <EarlyAccessForm source="page" headingLevel={1} />
+        <EarlyAccessForm source="page" headingLevel={1} tone="light" />
       </section>
       <p className="site-tagline">
         Your Life. <em>In Alignment.</em>

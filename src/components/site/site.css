@@ -1,8 +1,8 @@
 /*
- * Public pages outside the app (policies, sign-in, early access): the landing page's look without its
- * 3D scene. Scoped to .site. data-mode on .site selects the app's light / dark tokens (globals.css);
- * the overrides below bring them to the landing palette: near-black emerald or warm ivory, champagne
- * gold only for the main action, Cormorant Garamond for headings.
+ * Public pages outside the app (policies, sign-in, early access), matching the landing page (V7):
+ * warm ivory paper, forest ink, a forest footer, champagne gold only for the main action, Cormorant
+ * Garamond for headings. Scoped to .site; data-mode="light" selects the app's light tokens (globals.css).
+ * The dark rules below are kept for reference but no page sets dark any more.
  */
 .site {
   --site-gold: #d8be80;
@@ -30,11 +30,13 @@
 .site[data-mode="light"] {
   --site-gold: #d0b270;
   --site-gold-rgb: 184 148 72;
-  --site-panel: 253 250 243;
-  --site-line: 19 36 27;
-  --site-head: #13241b;
-  --site-navbg: 245 237 219;
-  --background: #f3ecdd;
+  --site-panel: 252 248 239;
+  --site-line: 23 39 31;
+  --site-head: #17271f;
+  --site-navbg: 246 241 230;
+  --background: #f6f1e6;
+  --foreground: #17271f;
+  --muted: #56655c;
   --gold-ink: #8a6a28;
   --accent: #8a6a28;
   --accent-hover: #6f5420;
@@ -94,10 +96,10 @@
   border-bottom: 1px solid rgb(var(--site-line) / 0.1);
 }
 .site-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--foreground); }
-.site-brand img { height: 34px; width: auto; }
-.site-brand svg { height: 11.5px; width: auto; fill: currentColor; }
-.site-brand.sm img { height: 26px; }
-.site-brand.sm svg { height: 9.5px; }
+.site-brand .site-mark { width: 30px; height: 30px; }
+.site-brand .site-word { height: 11px; width: auto; }
+.site-brand.sm .site-mark { width: 24px; height: 24px; }
+.site-brand.sm .site-word { height: 9.5px; }
 .site-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--muted); }
 .site-links > a:not([class*="site-btn"]):hover { color: var(--foreground); }
 .site-btn-g,
@@ -143,6 +145,8 @@
 .site[data-mode="light"] .site-theme .ic-moon { opacity: 0; transform: rotate(-60deg) scale(0.6); }
 .site[data-mode="light"] .site-theme .ic-sun { opacity: 1; transform: none; }
 
+@view-transition { navigation: auto; }
+
 /* ---------------------------------------------------------------- shared type */
 .site h1,
 .site h2,
@@ -176,8 +180,6 @@
 .site-panel {
   border-radius: 24px;
   background: rgb(var(--site-panel) / 0.9);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
   box-shadow:
     0 40px 90px -30px rgba(0, 0, 0, 0.5),
     0 2px 6px rgba(0, 0, 0, 0.06),
@@ -185,6 +187,24 @@
     inset 0 1px 0 rgb(255 255 255 / 0.05);
   transition: background-color 0.6s ease;
 }
+
+/* V7 look: paper cards with a hairline, an ivory bar, a forest footer, a gold gradient main button. */
+.site[data-mode="light"] .site-panel {
+  background: rgb(var(--site-panel));
+  box-shadow: 0 30px 60px -36px rgba(23, 39, 31, 0.3), inset 0 0 0 1px rgba(23, 39, 31, 0.12);
+}
+.site[data-mode="light"] .site-nav { background: rgba(246, 241, 230, 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: rgba(23, 39, 31, 0.12); }
+.site[data-mode="light"] .site-brand { color: #15281f; }
+.site[data-mode="light"] .site-btn-g { background: linear-gradient(180deg, #e8d3a2, #c9a660); color: #15281f; font-weight: 600; box-shadow: 0 10px 24px -12px rgba(201, 166, 96, 0.9); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.site[data-mode="light"] .site-btn-g:hover { filter: none; transform: translateY(-1px); }
+.site[data-mode="light"] .btn-primary { background: linear-gradient(180deg, #e8d3a2, #c9a660); color: #15281f; }
+.site[data-mode="light"] .site-foot { background: #0c1a14; color: rgba(236, 230, 214, 0.65); border-top-color: rgba(216, 190, 128, 0.15); }
+.site[data-mode="light"] .site-foot .site-brand { color: #ece6d6; }
+.site[data-mode="light"] .site-foot-product { color: #ece6d6; }
+.site[data-mode="light"] .site-foot a:hover { color: #ece6d6; }
+.site[data-mode="light"] .site-brandline { color: #ece6d6; }
+.site[data-mode="light"] .site-brandline em { color: #e3c98f; }
+.site[data-mode="light"] .site-eyebrow { color: #8a6a2c; }
 
 /* ---------------------------------------------------------------- body */
 .site-body { flex: 1; display: flex; flex-direction: column; }
@@ -211,7 +231,7 @@
 .site-tagline em { color: var(--gold-ink); }
 
 /* document: a reading column with the list of policies beside it */
-.site-document .site-body { padding: 18vh 24px 72px; }
+.site-document .site-body { padding: 64px 24px 88px; }
 .site-doc {
   width: 100%;
   max-width: 1080px;
@@ -319,15 +339,14 @@
 }
 @media (max-width: 700px) {
   .site-nav { height: 60px; padding: 0 18px; }
-  .site-brand img { height: 30px; }
-  .site-brand svg { height: 10px; }
+  .site-brand .site-word { display: none; }
   .site-links { gap: 12px; }
   .site-links .hide-m { display: none; }
   .site-btn-g { height: 36px; padding: 0 15px; font-size: 13.5px; }
-  .site-focus .site-body { justify-content: flex-start; padding: 28vh 16px 48px; }
+  .site-focus .site-body { justify-content: flex-start; padding: 32px 16px 48px; }
   .site-card { padding: 28px 22px; border-radius: 22px; }
   .site-card h1 { font-size: 34px; }
-  .site-document .site-body { padding: 22vh 14px 48px; }
+  .site-document .site-body { padding: 28px 14px 48px; }
   .site-article { padding: 32px 22px 40px; border-radius: 20px; font-size: 15px; }
   .site-article h1 { font-size: 40px; }
   .site-article h2 { font-size: 24px; margin-top: 36px; }
