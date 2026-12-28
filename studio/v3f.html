@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+.bg{background-image:url(ascent-dark-tall.webp);background-size:1400px auto;background-position:center 100%;background-repeat:no-repeat}
+.shade{background:linear-gradient(180deg,rgba(11,25,19,.75),rgba(11,25,19,.2) 45%,rgba(11,25,19,.75))}
+.day{font-family:var(--sans);font-weight:600;font-size:300px;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 10px 50px rgba(11,25,19,.7)}
+.dl{font:600 40px var(--sans);letter-spacing:.3em;color:var(--gold)}
+.note{font:500 52px var(--sans);color:var(--cream);background:rgba(11,25,19,.7);padding:18px 36px;border-radius:20px}
+.bar{width:820px;height:10px;border-radius:5px;background:rgba(239,230,210,.18);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--goldd),var(--gold2))}
+</style></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div>
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:140px"><span class="wd">This</span><span class="wd">is</span><span class="wd">what</span><br><span class="wd hl">365</span><span class="wd hl">days</span><br><span class="wd">looks</span><span class="wd">like</span></div></div></div>
+<div class="sc" id="d1"><div class="ctr"><div class="dl">DAY</div><div class="day">1</div><div class="note">20-minute walk</div></div></div>
+<div class="sc" id="d2"><div class="ctr"><div class="dl">DAY</div><div class="day">2</div><div class="note">Walked again</div></div></div>
+<div class="sc" id="d3"><div class="ctr"><div class="dl">DAY</div><div class="day">3</div><div class="note">Rain. Walked anyway.</div></div></div>
+<div class="sc" id="ramp"><div class="ctr"><div class="dl">DAY</div><div class="day" id="dn">4</div><div class="bar"><i id="bi"></i></div></div></div>
+<div class="sc" id="sum"><div class="ctr"><div class="dl">DAY 365</div><div class="cap" style="font-size:220px;color:var(--gold2)">Summit.</div></div></div>
+<div class="sc" id="s5"><div class="ctr"><div class="cap" style="font-size:150px">Not one<br>big leap.</div></div></div>
+<div class="sc" id="s6"><div class="ctr"><div class="cap" style="font-size:150px">One step<br><span class="hl">a day.</span></div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=10; window.BEATS=[1.0,2.5];
+// ramp: count 4 -> 365 between 2.3s and 5.3s, accelerating
+const R0=2.3,R1=5.3, ramp=(t)=>Math.pow(clamp((t-R0)/(R1-R0)),2.2);
+[[0,'hit'],[0.95,'whoosh'],[1.0,'hit'],[1.45,'whoosh'],[1.5,'hit'],[1.85,'whoosh'],[1.9,'hit'],[2.25,'whoosh'],[4.6,'riser'],[5.3,'boom'],[6.25,'whoosh'],[6.3,'hit'],[6.85,'whoosh'],[6.9,'hit'],[7.5,'hit']].forEach(e=>sfx(...e));
+for(let tt=R0, step=.22; tt<R1-.05; tt+=step, step=Math.max(.05,step*.88)) sfx(tt,'tick');
+window.setup=()=>{ $('#end').innerHTML=endCardHTML(); };
+window.render=(t)=>{
+  // camera climbs the mountain: slow early, rushing during the ramp
+  const climb=t<R0?0.08*k(t,0,R0,E.lin):0.08+0.92*ramp(t);
+  $('#bg').style.backgroundPosition=`center ${100-85*Math.min(1,climb)}%`;
+  $('#bg').style.transform=`scale(${1.15+0.25*(t<R1?climb:1)+ (t>R1?-0.15*k(t,R1,R1+.5):0)})`;
+  scene('#s1',t,0,0.95,{in:'none',out:'whipL'}); words('#h1',t,[0,.08,.16,.3,.4,.55,.63]);
+  scene('#d1',t,0.95,1.45,{in:'whipL',out:'whipL',din:.14,dout:.12});
+  scene('#d2',t,1.45,1.85,{in:'whipL',out:'whipL',din:.14,dout:.12});
+  scene('#d3',t,1.85,2.25,{in:'whipL',out:'whipL',din:.14,dout:.12});
+  scene('#ramp',t,2.25,5.3,{in:'whipL',out:'none',din:.14});
+  const r=ramp(t); $('#dn').textContent=Math.min(365,Math.round(4+361*r)); $('#bi').style.width=(100*r)+'%';
+  $('#dn').style.transform=`scale(${1+.06*Math.sin(t*40)*r})`;
+  scene('#sum',t,5.3,6.25,{in:'punch',out:'whipL'});
+  scene('#s5',t,6.25,6.85,{in:'whipL',out:'whipL',din:.14});
+  scene('#s6',t,6.85,7.5,{in:'whipL',out:'zoom',din:.14});
+  scene('#s7',t,7.5,99,{in:'punch'}); $('.endcard').style.background='rgba(11,25,19,.6)'; endCard(t,7.5);
+  fx(t,[0,1.0,1.5,1.9,5.3,6.3,6.9,7.5],[5.3]);
+};
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css"><link rel="stylesheet" href="long.css"></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div><div id="scenes"></div><div id="flash"></div></div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script src="long.js"></script><script src="cues-L3.js"></script><script>
+window.DURATION=window.TOTAL;
+const SC=[
+{type:'cap',text:'Why are we building Arovenna?',hl:['Arovenna?'],size:130},
+{type:'serif',text:'Most of us don\'t lack ambition.<br><span class="it">We lack a clear next step.</span>',size:100},
+{type:'apps',title:'None of them talk to each other',apps:[['📝','Notes',90,700],['📅','Calendar',560,820],['✅','Habit tracker',140,1040],['🎯','Goals app',600,1240]],pops:[.1,.22,.34,.46]},
+{type:'mountain',title:'Your biggest goal is <span class="s">a mountain</span>',showCamps:0,noClimber:true,flag:true,flagAt:.4,glow:true,glowAt:.4,climb:[0,0,0,1],labels:['','','','']},
+{type:'mountain',title:'Progress you can <span class="s">see</span>',labels:['','Camp 1','Camp 2','Summit'],campAt:[0,.25,.5,0],flag:true,climb:[0,.3,.3,.8],pops:[.25,.5]},
+{type:'task',title:'Starting never needs <span class="s">motivation</span>',text:'One small step today',tickAt:.7,pops:[.7]},
+{type:'chat',title:'Someone <span class="s">in your corner</span>',text:'Busy week. Want a shorter step today so you keep your streak?',opts:['Yes, shorter','Keep the plan']},
+{type:'serif',text:'No noise. No guilt.<br><span class="it">Just calm, steady progress.</span>',size:100},
+{type:'phones',title:'All in <span class="s">one place</span>'},
+{type:'serif',text:'Build it <span class="it">with us.</span>',size:150},
+{type:'end',end:{line2:'Join the early access list'}}];
+window.setup=()=>setupLong(SC);
+window.render=(t)=>renderLong(t);
+</script></body></html>

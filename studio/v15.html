@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:var(--ivory)}
+.ivory{background:var(--ivory);color:var(--ink)}
+.forest{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%);color:var(--cream)}
+.n{font:600 420px/0.9 var(--sans);color:var(--goldink);letter-spacing:-.06em}
+.sg{font:600 104px/1.05 var(--sans);letter-spacing:-.03em;text-align:center;color:var(--ink)}
+#mw{position:absolute;left:0;top:620px;-webkit-mask-image:linear-gradient(#000 90%,transparent)}
+#mcap{position:absolute;left:0;right:0;top:260px}
+</style></head><body><div id="stage">
+<div class="sc ivory" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:150px;color:var(--ink)"><span class="wd">3</span><span class="wd">signs</span><br><span class="wd">your</span><span class="wd">goal</span><span class="wd">is</span><br><span class="wd hl">too</span><span class="wd hl">big</span></div></div></div>
+<div class="sc ivory g" id="g1"><div class="ctr"><div class="n">1</div><div class="sg">You can't name the next step</div></div></div>
+<div class="sc ivory g" id="g2"><div class="ctr"><div class="n">2</div><div class="sg">You only think about it on Sundays</div></div></div>
+<div class="sc ivory g" id="g3"><div class="ctr"><div class="n">3</div><div class="sg">Starting needs a burst of motivation</div></div></div>
+<div class="sc forest" id="s4"><div class="ctr"><div class="cap" style="font-size:200px">The <span class="hl">fix:</span></div></div></div>
+<div class="sc forest" id="s5"><div id="mw"></div><div id="mcap">
+  <div class="cap mc" style="font-size:110px;position:absolute;left:0;right:0">Break it into <span class="hl">camps.</span></div>
+  <div class="cap mc" style="font-size:110px;position:absolute;left:0;right:0">Then take <span class="hl">one step.</span></div></div></div>
+<div class="sc forest" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9.5; window.BEATS=[1.0,4.75];
+[[0,'hit'],[0.95,'whoosh'],[1.0,'hit'],[2.2,'whoosh'],[2.25,'hit'],[3.45,'whoosh'],[3.5,'hit'],[4.7,'whoosh'],[4.75,'boom'],[5.25,'whoosh'],[5.5,'pop'],[5.8,'pop'],[6.1,'pop'],[6.25,'riser'],[6.75,'hit'],[7.0,'hit']].forEach(e=>sfx(...e));
+let climb;
+window.setup=()=>{ $('#mw').innerHTML=mountainSVG({w:1080,h:972}); climb=mountainClimb($('#mw'),[0,.3,.62,1],['','Camp 1','Camp 2','Summit']); $('#end').innerHTML=endCardHTML(); };
+window.render=(t)=>{
+  scene('#s1',t,0,0.95,{in:'none',out:'up'}); words('#h1',t,[0,.1,.28,.36,.44,.58,.68]);
+  ['#g1','#g2','#g3'].forEach((id,i)=>{const a=0.95+i*1.25; scene(id,t,a,a+1.25,{in:i?'whipL':'up',out:'whipL',din:.16}); $(id+' .n').style.transform=`scale(${1.4-.4*k(t,a,a+.2,E.back)})`;});
+  scene('#s4',t,4.7,5.25,{in:'flip',out:'zoom',din:.18});
+  scene('#s5',t,5.25,7.0,{in:'zoom',out:'whipL'});
+  $$('#mw .camp').forEach((c,i)=>{const a=[5.4,5.5,5.8,6.1][i]; c.style.opacity=t>=a?1:0;});
+  climb(k(t,6.3,6.8,E.inOut)*0.3); $('#flag').setAttribute('opacity',t>=6.1?1:0);
+  $$('.mc').forEach((c,i)=>{const a=5.3+i*.95,b=i?9:a+.95; const on=t>=a&&t<b; c.style.opacity=on?1:0; c.style.transform=`scale(${1.4-.4*k(t,a,a+.14,E.back)})`});
+  scene('#s7',t,7.0,99,{in:'punch'}); endCard(t,7.0);
+  fx(t,[0,1.0,2.25,3.5,4.75,6.75,7.0],[4.75]);
+};
+</script></body></html>

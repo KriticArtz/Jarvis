@@ -1,0 +1,36 @@
+{
+ "D": 19,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Meet Uh-row-vin-uh."
+  ],
+  [
+   1.45,
+   "deep",
+   "Your biggest goal, turned into a mountain you can actually see."
+  ],
+  [
+   4.95,
+   "deep",
+   "Camps along the way, and one small step every day."
+  ],
+  [
+   8.45,
+   "deep",
+   "With an advisor in your corner, that checks in, and adjusts when life happens."
+  ],
+  [
+   12.45,
+   "deep",
+   "Your goals, your days, your progress. All in one calm place."
+  ],
+  [
+   15.45,
+   "deep",
+   "Early access is open. Follow along as we build, and join the list. Link in bio."
+  ]
+ ]
+}

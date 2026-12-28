@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 70% at 50% 0%,#183427,#0b1913 70%)}
+#chatwrap{position:absolute;inset:0;transform-origin:50% 62%}
+.chat{position:absolute;left:60px;right:60px;top:640px;display:flex;flex-direction:column;gap:34px}
+.me{align-self:flex-end;max-width:820px;background:var(--gold);color:#10201a;padding:38px 48px;border-radius:48px 48px 14px 48px;font:600 54px/1.25 var(--sans)}
+.ai{align-self:flex-start;width:900px;padding:44px 50px;border-radius:48px 48px 48px 14px;font-size:50px;line-height:1.35;background:rgba(16,34,26,.95);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 0 0 2px rgba(214,184,122,.15)}
+.who{display:flex;align-items:center;gap:20px;font:500 34px var(--sans);color:var(--sage);margin-bottom:20px}
+.who .tile{border-radius:14px}
+.row{display:flex;gap:26px;align-items:baseline;margin-top:26px;padding:16px 20px;border-radius:20px}
+.row em{flex:none;font:600 28px var(--sans);font-style:normal;letter-spacing:.16em;color:var(--gold);width:160px}
+.row.today{background:rgba(214,184,122,.16);box-shadow:inset 0 0 0 3px var(--gold)}
+.typing{display:inline-flex;gap:14px;padding:10px 0}.typing i{width:20px;height:20px;border-radius:50%;background:var(--sage)}
+.caret{display:inline-block;width:4px;height:56px;background:#10201a;vertical-align:-10px;margin-left:4px}
+</style></head><body><div id="stage" class="grain">
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:116px"><span class="wd">Comment</span><span class="wd">your</span><br><span class="wd hl">2027</span><span class="wd hl">goal</span><span class="wd">👇</span></div>
+  <div class="sub" id="h1s" style="font-size:52px">I'll give you your first step</div></div></div>
+<div class="sc" id="s2"><div id="chatwrap"><div class="chat">
+  <div class="me" id="me"><span id="mt"></span><span class="caret" id="caret"></span></div>
+  <div class="ai" id="ai"><div class="who"><span id="tl"></span>Arovenna</div>
+    <div class="typing" id="typ"><i></i><i></i><i></i></div>
+    <div id="ans"><div class="row r"><em>SUMMIT</em><div>Race day, 13.1 miles</div></div>
+      <div class="row r"><em>CAMPS</em><div>5K in Feb · 10K in April</div></div>
+      <div class="row r today"><em>TODAY</em><div style="color:var(--gold2)">15 easy minutes after work</div></div></div></div>
+</div></div></div>
+<div class="sc" id="s3"><div class="ctr"><div class="cap" style="font-size:190px">That's<br><span class="hl">it.</span></div></div></div>
+<div class="sc" id="s4"><div class="ctr"><div class="cap" id="h4" style="font-size:140px"><span class="wd">Your</span><span class="wd">turn</span><span class="wd">👇</span></div><div class="sub" style="font-size:54px">Drop your goal in the comments</div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9; window.BEATS=[2.5,4.5];
+const MSG="I want to run my first half marathon";
+[[0,'hit'],[0.95,'whoosh'],[2.4,'pop'],[2.6,'pop'],[3.1,'pop'],[3.6,'pop'],[3.6,'riser'],[4.4,'whoosh'],[4.5,'hit'],[5.05,'whoosh'],[5.1,'hit'],[6.1,'hit']].forEach(e=>sfx(...e));
+for(let i=0;i<10;i++) sfx(1.1+i*.08,'tick');
+window.setup=()=>{ $('#end').innerHTML=endCardHTML(); $('#tl').innerHTML=tile(60); };
+window.render=(t)=>{
+  scene('#s1',t,0,0.95,{in:'none',out:'whipL'}); words('#h1',t,[0,.12,.27,.37,.47]); $('#h1s').style.opacity=k(t,.55,.7);
+  scene('#s2',t,0.95,4.4,{in:'whipL',out:'zoom'});
+  show('#me',k(t,1.0,1.15,E.back),30,.9);
+  $('#mt').textContent=MSG.slice(0,Math.round(MSG.length*k(t,1.05,1.9,E.lin))); $('#caret').style.opacity=(t<1.95&&Math.floor(t*6)%2===0)?1:0;
+  show('#ai',k(t,2.0,2.18,E.back),40,.9);
+  const typing=t>=2&&t<2.4; $('#typ').style.display=typing?'inline-flex':'none'; $('#ans').style.display=t>=2.4?'block':'none';
+  $$('#typ i').forEach((d,i)=>d.style.transform=`translateY(${-12*Math.max(0,Math.sin(t*14-i*.9))}px)`);
+  $$('#ans .r').forEach((r,i)=>show(r,k(t,2.6+i*.5,2.76+i*.5,E.back),30,.9));
+  const z=k(t,3.7,4.3,E.inOut); $('#chatwrap').style.transform=`scale(${1+.32*z}) translateY(${-140*z}px)`;
+  scene('#s3',t,4.4,5.05,{in:'punch',out:'whipL'});
+  scene('#s4',t,5.05,6.1,{in:'whipL',out:'zoom'}); words('#h4',t,[5.08,5.2,5.35]);
+  scene('#s7',t,6.1,99,{in:'punch'}); endCard(t,6.1);
+  fx(t,[0,2.6,3.1,3.6,4.5,5.1,6.1],[4.5]);
+};
+</script></body></html>

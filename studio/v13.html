@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%)}
+.cardw{width:900px;height:900px;position:relative;perspective:2000px}
+.face{position:absolute;inset:0;border-radius:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;padding:70px;text-align:center;backface-visibility:hidden;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.myth{background:#fffaf0;color:var(--ink)}
+.fact{background:linear-gradient(160deg,#1d3a2c,#10221a);color:var(--cream);box-shadow:0 40px 100px rgba(0,0,0,.5),inset 0 0 0 4px var(--gold)}
+.tag{font:600 44px var(--sans);letter-spacing:.24em;padding:16px 40px;border-radius:999px}
+.myth .tag{background:#f3d9cf;color:#b0492f}
+.fact .tag{background:var(--gold);color:#10201a}
+.txt{font:600 96px/1.06 var(--sans);letter-spacing:-.03em}
+.myth .txt{text-decoration:line-through;text-decoration-color:rgba(176,73,47,0);text-decoration-thickness:8px}
+</style></head><body><div id="stage" class="grain">
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:150px"><span class="wd">Bad</span><span class="wd">news:</span><br><span class="wd hl">discipline</span><br><span class="wd">isn't</span><span class="wd">your</span><br><span class="wd">problem</span><span class="wd">🚫</span></div></div></div>
+<div class="sc m" id="m1"><div class="ctr"><div class="cardw"><div class="face myth"><div class="tag">MYTH</div><div class="txt">You need more discipline.</div></div><div class="face fact"><div class="tag">FACT</div><div class="txt">You need a smaller step.</div></div></div></div></div>
+<div class="sc m" id="m2"><div class="ctr"><div class="cardw"><div class="face myth"><div class="tag">MYTH</div><div class="txt">Big goals need big plans.</div></div><div class="face fact"><div class="tag">FACT</div><div class="txt">Big goals need a next step.</div></div></div></div></div>
+<div class="sc m" id="m3"><div class="ctr"><div class="cardw"><div class="face myth"><div class="tag">MYTH</div><div class="txt">Miss a day, start over.</div></div><div class="face fact"><div class="tag">FACT</div><div class="txt">Miss a day, adjust the plan.</div></div></div></div></div>
+<div class="sc" id="s5"><div class="ctr"><div class="cap" style="font-size:120px">Arovenna is built<br>on the <span class="hl">facts.</span></div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9.75; window.BEATS=[1.0,6.25];
+[[0,'hit'],[0.95,'whoosh'],[1.75,'whoosh'],[1.85,'hit'],[2.7,'whoosh'],[3.5,'whoosh'],[3.6,'hit'],[4.45,'whoosh'],[5.25,'whoosh'],[5.35,'hit'],[6.2,'whoosh'],[6.25,'hit'],[7.25,'hit']].forEach(e=>sfx(...e));
+window.setup=()=>{ $('#end').innerHTML=endCardHTML(); };
+window.render=(t)=>{
+  scene('#s1',t,0,0.95,{in:'none',out:'up'}); words('#h1',t,[0,.1,.25,.42,.52,.62,.72]);
+  ['#m1','#m2','#m3'].forEach((id,i)=>{const a=0.95+i*1.75; scene(id,t,a,a+1.75,{in:i?'whipL':'up',out:'whipL'});
+    const f=k(t,a+.8,a+1.05,E.inOut); const el=$(id);
+    el.querySelector('.myth').style.transform=`rotateY(${180*f}deg)`; el.querySelector('.fact').style.transform=`rotateY(${180*f-180}deg)`;
+    el.querySelector('.myth .txt').style.textDecorationColor=`rgba(176,73,47,${k(t,a+.45,a+.6)})`;
+    el.querySelector('.cardw').style.transform=`scale(${1-.06*Math.sin(Math.PI*f)})`;});
+  scene('#s5',t,6.2,7.25,{in:'whipL',out:'zoom'});
+  scene('#s7',t,7.25,99,{in:'punch'}); endCard(t,7.25);
+  fx(t,[0,1.85,3.6,5.35,6.25,7.25],[1.85,3.6,5.35]);
+};
+</script></body></html>

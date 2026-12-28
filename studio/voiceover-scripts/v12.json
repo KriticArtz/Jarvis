@@ -1,0 +1,36 @@
+{
+ "D": 9.75,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Goal feels too big to even start?"
+  ],
+  [
+   0.95,
+   "deep",
+   "Step one. Name the summit."
+  ],
+  [
+   2.2,
+   "deep",
+   "Step two. Mark three camps."
+  ],
+  [
+   4.45,
+   "deep",
+   "Step three. Shrink it to today."
+  ],
+  [
+   6.2,
+   "deep",
+   "Uh-row-vin-uh maps it for you."
+  ],
+  [
+   7.3,
+   "deep",
+   "Join the early access list. Link in bio."
+  ]
+ ]
+}

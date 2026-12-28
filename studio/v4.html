@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:var(--ivory)}
+.bg{background-image:url(ascent-light-tall.webp);opacity:.55}
+.fade{background:linear-gradient(180deg,rgba(246,240,226,.0),rgba(246,240,226,.85) 35%,rgba(246,240,226,.95))}
+.h{position:absolute;left:100px;right:100px;font-family:var(--serif);font-weight:500;font-size:96px;line-height:1.02;color:var(--ink)}
+.list{position:absolute;left:100px;right:100px;list-style:none}
+.list li{font-size:58px;line-height:1.25;padding:36px 0;border-bottom:2px solid rgba(20,40,31,.1);display:flex;gap:30px;align-items:center;color:var(--ink)}
+.list li b{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 30px var(--sans)}
+.leave b{background:rgba(20,40,31,.08);color:#7d6b55}
+.take b{background:#1d4a37;color:var(--gold2)}
+.leave li span{position:relative}
+.leave li span i{position:absolute;left:-4px;top:54%;height:5px;background:#9a7638;border-radius:3px;width:0}
+.leave li.done{color:#8b8b80}
+</style></head><body><div id="stage" class="light">
+<div class="bg" id="bg"></div><div class="layer fade"></div>
+<div id="A" class="layer">
+  <div class="eyebrow" id="ea" style="position:absolute;left:100px;top:300px">2027</div>
+  <div class="h" id="ha" style="top:360px">Things I'm leaving <span class="it">at base camp.</span></div>
+  <ul class="list leave" style="top:700px">
+    <li><b>✕</b><span>Starting over every Monday<i></i></span></li>
+    <li><b>✕</b><span>Goals I never look at again<i></i></span></li>
+    <li><b>✕</b><span>Five apps for one life<i></i></span></li>
+    <li><b>✕</b><span>Waiting to feel ready<i></i></span></li>
+  </ul>
+</div>
+<div id="B" class="layer">
+  <div class="eyebrow" id="eb" style="position:absolute;left:100px;top:300px">Taking with me</div>
+  <div class="h" id="hb" style="top:360px">What I'm bringing <span class="it">to the summit.</span></div>
+  <ul class="list take" style="top:700px">
+    <li><b>1</b><span>One clear goal I can see</span></li>
+    <li><b>2</b><span>One next step, every day</span></li>
+    <li><b>3</b><span>Someone in my corner</span></li>
+    <li><b>4</b><span>My whole life in one place</span></li>
+  </ul>
+</div>
+<div id="end"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.DURATION=16;
+window.setup=()=>{ $('#end').innerHTML=endCardHTML({light:true}); };
+window.render=(t)=>{
+  $('#bg').style.transform=`scale(${1.1-.08*k(t,0,16,E.lin)})`;
+  const A=1-k(t,6.0,6.5,E.inOut); $('#A').style.opacity=A;
+  show('#ea',k(t,.1,.6),20); show('#ha',k(t,.2,.9),40);
+  $$('.leave li').forEach((li,i)=>{const a=1.1+i*1.05; show(li,k(t,a,a+.4),30); li.querySelector('i').style.width=`calc(${100*k(t,a+.5,a+.85)}% + 8px)`; li.classList.toggle('done',t>a+.7)});
+  const B=k(t,6.4,6.9)*(1-k(t,12.0,12.4)); $('#B').style.opacity=B;
+  show('#eb',k(t,6.4,6.9),20); show('#hb',k(t,6.5,7.2),40);
+  $$('.take li').forEach((li,i)=>{const a=7.4+i*.95; show(li,k(t,a,a+.5,E.back),30,.96)});
+  $('#end').style.opacity=k(t,12.3,12.8); $('.endcard').style.background=`rgba(246,240,226,${.92*k(t,12.3,12.8)})`; endCard(t,12.3);
+};
+</script></body></html>

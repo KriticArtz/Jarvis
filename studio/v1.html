@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1920px}
+.bg{background-image:url(ascent-dark-tall.webp)}
+.shade{background:linear-gradient(180deg,rgba(11,25,19,.75),rgba(11,25,19,.25) 40%,rgba(11,25,19,.85))}
+.big{font-size:104px;line-height:1.04;padding:0 90px}
+.note{width:780px;padding:56px 60px;text-align:left;font-size:44px;line-height:1.75;color:#2b2b2b;background:#fbf8ef;border-radius:28px;box-shadow:0 30px 90px rgba(0,0,0,.45)}
+.note h4{font:600 34px var(--sans);color:#a08a5c;letter-spacing:.02em;margin-bottom:10px}
+.note li{list-style:none;position:relative}
+.note li s{text-decoration:none;position:relative}
+.note li .strike{position:absolute;left:0;top:52%;height:5px;background:#c0392b;border-radius:3px}
+.mwrap{position:absolute;left:0;top:540px;-webkit-mask-image:linear-gradient(#000 90%,transparent 100%)}
+.cap{position:absolute;left:0;right:0;text-align:center}
+</style></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div>
+<div class="layer center" id="s1"><div class="big serif">Every January we promise ourselves <span class="it">a different life.</span></div></div>
+<div class="layer center" id="s2" style="gap:70px">
+  <div class="big serif" style="font-size:88px">By February, it lives here.</div>
+  <div class="note"><h4>Notes · 2027 goals</h4><ul>
+   <li><s>get fit for real this time<span class="strike"></span></s></li>
+   <li><s>save money<span class="strike"></span></s></li>
+   <li><s>read 20 books<span class="strike"></span></s></li>
+   <li><s>stop doomscrolling<span class="strike"></span></s></li></ul></div>
+</div>
+<div class="layer" id="s3">
+  <div class="cap serif" id="q" style="top:190px;font-size:86px;line-height:1.06;padding:0 80px">What if your goal was a mountain <span class="it">you could actually see?</span></div>
+  <div class="mwrap" id="mw"></div>
+  <div class="cap" id="c3" style="top:1530px;font-size:46px;color:var(--cream)">Every small step moves you up.</div>
+</div>
+<div id="end"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.DURATION=16;
+let climb;
+window.setup=()=>{
+  $('#mw').innerHTML=mountainSVG({w:1080,h:972});
+  climb=mountainClimb($('#mw'),[0,.3,.62,1],['Base camp','Camp 1','Camp 2','Summit']);
+  $('#end').innerHTML=endCardHTML();
+};
+window.render=(t)=>{
+  const bgs=1.15-0.1*k(t,0,16,E.lin);
+  $('#bg').style.transform=`scale(${bgs}) translateY(${-30*k(t,0,16,E.lin)}px)`;
+  show('#s1',win(t,0.1,2.6),50);
+  show('#s2',win(t,3.0,5.8),50);
+  $$('.strike').forEach((s,i)=>{s.style.width=(100*k(t,3.9+i*.35,4.3+i*.35))+'%'});
+  const s3=win(t,6.2,12.6);
+  $('#s3').style.opacity=s3;
+  show('#q',k(t,6.2,7.0),40);
+  $('#mw').style.opacity=k(t,6.6,7.4);
+  $('#mw').style.transform=`translateY(${60*(1-k(t,6.6,7.6))}px)`;
+  climb(k(t,7.6,11.6,E.inOut));
+  $('#mw .sglow').setAttribute('opacity',k(t,11.2,12));
+  $('#flag').setAttribute('opacity',k(t,11.4,11.8));
+  $$('#mw .clabel').forEach((c,i)=>c.setAttribute('opacity',k(t,7.2+i*.25,7.6+i*.25)));
+  show('#c3',k(t,8.4,9.2),30);
+  const e=k(t,12.9,13.4);
+  $('#end').style.opacity=e;
+  $('.endcard').style.background=`rgba(11,25,19,${.55*e})`;
+  endCard(t,12.9);
+};
+</script></body></html>

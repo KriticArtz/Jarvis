@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:var(--ivory)}
+.half{position:absolute;left:0;right:0;height:675px;padding:70px 80px 0}
+.lab{font:600 28px var(--sans);letter-spacing:.22em;text-transform:uppercase}
+.note{position:absolute;left:80px;right:80px;top:140px;bottom:50px;background:#fff;border-radius:30px;padding:40px 50px;box-shadow:0 20px 50px rgba(60,50,20,.1);font-size:40px;line-height:1.5;color:#333;transform:rotate(-1.2deg)}
+.note h5{font:600 30px var(--sans);color:#b49a5e;margin-bottom:8px}
+.note .x{color:#aaa;text-decoration:line-through}
+.app{position:absolute;left:80px;right:80px;top:140px;bottom:60px;border-radius:36px;background:#10221a;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.mw{position:absolute;right:-40px;top:20px}
+.today{position:absolute;left:44px;bottom:44px;width:440px;padding:28px 30px;border-radius:26px;background:rgba(11,25,19,.85);box-shadow:inset 0 0 0 2px rgba(214,184,122,.35)}
+.today .e{font:600 22px var(--sans);letter-spacing:.2em;color:var(--gold)}
+.today .t{font-size:36px;color:var(--cream);margin-top:10px;display:flex;gap:16px;align-items:center}
+.today .t i{width:40px;height:40px;border-radius:12px;box-shadow:inset 0 0 0 3px var(--gold)}
+.goal{position:absolute;left:44px;top:44px;color:var(--cream)}
+.goal .s{font:500 24px var(--sans);letter-spacing:.18em;color:var(--sage)}
+.goal .g{font-family:var(--serif);font-size:58px;margin-top:6px;line-height:1}
+.goal .p{font-size:26px;color:var(--gold2);margin-top:12px}
+</style></head><body><div id="stage">
+<div class="half" style="top:0">
+  <div class="lab" style="color:#9a8a70">Your goals in a notes app</div>
+  <div class="note"><h5>2027!!! 🙏</h5>
+    get fit (for real this time)<br>save $$$<br><span class="x">read 30 books</span> read 12 books??<br>learn spanish (again)<br>drink water lol</div>
+</div>
+<div class="half" style="top:675px;background:#e9e0cb">
+  <div class="lab" style="color:var(--goldink)">Your goals as a mountain</div>
+  <div class="app"><div class="mw" id="mw"></div>
+    <div class="goal"><div class="s">YOUR MOUNTAIN</div><div class="g">Feel strong<br>by summer</div><div class="p">Camp 1 of 3 · on pace</div></div>
+    <div class="today"><div class="e">TODAY'S STEP</div><div class="t"><i></i>20-minute walk</div></div>
+  </div>
+</div>
+<div style="position:absolute;left:50%;top:675px;transform:translate(-50%,-50%);background:#14281f;color:var(--gold2);font:600 30px var(--sans);letter-spacing:.14em;padding:18px 34px;border-radius:999px">VS</div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#mw').innerHTML=mountainSVG({w:560,h:504,id:'mm'});const c=mountainClimb($('#mw'),[0,.3,.62,1]);c(.36);$('#flag').setAttribute('opacity',1)};window.render=()=>{};
+</script></body></html>

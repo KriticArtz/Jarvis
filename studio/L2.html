@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css"><link rel="stylesheet" href="long.css"></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div><div id="scenes"></div><div id="flash"></div></div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script src="long.js"></script><script src="cues-L2.js"></script><script>
+window.DURATION=window.TOTAL;
+const SC=[
+{type:'serif',text:'What one goal really looks like<br><span class="it">over a whole year.</span>',size:112},
+{type:'mountain',month:'JAN',labels:['','','','Half marathon'],showCamps:0,campAt:[0,9,9,.4],flag:true,flagAt:.4,noClimber:false,climb:[0,0,0,1],glow:true,glowAt:.4},
+{type:'task',title:'Not 13 miles. <span class="s">15 minutes.</span>',text:'15-minute easy run',tickAt:.75,pops:[.75]},
+{type:'mountain',month:'FEB',labels:['','5K','10K','13.1'],flag:true,climb:[0,.3,.1,.7],campAt:[0,.7,9,.0],pops:[.7]},
+{type:'month',month:'MAR',text:'Work piles up. You miss a whole week.',storm:true,size:92},
+{type:'chat',title:'This time, <span class="s">the plan bends</span>',text:'Tough week. Let\'s do two short runs and move your next camp by a week.',opts:['Sounds good','Keep it']},
+{type:'mountain',month:'JUN',labels:['','5K','10K','13.1'],flag:true,climb:[.3,.62,.1,.7],campAt:[0,0,.7,0],pops:[.7]},
+{type:'month',month:'SEP',text:'Some days it\'s only one step. You take it.',hl:['one','step.'],size:92},
+{type:'mountain',month:'OCT',labels:['','5K','10K','13.1'],flag:true,glow:true,glowAt:.6,climb:[.62,1,.05,.6],boom:.6},
+{type:'counter',title:'Not one big leap'},
+{type:'end',end:{line2:'Join early access'}}];
+window.setup=()=>setupLong(SC);
+window.render=(t)=>renderLong(t);
+</script></body></html>

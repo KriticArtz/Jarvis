@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+.bg{background-image:url(ascent-dark-tall.webp)}
+.shade{background:linear-gradient(180deg,rgba(11,25,19,.75),rgba(11,25,19,.4) 45%,rgba(11,25,19,.85))}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;max-width:960px}
+.chip{font:600 50px var(--sans);color:#14281f;background:#fbf8ef;padding:18px 32px;border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.task{display:flex;align-items:center;gap:30px;width:820px;padding:40px 46px;background:#fbf8ef;border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.45);font:600 50px var(--sans);color:#14281f}
+.box{width:70px;height:70px;border-radius:20px;border:6px solid #1d4a37;display:flex;align-items:center;justify-content:center;flex:none}
+#mw{position:absolute;left:0;top:640px;-webkit-mask-image:linear-gradient(#000 90%,transparent)}
+</style></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div>
+
+<div class="sc" id="s1"><div class="ctr">
+  <div class="cap" id="h1" style="font-size:140px"><span class="wd">When</span><span class="wd">you</span><span class="wd">set</span><br><span class="wd hl">12</span><span class="wd">resolutions</span></div>
+  <div class="sub" id="h1s">every single January</div></div></div>
+
+<div class="sc" id="s2"><div class="ctr"><div class="chips" id="chips"></div></div></div>
+
+<div class="sc" id="s3"><div class="ctr"><div class="cap" style="font-size:120px">…and finish</div><div class="serif" style="font-size:520px;line-height:.8;color:var(--gold)">0</div></div></div>
+
+<div class="sc" id="s4"><div class="ctr"><div class="cap" id="h4" style="font-size:170px"><span class="wd">Try</span><span class="wd hl">one.</span></div></div></div>
+
+<div class="sc" id="s5"><div id="mw"></div>
+  <div style="position:absolute;left:0;right:0;top:220px;display:flex;flex-direction:column;align-items:center;gap:50px">
+    <div class="cap" id="m1" style="font-size:110px">One <span class="hl">goal.</span></div>
+    <div class="task" id="task"><div class="box" id="box"><svg width="44" height="44" viewBox="0 0 44 44"><path id="tick" d="M8 23 L18 33 L37 11" fill="none" stroke="#1d4a37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50" stroke-dashoffset="50"/></svg></div><div><div style="font-size:30px;color:#8a6a2c;letter-spacing:.14em">TODAY</div>15-minute easy run</div></div>
+  </div></div>
+
+<div class="sc" id="s6"><div class="ctr"><div class="cap" id="h6" style="font-size:135px"><span class="wd">One</span><span class="wd">mountain</span><br><span class="wd">beats</span><span class="wd hl">twelve.</span></div></div></div>
+
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=10.5; window.BEATS=[3.3,7.7];
+const ITEMS=['Gym 5x a week','Budget','Read more','Learn Spanish','Sleep by 11','Meditate','No sugar','Side hustle','Journal','Drink water','Call mom more','Run a 5K'];
+const EV=[[0,'hit'],[1.2,'whoosh'],[2.7,'boom'],[3.3,'whoosh'],[4.3,'whoosh'],[5.6,'tick'],[5.7,'riser'],[6.2,'hit'],[6.7,'whoosh'],[7.7,'hit']];
+ITEMS.forEach((_,i)=>EV.push([1.3+i*.1,'pop']));
+EV.forEach(e=>sfx(e[0],e[1]));
+let climb;
+window.setup=()=>{ $('#mw').innerHTML=mountainSVG({w:1080,h:972}); climb=mountainClimb($('#mw'),[0,.3,.62,1]); $('#end').innerHTML=endCardHTML();
+  $('#chips').innerHTML=ITEMS.map(x=>`<span class="chip">${x}</span>`).join(''); };
+window.render=(t)=>{
+  $('#bg').style.transform=`scale(${1.35-0.25*k(t,0,10.5,E.lin)})`;
+  scene('#s1',t,0,1.2,{in:'none',out:'whipL'}); words('#h1',t,[0,.1,.2,.35,.5]); $('#h1s').style.opacity=k(t,.7,.85);
+  scene('#s2',t,1.2,2.7,{in:'whipL',out:'zoom'});
+  $$('.chip').forEach((c,i)=>{const a=1.3+i*.1,p=k(t,a,a+.12,E.back); c.style.opacity=t>=a?1:0; c.style.transform=`scale(${1.6-.6*p}) rotate(${(i%2?3:-3)*(1-p)}deg)`;});
+  scene('#s3',t,2.7,3.3,{in:'punch',out:'whipL'});
+  scene('#s4',t,3.3,4.3,{in:'whipL',out:'zoom'}); words('#h4',t,[3.32,3.5]);
+  scene('#s5',t,4.3,6.7,{in:'zoom',out:'whipL'});
+  climb(t<5.6?0:.3*k(t,5.6,6.1,E.inOut)); $('#flag').setAttribute('opacity',1);
+  $('#tick').setAttribute('stroke-dashoffset',50*(1-k(t,5.6,5.8)));
+  $('#box').style.background=t>=5.75?'#d6b87a':'transparent';
+  show('#task',k(t,4.6,4.9,E.back),40,.9);
+  scene('#s6',t,6.7,7.7,{in:'whipL',out:'zoom'}); words('#h6',t,[6.72,6.85,7.05,7.2]);
+  scene('#s7',t,7.7,99,{in:'punch'}); $('.endcard').style.background='rgba(11,25,19,.6)'; endCard(t,7.7);
+  fx(t,[0,2.7,6.2,7.7],[2.7]);
+};
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css"><link rel="stylesheet" href="long.css"></head><body><div id="stage" class="grain">
+<div class="bg" id="bg"></div><div class="layer shade"></div><div id="scenes"></div><div id="flash"></div></div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script src="long.js"></script><script src="cues-L1.js"></script><script>
+window.DURATION=window.TOTAL;
+const SC=[
+{type:'cap',text:'Most resolutions won\'t survive January',hl:['January'],size:126,sub:'Here\'s how yours will 📌'},
+{type:'cal',title:'Know the enemy',mon:'JAN',day:'8',label:"QUITTER'S DAY",sub:'2nd Friday of January, as named by Strava',boom:.75},
+{type:'chips',title:'Why goals fail',items:['Too vague','Too big','No one checks in'],pops:[.2,.42,.64]},
+{type:'mountain',title:'Step 1: Pick <span class="s">one</span> mountain',showCamps:0,noClimber:true,flag:true,flagAt:.3,glow:true,glowAt:.3,climb:[0,0,0,1],labels:['','','','']},
+{type:'strike',title:'Give it a finish line',from:'Get fit',to:'Run a 10K by June',pops:[.55]},
+{type:'mountain',title:'Step 2: Mark your <span class="s">camps</span>',labels:['','5K · Feb','7K · Apr','10K · Jun'],campAt:[0,.35,.6,.12],flag:true,climb:[0,0,0,1],pops:[.35,.6]},
+{type:'task',title:'Step 3: Shrink it to <span class="s">today</span>',text:'15 easy minutes after work',tickAt:.8,pops:[.8]},
+{type:'chat',title:'Step 4: Expect bad weeks',me:'Missed 3 days. Should I start over?',text:'No restart needed. Let\'s shift your camp a week and keep going.'},
+{type:'mountain',title:'The summit becomes <span class="s">a date</span>',labels:['','5K · Feb','7K · Apr','10K · Jun'],flag:true,glow:true,glowAt:.75,climb:[0,1,.05,.75],boom:.75},
+{type:'phones',title:'That\'s what Arovenna <span class="s">does with you</span>'},
+{type:'end',end:{line2:'Early access is open'}}];
+window.setup=()=>setupLong(SC);
+window.render=(t)=>renderLong(t);
+</script></body></html>

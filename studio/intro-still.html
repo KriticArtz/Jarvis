@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+.bg{background-image:url(ascent-dark.webp);background-size:auto 1500px;background-position:58% 30%}
+.shade{background:linear-gradient(180deg,rgba(11,25,19,.92) 0%,rgba(11,25,19,.6) 40%,rgba(11,25,19,.35) 70%,rgba(11,25,19,.85))}
+.ph{position:absolute;width:300px;height:619px;border-radius:48px;background:#0a0f0c;padding:11px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.ph div{width:100%;height:100%;border-radius:38px;background-size:cover;background-position:top center}
+</style></head><body><div id="stage" class="grain">
+<div class="bg"></div><div class="layer shade"></div>
+<div style="position:absolute;left:96px;right:96px;top:90px;display:flex;align-items:center;gap:26px"><span id="t"></span><span class="emblem" id="wm"></span></div>
+<div style="position:absolute;left:96px;right:96px;top:250px">
+  <div class="eyebrow">Hello, world</div>
+  <div class="serif" style="font-size:124px;line-height:1;margin-top:24px">Meet <span class="it">Arovenna.</span></div>
+  <div style="font-size:40px;line-height:1.42;color:var(--cream);opacity:.88;margin-top:30px;max-width:860px">Your biggest goal as a mountain you can see, one small step a day, and an advisor in your corner.</div>
+</div>
+<div class="ph" style="left:70px;top:760px;transform:rotate(-7deg) scale(.9)"><div style="background-image:url(plan-p.jpg)"></div></div>
+<div class="ph" style="left:710px;top:760px;transform:rotate(7deg) scale(.9)"><div style="background-image:url(progress-p.jpg)"></div></div>
+<div class="ph" style="left:390px;top:690px;z-index:2"><div style="background-image:url(dashboard-p.jpg)"></div></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(180deg,rgba(11,25,19,0),rgba(11,25,19,.96) 55%);z-index:3"></div>
+<div style="position:absolute;left:96px;right:96px;bottom:70px;display:flex;justify-content:space-between;align-items:center;z-index:4">
+  <span class="pill">Early access is open</span><span class="muted" style="font-size:30px;letter-spacing:.06em">arovenna.com · early preview</span></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#t').innerHTML=tile(84);$('#wm').innerHTML=wordmarkSVG(26)};window.render=()=>{};
+</script></body></html>

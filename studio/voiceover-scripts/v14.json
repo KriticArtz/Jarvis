@@ -1,0 +1,51 @@
+{
+ "D": 9.5,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "POV: you skipped the gym. Again."
+  ],
+  [
+   1.2,
+   "bf_emma",
+   "No workout today. Everything okay?"
+  ],
+  [
+   1.9,
+   "am_puck",
+   "Long day."
+  ],
+  [
+   2.5,
+   "deep",
+   "Here comes the lecture."
+  ],
+  [
+   3.5,
+   "bf_emma",
+   "No lecture. Want a ten minute version at home?"
+  ],
+  [
+   4.4,
+   "am_puck",
+   "Okay. Fine."
+  ],
+  [
+   5.1,
+   "deep",
+   "Streak saved."
+  ],
+  [
+   6.0,
+   "deep",
+   "Accountability, without the guilt."
+  ],
+  [
+   7.05,
+   "deep",
+   "Uh-row-vin-uh. Join the early access list. Link in bio."
+  ]
+ ]
+}

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:var(--ivory);color:var(--ink)}
+.foot{position:absolute;left:96px;right:96px;top:64px;display:flex;justify-content:space-between;align-items:center;color:var(--goldink)}
+.dots{display:flex;gap:10px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(20,40,31,.18)}.dots i.on{background:var(--goldink)}
+.slide{position:absolute;inset:0;display:none;padding:170px 96px 0}
+.num{font:600 30px var(--sans);letter-spacing:.24em;color:var(--goldink)}
+.h{font-family:var(--serif);font-weight:500;font-size:124px;line-height:1.0;margin-top:22px}
+.big{position:absolute;right:60px;bottom:-80px;font:600 620px/1 var(--sans);color:rgba(20,40,31,.06);letter-spacing:-.06em}
+.row{margin-top:56px;border-radius:34px;padding:44px 48px;display:flex;gap:30px;align-items:flex-start}
+.row b{flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 38px var(--sans)}
+.row .l{font:600 26px var(--sans);letter-spacing:.2em}
+.row .t{font:500 58px/1.22 var(--sans);margin-top:10px}
+.bad{background:#f6e6df}.bad b{background:#b0492f;color:#fff}.bad .l{color:#b0492f}.bad .t{color:#5c3a30}
+.good{background:#14281f;color:var(--cream)}.good b{background:var(--gold);color:#10201a}.good .l{color:var(--gold)}
+.swipe{position:absolute;right:96px;bottom:70px;font:500 30px var(--sans);background:#fffaf0;padding:20px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(60,50,20,.12)}
+</style></head><body><div id="stage">
+<div class="foot"><span id="wm"></span><span class="dots" id="dots"></span></div>
+<div class="slide" data-i="0" style="padding-top:260px"><div class="num">SAVE THIS BEFORE JANUARY</div><div class="h" style="font-size:136px">5 goal-setting mistakes <span class="it">(and the fix)</span></div><div class="swipe">Swipe →</div></div>
+<div class="slide" data-i="1"></div><div class="slide" data-i="2"></div><div class="slide" data-i="3"></div><div class="slide" data-i="4"></div><div class="slide" data-i="5"></div>
+<div class="slide" data-i="6" style="padding:0"><div class="layer center" style="padding:0 90px"><span id="t6"></span>
+  <div class="num" style="margin-top:60px">ALL FIVE FIXES, ONE APP</div>
+  <div class="h" style="font-size:100px">Arovenna turns your goal into <span class="it">today's step.</span></div>
+  <div style="margin-top:60px"><span class="pill">Join the early access list</span></div>
+  <div class="muted" style="margin-top:28px;font-size:32px;letter-spacing:.06em">arovenna.com</div></div></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0,1,2,3,4,5,6];
+const M=[["Setting ten goals at once","Pick one mountain. The rest can wait."],
+["Goals with no finish line","Name the summit and the date: \"Run a 10K by June.\""],
+["Planning the whole year in one night","Plan only the next camp. Re-plan when you reach it."],
+["Waiting for motivation","Make today's step so small it needs none."],
+["Quitting after one missed day","Adjust the plan and keep climbing. Streaks bend."]];
+window.setup=()=>{ $('#wm').innerHTML=wordmarkSVG(22); $('#t6').innerHTML=tile(170); $('#dots').innerHTML='<i></i>'.repeat(7);
+  M.forEach(([a,b],i)=>{$(`.slide[data-i="${i+1}"]`).innerHTML=`<div class="num">MISTAKE ${i+1} OF 5</div><div class="h">${a}</div>
+   <div class="row bad"><b>✕</b><div><div class="l">THE MISTAKE</div><div class="t">${a}</div></div></div>
+   <div class="big">${i+1}</div><div class="row good" style="margin-top:90px"><b>✓</b><div><div class="l">THE FIX</div><div class="t">${b}</div></div></div>`});
+  $$('.slide').forEach(s=>{if(+s.dataset.i>=1&&+s.dataset.i<=5){s.querySelector('.row.bad').remove();}});
+};
+window.render=(s)=>{ $$('.slide').forEach(e=>e.style.display=(+e.dataset.i===s)?'block':'none'); $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i===s)); };
+</script></body></html>

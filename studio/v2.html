@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%)}
+.w{position:absolute;left:0;right:0;text-align:center;font-family:var(--serif);font-weight:500;line-height:1}
+.task{position:absolute;left:110px;right:110px;top:780px;padding:56px 60px;display:flex;gap:44px;align-items:center}
+.box{flex:none;width:96px;height:96px;border-radius:26px;box-shadow:inset 0 0 0 5px rgba(214,184,122,.7);display:flex;align-items:center;justify-content:center;position:relative}
+.box .fill{position:absolute;inset:0;border-radius:26px;background:var(--gold)}
+.box svg{position:relative;width:60px;height:60px}
+.tt{font-size:52px;font-weight:500;color:var(--cream);position:relative;display:inline-block}
+.tt .line{position:absolute;left:0;top:55%;height:4px;background:var(--sage);width:0}
+.ts{font-size:34px;color:var(--sage);margin-top:14px}
+.toast{position:absolute;left:50%;top:1130px;transform:translateX(-50%);display:flex;gap:22px;align-items:center;padding:26px 46px 26px 30px;border-radius:999px;background:rgba(16,34,26,.95);box-shadow:inset 0 0 0 2px rgba(214,184,122,.55),0 20px 60px rgba(0,0,0,.4);font-size:40px;font-weight:500;white-space:nowrap}
+.toast i{width:62px;height:62px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;left:50%;top:828px;width:120px;height:120px;margin-left:-370px;border-radius:50%;box-shadow:0 0 0 4px var(--gold2)}
+.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold2)}
+</style></head><body><div id="stage" class="grain">
+<div class="w" id="w1" style="top:560px;font-size:110px">You don't need</div>
+<div class="w" id="w2" style="top:705px;font-size:126px;color:var(--sage)">more motivation.</div>
+<div class="w" id="w3" style="top:980px;font-size:110px">You need</div>
+<div class="w it" id="w4" style="top:1110px;font-size:170px;font-style:italic">a next step.</div>
+<div id="s2" class="layer">
+  <div class="eyebrow" id="ey" style="position:absolute;left:0;right:0;top:600px;text-align:center">Today · your one thing</div>
+  <div class="task card" id="task"><div class="box"><div class="fill"></div><svg viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="chk" d="M5 12.5l4.2 4.2L19 7" stroke-dasharray="22" stroke-dashoffset="22"/></svg></div>
+    <div><div class="tt">A 20-minute walk<span class="line"></span></div><div class="ts">Toward: feel strong by summer</div></div></div>
+  <div class="ring" id="ring"></div><div id="sparks"></div>
+  <div class="toast" id="toast"><i><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>Camp reached. One step closer.</div>
+  <div class="w" id="w5" style="top:1360px;font-size:72px;padding:0 100px;line-height:1.1">Small enough to do today.<br><span class="it">Big enough to matter.</span></div>
+</div>
+<div id="end"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.DURATION=14;
+const sp=[...Array(14)].map((_,i)=>({a:i/14*Math.PI*2+.2,d:120+((i*37)%60)}));
+window.setup=()=>{ $('#end').innerHTML=endCardHTML();
+  $('#sparks').innerHTML=sp.map(()=>'<div class="spark"></div>').join(''); };
+const slam=(el,t,a,b)=>{const p=k(t,a,a+.28,E.back);const o=Math.min(k(t,a,a+.12),1-k(t,b,b+.3));el=$(el);el.style.opacity=o;el.style.transform=`scale(${1.35-.35*p})`;el.style.filter=`blur(${(1-k(t,a,a+.22))*8}px)`};
+window.render=(t)=>{
+  slam('#w1',t,.15,3.4); slam('#w2',t,.75,3.4);
+  const sOut=k(t,1.5,2.0); $('#w2').style.opacity=Math.min($('#w2').style.opacity, 1-.6*sOut);
+  const line=$('#w2'); line.style.textDecoration = t>1.5?'line-through':'none'; line.style.textDecorationColor='rgba(214,184,122,.8)'; line.style.textDecorationThickness='6px';
+  slam('#w3',t,2.0,3.4); slam('#w4',t,2.5,3.4);
+  const s2=win(t,4.0,8.8); $('#s2').style.opacity=s2;
+  show('#ey',k(t,4.0,4.6),20); show('#task',k(t,4.1,4.8,E.back),40,.92);
+  const c=k(t,5.4,5.7); $('.box .fill').style.opacity=c; $('.box .fill').style.transform=`scale(${.6+.4*E.back(c)})`;
+  $('.chk').style.strokeDashoffset=22*(1-k(t,5.5,5.9));
+  $('.tt .line').style.width=100*k(t,5.6,6.0)+'%'; $('.tt').style.color=t>5.8?'var(--sage)':'var(--cream)';
+  const r=k(t,5.5,6.3); $('#ring').style.opacity=(1-r)*(t>5.5?1:0); $('#ring').style.transform=`scale(${1+r*1.4})`;
+  $$('.spark').forEach((s,i)=>{const q=k(t,5.5,6.4);const o=sp[i];s.style.left=(540-370+60+Math.cos(o.a)*o.d*q*1.4-6)+'px';s.style.top=(888+Math.sin(o.a)*o.d*q*1.4-6)+'px';s.style.opacity=(t>5.5?1:0)*(1-k(t,6.0,6.5))});
+  const tp=k(t,6.1,6.6,E.back); $('#toast').style.opacity=k(t,6.1,6.4); $('#toast').style.transform=`translateX(-50%) translateY(${(1-tp)*40}px) scale(${.9+.1*tp})`;
+  show('#w5',k(t,6.9,7.6),30);
+  $('#end').style.opacity=k(t,9.2,9.6); endCard(t,9.2);
+};
+</script></body></html>

@@ -1,0 +1,41 @@
+{
+ "D": 9,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Stop waiting for motivation."
+  ],
+  [
+   1.0,
+   "deep",
+   "Motivation fades."
+  ],
+  [
+   1.8,
+   "deep",
+   "A next step doesn't."
+  ],
+  [
+   2.9,
+   "deep",
+   "Walk. Water. Ten pages. Done."
+  ],
+  [
+   4.5,
+   "deep",
+   "Camp reached."
+  ],
+  [
+   5.5,
+   "deep",
+   "Small steps. Big mountains."
+  ],
+  [
+   6.55,
+   "deep",
+   "Uh-row-vin-uh. Join the early access list. Link in bio."
+  ]
+ ]
+}

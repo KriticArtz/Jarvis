@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:radial-gradient(110% 80% at 50% 10%,#1a3628,#0b1913 70%)}
+.q{font-family:var(--serif);font-weight:500;font-size:128px;line-height:1.0;padding:0 96px}
+.mark{font-family:var(--serif);font-size:260px;line-height:.6;color:var(--gold);opacity:.5}
+.mini{position:absolute;left:0;right:0;bottom:0;height:300px;opacity:.9}
+</style></head><body><div id="stage" class="grain">
+<svg class="mini" viewBox="0 0 1080 300" preserveAspectRatio="none"><path d="M0 220 L150 120 L260 190 L420 70 L520 160 L640 40 L780 170 L900 100 L1080 210 L1080 300 L0 300Z" fill="#132a20"/><path d="M0 260 L200 190 L380 240 L600 170 L820 230 L1080 180 L1080 300 L0 300Z" fill="#0f2219"/><path d="M640 40 L690 100 L668 96 L650 118 L628 92 L606 100Z" fill="#e9dfc8" opacity=".8"/></svg>
+<div class="layer" style="padding-top:200px">
+  <div class="mark" style="padding-left:96px">“</div>
+  <div class="q" style="margin-top:40px">Your goals aren't too big.<br><span class="it">They're just not mapped yet.</span></div>
+</div>
+<div style="position:absolute;left:96px;right:96px;bottom:84px;display:flex;justify-content:space-between;align-items:center">
+  <span style="display:flex;gap:22px;align-items:center"><span id="t"></span><span class="emblem" id="wm"></span></span>
+  <span class="muted" style="font-size:30px;letter-spacing:.06em">Early access · arovenna.com</span>
+</div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#t').innerHTML=tile(76);$('#wm').innerHTML=wordmarkSVG(22)};window.render=()=>{};
+</script></body></html>

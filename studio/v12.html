@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%)}
+.step{position:absolute;left:0;right:0;top:250px;text-align:center;font:600 40px var(--sans);letter-spacing:.24em;color:var(--gold)}
+.stitle{position:absolute;left:0;right:0;top:320px;text-align:center;font:600 92px/1.05 var(--sans);letter-spacing:-.02em}
+.goal{width:900px;padding:60px;border-radius:40px;background:#fffaf0;color:var(--ink);font:600 90px/1.1 var(--sans);text-align:center;letter-spacing:-.02em;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.caret{display:inline-block;width:6px;height:90px;background:var(--ink);vertical-align:-12px;margin-left:6px}
+#mw{position:absolute;left:0;top:640px;-webkit-mask-image:linear-gradient(#000 90%,transparent)}
+.today{width:900px;display:flex;gap:40px;align-items:center;padding:54px 60px;border-radius:40px;background:rgba(16,34,26,.95);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 0 0 3px var(--gold)}
+.box{flex:none;width:110px;height:110px;border-radius:30px;box-shadow:inset 0 0 0 6px var(--gold);position:relative}
+.box i{position:absolute;inset:0;border-radius:30px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.tl{font:600 30px var(--sans);letter-spacing:.2em;color:var(--gold)}
+.tt{font:600 66px var(--sans);color:var(--cream);margin-top:8px}
+</style></head><body><div id="stage" class="grain">
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:140px"><span class="wd">Goal</span><span class="wd">feels</span><br><span class="wd hl">too</span><span class="wd hl">big</span><br><span class="wd">to</span><span class="wd">start?</span></div></div></div>
+<div class="sc" id="s2"><div class="step">STEP 1</div><div class="stitle">Name the summit</div><div class="ctr" style="padding-top:200px"><div class="goal"><span id="gt"></span><span class="caret" id="caret"></span></div></div></div>
+<div class="sc" id="s3"><div class="step">STEP 2</div><div class="stitle">Mark 3 camps</div><div id="mw"></div></div>
+<div class="sc" id="s4"><div class="step">STEP 3</div><div class="stitle">Shrink it to today</div><div class="ctr" style="padding-top:160px"><div class="today"><div class="box"><i id="chk"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i></div><div><div class="tl">TODAY</div><div class="tt">Move $20 to savings</div></div></div></div></div>
+<div class="sc" id="s5"><div class="ctr"><div class="cap" style="font-size:130px">Arovenna<br>maps it<br><span class="hl">for you.</span></div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9.75; window.BEATS=[2.25,6.25];
+const G="Save $5,000 by December";
+[[0,'hit'],[0.95,'whoosh'],[2.2,'whoosh'],[2.75,'pop'],[3.25,'pop'],[3.75,'pop'],[4.0,'pop'],[4.45,'whoosh'],[5.5,'pop'],[5.5,'hit'],[6.2,'whoosh'],[6.25,'hit'],[7.25,'hit']].forEach(e=>sfx(...e));
+for(let i=0;i<9;i++) sfx(1.15+i*.1,'tick');
+let climb;
+window.setup=()=>{ $('#mw').innerHTML=mountainSVG({w:1080,h:972}); climb=mountainClimb($('#mw'),[0,.3,.62,1],['','$1,000 · Mar','$2,500 · Jun','$5,000 · Dec']); $('#end').innerHTML=endCardHTML(); };
+window.render=(t)=>{
+  scene('#s1',t,0,0.95,{in:'none',out:'whipL'}); words('#h1',t,[0,.1,.25,.35,.5,.6]);
+  scene('#s2',t,0.95,2.2,{in:'whipL',out:'zoom'}); $('#gt').textContent=G.slice(0,Math.round(G.length*k(t,1.1,2.0,E.lin))); $('#caret').style.opacity=Math.floor(t*6)%2?1:0;
+  scene('#s3',t,2.2,4.45,{in:'zoom',out:'whipL'});
+  $$('#mw .camp').forEach((c,i)=>{const a=[2.4,2.75,3.25,3.75][i]; c.style.opacity=t>=a?1:0;});
+  climb(k(t,3.9,4.4)*0.14); $('#flag').setAttribute('opacity',t>=3.75?1:0); $('#climber').style.opacity=t>=3.9?1:0;
+  $('#mw').style.transform=`scale(${1+.1*k(t,2.2,4.45,E.lin)})`;
+  scene('#s4',t,4.45,6.2,{in:'whipL',out:'whipL'}); const c=k(t,5.5,5.65,E.back); $('#chk').style.opacity=c>0?1:0; $('#chk').style.transform=`scale(${.4+.6*c})`;
+  scene('#s5',t,6.2,7.25,{in:'whipL',out:'zoom'});
+  scene('#s7',t,7.25,99,{in:'punch'}); endCard(t,7.25);
+  fx(t,[0,2.75,3.25,3.75,5.5,6.25,7.25],[5.5]);
+};
+</script></body></html>

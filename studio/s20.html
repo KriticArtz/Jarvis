@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:var(--ivory);color:var(--ink)}
+.grid{position:absolute;left:96px;right:96px;top:470px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.o{border-radius:36px;padding:40px 40px 44px;background:#fffaf0;box-shadow:0 16px 40px rgba(60,50,20,.1);position:relative;height:300px}
+.o .k{position:absolute;right:36px;top:30px;font:600 90px/1 var(--sans);color:rgba(20,40,31,.12)}
+.o .e{font-size:76px}
+.o .t{font:600 54px var(--sans);margin-top:30px;letter-spacing:-.02em}
+.o .s{font:500 30px var(--sans);color:var(--inkmuted);margin-top:8px}
+.o.dk{background:#14281f;color:var(--cream)}.o.dk .s{color:var(--sage)}.o.dk .k{color:rgba(239,230,210,.12)}
+</style></head><body><div id="stage">
+<div style="position:absolute;left:96px;right:96px;top:110px">
+  <div class="eyebrow">Comment your number</div>
+  <div class="serif" style="font-size:104px;line-height:1;margin-top:20px">Which mountain are you climbing <span class="it">in 2027?</span></div></div>
+<div class="grid">
+  <div class="o"><div class="k">1</div><div class="e">🏃</div><div class="t">Health</div><div class="s">Stronger, fitter, rested</div></div>
+  <div class="o dk"><div class="k">2</div><div class="e">💰</div><div class="t">Money</div><div class="s">Save, pay off, invest</div></div>
+  <div class="o dk"><div class="k">3</div><div class="e">💼</div><div class="t">Career</div><div class="s">Build, launch, level up</div></div>
+  <div class="o"><div class="k">4</div><div class="e">🧘</div><div class="t">Mind</div><div class="s">Calm, focus, balance</div></div>
+</div>
+<div style="position:absolute;left:96px;right:96px;bottom:60px;display:flex;justify-content:space-between;align-items:center">
+  <span style="display:flex;gap:20px;align-items:center"><span id="t"></span><span class="emblem" id="wm"></span></span>
+  <span class="pill" style="font-size:28px;padding:18px 32px">Early access · arovenna.com</span></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#t').innerHTML=tile(64);$('#wm').innerHTML=wordmarkSVG(20)};window.render=()=>{};
+</script></body></html>

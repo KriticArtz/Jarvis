@@ -1,0 +1,41 @@
+{
+ "D": 10.5,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "POV: it's January third."
+  ],
+  [
+   0.95,
+   "deep",
+   "And the list is already slipping."
+  ],
+  [
+   2.45,
+   "deep",
+   "Again."
+  ],
+  [
+   2.95,
+   "deep",
+   "Try this instead."
+  ],
+  [
+   3.8,
+   "deep",
+   "Pick one mountain. Mark your camps. One step a day."
+  ],
+  [
+   6.75,
+   "deep",
+   "Your goal. Finally visible."
+  ],
+  [
+   7.8,
+   "deep",
+   "Uh-row-vin-uh. Join the early access list. Link in bio."
+  ]
+ ]
+}

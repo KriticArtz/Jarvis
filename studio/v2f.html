@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%)}
+.ivory{background:var(--ivory);color:var(--ink)}
+.goldbg{background:linear-gradient(160deg,#eed49c,#c79f5c);color:#10201a}
+.tasks{width:900px;display:flex;flex-direction:column;gap:30px}
+.task{display:flex;gap:40px;align-items:center;padding:44px 50px;border-radius:36px;background:rgba(16,34,26,.92);box-shadow:0 30px 80px rgba(0,0,0,.4),inset 0 0 0 2px rgba(214,184,122,.2)}
+.box{flex:none;width:96px;height:96px;border-radius:26px;box-shadow:inset 0 0 0 6px rgba(214,184,122,.8);position:relative}
+.box i{position:absolute;inset:0;border-radius:26px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.tt{font:500 52px var(--sans);color:var(--cream)}
+.toast{display:flex;gap:24px;align-items:center;padding:30px 54px 30px 34px;border-radius:999px;background:var(--gold);color:#10201a;font:600 50px var(--sans);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.toast i{width:70px;height:70px;border-radius:50%;background:#10201a;display:flex;align-items:center;justify-content:center}
+.spark{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--gold2)}
+</style></head><body><div id="stage" class="grain">
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:150px"><span class="wd">Stop</span><span class="wd">waiting</span><br><span class="wd">for</span><br><span class="wd hl">motivation.</span></div></div></div>
+<div class="sc ivory" id="s2"><div class="ctr"><div class="cap" style="font-size:150px;color:var(--ink)">Motivation<br><span id="fades" style="color:#9a7638">fades.</span></div></div></div>
+<div class="sc" id="s3"><div class="ctr"><div class="cap" id="h3" style="font-size:150px"><span class="wd">A</span><span class="wd">next</span><span class="wd">step</span><br><span class="wd hl">doesn't.</span></div></div></div>
+<div class="sc" id="s4"><div class="ctr">
+  <div class="eyebrow" style="font-size:32px">Today</div>
+  <div class="tasks">
+    <div class="task"><div class="box"><i><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i></div><div class="tt">20-minute walk</div></div>
+    <div class="task"><div class="box"><i><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i></div><div class="tt">Water before coffee</div></div>
+    <div class="task"><div class="box"><i><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#10201a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i></div><div class="tt">Read 10 pages</div></div>
+  </div>
+  <div class="toast" id="toast"><i><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#eed49c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>Camp reached</div>
+  <div id="sparks"></div>
+</div></div>
+<div class="sc goldbg" id="s5"><div class="ctr"><div class="cap" style="font-size:170px">Small<br>steps.</div></div></div>
+<div class="sc" id="s6"><div class="ctr"><div class="cap" style="font-size:170px">Big<br><span class="hl">mountains.</span></div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9; window.BEATS=[2.5,6.5];
+[[0,'hit'],[0.95,'whoosh'],[1.0,'hit'],[1.7,'whoosh'],[1.75,'hit'],[2.45,'whoosh'],[3.0,'pop'],[3.5,'pop'],[4.0,'pop'],[4.0,'riser'],[4.5,'boom'],[5.45,'whoosh'],[5.5,'hit'],[6.0,'hit'],[6.5,'hit']].forEach(e=>sfx(...e));
+const sp=[...Array(18)].map((_,i)=>({a:i/18*Math.PI*2,d:200+((i*53)%120)}));
+window.setup=()=>{ $('#end').innerHTML=endCardHTML(); $('#sparks').innerHTML=sp.map(()=>'<div class="spark"></div>').join(''); };
+window.render=(t)=>{
+  scene('#s1',t,0,1.0,{in:'none',out:'none'}); words('#h1',t,[0,.13,.28,.45]);
+  scene('#s2',t,1.0,1.75,{in:'punch',out:'whipL'}); $('#fades').style.opacity=t<1.3?1:(Math.floor(t*14)%2?0.25:1)*(1-k(t,1.4,1.7));
+  scene('#s3',t,1.75,2.5,{in:'whipL',out:'up'}); words('#h3',t,[1.78,1.9,2.02,2.18]);
+  scene('#s4',t,2.5,5.45,{in:'up',out:'whipL'});
+  $$('.task').forEach((el,i)=>{show(el,k(t,2.5+i*.1,2.75+i*.1,E.back),60,.9); const c=k(t,3+i*.5,3.12+i*.5,E.back); const f=el.querySelector('.box i'); f.style.opacity=c>0?1:0; f.style.transform=`scale(${.4+.6*c})`; el.querySelector('.tt').style.opacity=t>3.1+i*.5?.55:1; el.querySelector('.tt').style.textDecoration=t>3.1+i*.5?'line-through':'none'});
+  const tp=k(t,4.5,4.7,E.back); $('#toast').style.opacity=t>=4.5?1:0; $('#toast').style.transform=`scale(${.5+.5*tp})`;
+  $$('.spark').forEach((s,i)=>{const q=k(t,4.5,5.1);const o=sp[i];s.style.left=(540+Math.cos(o.a)*o.d*q*1.6-8)+'px';s.style.top=(1310+Math.sin(o.a)*o.d*q*1.6-8)+'px';s.style.opacity=(t>=4.5?1:0)*(1-k(t,4.8,5.2))});
+  scene('#s5',t,5.5,6.0,{in:'whipL',out:'none',din:.14});
+  scene('#s6',t,6.0,6.5,{in:'punch',out:'zoom',din:.14});
+  scene('#s7',t,6.5,99,{in:'punch'}); endCard(t,6.5);
+  fx(t,[0,1.0,1.75,3,3.5,4,4.5,5.5,6.0,6.5],[1.0,4.5]);
+};
+</script></body></html>

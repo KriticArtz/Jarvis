@@ -1,0 +1,46 @@
+{
+ "D": 9.75,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Most resolutions die on the same day."
+  ],
+  [
+   0.95,
+   "deep",
+   "January eighth. Quitter's Day."
+  ],
+  [
+   1.95,
+   "deep",
+   "Here's why."
+  ],
+  [
+   2.45,
+   "deep",
+   "Too vague? Pick one clear mountain."
+  ],
+  [
+   3.7,
+   "deep",
+   "Too big? Break it into camps."
+  ],
+  [
+   4.95,
+   "deep",
+   "No one checks in? Get someone in your corner."
+  ],
+  [
+   6.2,
+   "deep",
+   "Make it past January eighth."
+  ],
+  [
+   7.3,
+   "deep",
+   "Uh-row-vin-uh. Join the early access list. Link in bio."
+  ]
+ ]
+}

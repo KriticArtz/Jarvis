@@ -1,0 +1,41 @@
+{
+ "D": 9.5,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Three signs your goal is too big."
+  ],
+  [
+   0.95,
+   "deep",
+   "One. You can't name the next step."
+  ],
+  [
+   2.2,
+   "deep",
+   "Two. You only think about it on Sundays."
+  ],
+  [
+   3.45,
+   "deep",
+   "Three. Starting takes a burst of motivation."
+  ],
+  [
+   4.7,
+   "deep",
+   "The fix?"
+  ],
+  [
+   5.25,
+   "deep",
+   "Break it into camps. Then take one step."
+  ],
+  [
+   7.05,
+   "deep",
+   "Uh-row-vin-uh. Join the early access list. Link in bio."
+  ]
+ ]
+}

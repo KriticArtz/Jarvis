@@ -1,0 +1,36 @@
+{
+ "D": 9.75,
+ "speed": 1.25,
+ "cues": [
+  [
+   0,
+   "deep",
+   "Bad news. Discipline isn't your problem."
+  ],
+  [
+   0.95,
+   "deep",
+   "More discipline? No. A smaller step."
+  ],
+  [
+   2.7,
+   "deep",
+   "Big plans? No. A next step."
+  ],
+  [
+   4.45,
+   "deep",
+   "Missed a day? Adjust. Don't restart."
+  ],
+  [
+   6.2,
+   "deep",
+   "That's what Uh-row-vin-uh is built on."
+  ],
+  [
+   7.3,
+   "deep",
+   "Join the early access list. Link in bio."
+  ]
+ ]
+}

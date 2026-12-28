@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+.bg{background-image:url(ascent-dark.webp);background-size:auto 1500px;background-position:58% 100%}
+.shade{background:linear-gradient(180deg,rgba(11,25,19,.94) 0%,rgba(11,25,19,.6) 50%,rgba(11,25,19,.2) 72%,rgba(11,25,19,.75))}
+.snow i{position:absolute;border-radius:50%;background:#fff6e4}
+</style></head><body><div id="stage" class="grain">
+<div class="bg"></div><div class="layer shade"></div><div class="layer snow" id="snow"></div>
+<div class="layer" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:120px 90px 0">
+  <div class="eyebrow">Dec 26 – Dec 31 · the quiet week</div>
+  <div class="serif" style="font-size:96px;line-height:1.04;margin-top:44px">The quietest week of the year is made for <span class="it" style="color:var(--gold2)">one question.</span></div>
+  <div style="margin-top:54px;padding:34px 54px;border:2px solid rgba(214,184,122,.55);border-radius:28px;background:rgba(11,25,19,.45)">
+    <div style="font:600 64px/1.15 var(--sans);color:var(--cream)">What's my one mountain<br>for 2027?</div></div>
+  <div style="font-size:36px;line-height:1.45;color:var(--cream);opacity:.82;margin-top:40px;max-width:800px">Not twelve resolutions. One goal that would change the most. Answer it before Jan 1.</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:66px;display:flex;justify-content:center;gap:24px;align-items:center">
+  <span class="emblem" id="wm"></span><span class="muted" style="font-size:30px;letter-spacing:.06em;margin-left:14px">Save this for Dec 26</span>
+</div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#wm').innerHTML=wordmarkSVG(26);
+ let r=7,h='';for(let i=0;i<70;i++){r=(r*9301+49297)%233280;const x=r/233280*1080;r=(r*9301+49297)%233280;const y=r/233280*1350;r=(r*9301+49297)%233280;const s=2+r/233280*5;h+=`<i style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;opacity:${(.25+s/14).toFixed(2)}"></i>`}$('#snow').innerHTML=h};
+window.render=()=>{};
+</script></body></html>

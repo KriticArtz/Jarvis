@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:var(--ivory);color:var(--ink)}
+.f{display:flex;align-items:flex-end;gap:24px;margin-top:40px}
+.f .l{flex:none;font:600 26px var(--sans);letter-spacing:.2em;color:var(--goldink);width:230px;padding-bottom:10px}
+.f .u{flex:1;height:3px;background:rgba(20,40,31,.35);border-radius:2px}
+.camp{display:flex;align-items:flex-end;gap:24px;margin-top:34px}
+.camp i{flex:none;width:34px;height:34px;border-radius:50%;border:4px solid var(--goldink);margin-bottom:-2px}
+.camp .u{flex:1;height:3px;background:rgba(20,40,31,.35)}
+.camp .d{flex:none;width:170px;height:3px;background:rgba(20,40,31,.35)}
+.box{margin-top:50px;border-radius:30px;background:#14281f;color:var(--cream);padding:36px 44px}
+.box .l{font:600 26px var(--sans);letter-spacing:.2em;color:var(--gold)}
+.box .u{height:3px;background:rgba(239,230,210,.4);margin-top:56px}
+</style></head><body><div id="stage">
+<div style="position:absolute;left:96px;right:96px;top:90px">
+  <div class="eyebrow">Screenshot this · fill it in</div>
+  <div class="serif" style="font-size:100px;line-height:1;margin-top:18px">Map your <span class="it">2027 mountain</span></div>
+  <div class="f"><span class="l">MY SUMMIT</span><span class="u"></span></div>
+  <div class="f"><span class="l">BY WHEN</span><span class="u"></span></div>
+  <div class="f" style="margin-top:56px"><span class="l" style="width:auto">THREE CAMPS ON THE WAY · AND WHEN</span></div>
+  <div class="camp"><i></i><span class="u"></span><span class="d"></span></div>
+  <div class="camp"><i></i><span class="u"></span><span class="d"></span></div>
+  <div class="camp"><i></i><span class="u"></span><span class="d"></span></div>
+  <div class="box"><div class="l">MY STEP FOR TODAY (UNDER 15 MINUTES)</div><div class="u"></div></div>
+</div>
+<div style="position:absolute;left:96px;right:96px;bottom:60px;display:flex;justify-content:space-between;align-items:center">
+  <span style="display:flex;gap:20px;align-items:center"><span id="t"></span><span class="emblem" id="wm"></span></span>
+  <span class="muted" style="font-size:28px;letter-spacing:.06em">Arovenna maps it for you · arovenna.com</span></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{$('#t').innerHTML=tile(64);$('#wm').innerHTML=wordmarkSVG(20)};window.render=()=>{};
+</script></body></html>

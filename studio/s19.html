@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:radial-gradient(110% 80% at 50% 10%,#1a3628,#0b1913 70%)}
+.slide{position:absolute;inset:0;display:none}
+.foot{position:absolute;left:96px;right:96px;top:64px;display:flex;justify-content:space-between;align-items:center;color:var(--gold)}
+.dots{display:flex;gap:10px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(239,230,210,.2)}.dots i.on{background:var(--gold)}
+.n{font:600 30px var(--sans);letter-spacing:.24em;color:var(--gold)}
+.b{font-family:var(--serif);font-weight:500;font-size:132px;line-height:1.0;margin-top:30px}
+.p{font-size:40px;line-height:1.45;color:var(--sage);margin-top:44px;max-width:860px}
+.inner{position:absolute;left:96px;right:96px;top:300px}
+.mini{position:absolute;left:0;right:0;bottom:0;height:260px}
+</style></head><body><div id="stage" class="grain">
+<svg class="mini" viewBox="0 0 1080 260" preserveAspectRatio="none"><path d="M0 200 L150 110 L260 170 L420 60 L520 150 L640 30 L780 160 L900 90 L1080 190 L1080 260 L0 260Z" fill="#132a20"/><path d="M0 240 L200 180 L380 225 L600 160 L820 215 L1080 170 L1080 260 L0 260Z" fill="#0f2219"/></svg>
+<div class="foot"><span id="wm"></span><span class="dots" id="dots"></span></div>
+<div class="slide" data-i="0"><div class="inner"><div class="n">OUR MANIFESTO</div><div class="b" style="font-size:150px">What we <span class="it">believe.</span></div><div class="p">Why we're building Arovenna, in five lines.</div></div></div>
+<div class="slide" data-i="1"><div class="inner"><div class="n">01</div><div class="b">One goal beats <span class="it">ten.</span></div><div class="p">Focus is a feature. Everything else can wait at base camp.</div></div></div>
+<div class="slide" data-i="2"><div class="inner"><div class="n">02</div><div class="b">Progress should feel <span class="it">calm,</span> not loud.</div><div class="p">No guilt trips, no noise. Just the next step, clearly.</div></div></div>
+<div class="slide" data-i="3"><div class="inner"><div class="n">03</div><div class="b">A missed day is <span class="it">information,</span> not failure.</div><div class="p">The plan should bend to your life, not the other way around.</div></div></div>
+<div class="slide" data-i="4"><div class="inner"><div class="n">04</div><div class="b">Your life deserves <span class="it">one place.</span></div><div class="p">Not a dozen apps competing for your attention.</div></div></div>
+<div class="slide" data-i="5"><div class="inner"><div class="n">05</div><div class="b">Everyone deserves someone <span class="it">in their corner.</span></div><div class="p">An advisor that notices, nudges and adjusts with you.</div></div></div>
+<div class="slide" data-i="6"><div class="layer center" style="padding:0 90px"><span id="t6"></span>
+  <div class="serif" style="font-size:110px;line-height:1;margin-top:60px">Your Life.<br><span class="it">In Alignment.</span></div>
+  <div style="margin-top:60px"><span class="pill">Join the early access list</span></div>
+  <div class="muted" style="margin-top:28px;font-size:32px;letter-spacing:.06em">arovenna.com</div></div></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0,1,2,3,4,5,6];
+window.setup=()=>{ $('#wm').innerHTML=wordmarkSVG(22); $('#t6').innerHTML=tile(170); $('#dots').innerHTML='<i></i>'.repeat(7); };
+window.render=(s)=>{ $$('.slide').forEach(e=>e.style.display=(+e.dataset.i===s)?'block':'none'); $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i===s)); };
+</script></body></html>

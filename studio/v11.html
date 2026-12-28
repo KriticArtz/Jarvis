@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="fast.css">
+<style>
+:root{--w:1080px;--h:1920px}
+#stage{background:radial-gradient(120% 80% at 50% 30%,#163024,#0b1913 70%)}
+.cal{width:560px;border-radius:44px;overflow:hidden;background:#fffaf0;box-shadow:0 40px 100px rgba(0,0,0,.5);text-align:center}
+.cal .top{background:#b0492f;color:#fff;font:600 60px var(--sans);letter-spacing:.2em;padding:26px 0}
+.cal .num{font:600 300px/1 var(--sans);color:var(--ink);letter-spacing:-.05em;padding:20px 0 0}
+.cal .lab{font:600 40px var(--sans);color:#b0492f;padding:6px 0 40px}
+.srcl{font:500 30px var(--sans);color:var(--sage)}
+.rs{font:600 54px var(--sans);letter-spacing:.2em;color:var(--sage)}
+.prob{font:600 120px/1.02 var(--sans);letter-spacing:-.03em;text-align:center}
+.fix{display:inline-flex;gap:20px;align-items:center;font:600 64px var(--sans);background:var(--gold);color:#10201a;padding:26px 44px;border-radius:999px}
+</style></head><body><div id="stage" class="grain">
+<div class="sc" id="s1"><div class="ctr"><div class="cap" id="h1" style="font-size:140px"><span class="wd">Most</span><span class="wd">resolutions</span><br><span class="wd">die</span><span class="wd">on</span><span class="wd">the</span><br><span class="wd hl">same</span><span class="wd hl">day</span><span class="wd">💀</span></div></div></div>
+<div class="sc" id="s2"><div class="ctr"><div class="cal"><div class="top">JAN</div><div class="num">8</div><div class="lab">QUITTER'S DAY</div></div>
+  <div class="srcl">2nd Friday of January, as named by Strava</div></div></div>
+<div class="sc" id="s3"><div class="ctr"><div class="cap" style="font-size:150px">Here's <span class="hl">why</span> 👇</div></div></div>
+<div class="sc r" id="r1"><div class="ctr"><div class="rs">REASON 1</div><div class="prob">Too vague</div><div class="fix f">✓ One clear mountain</div></div></div>
+<div class="sc r" id="r2"><div class="ctr"><div class="rs">REASON 2</div><div class="prob">Too big</div><div class="fix f">✓ Camps you can reach</div></div></div>
+<div class="sc r" id="r3"><div class="ctr"><div class="rs">REASON 3</div><div class="prob">No one<br>checks in</div><div class="fix f">✓ Someone in your corner</div></div></div>
+<div class="sc" id="s5"><div class="ctr"><div class="cap" style="font-size:150px">Make it past<br><span class="hl">Jan 8.</span></div></div></div>
+<div class="sc" id="s7"><div id="end"></div></div>
+<div id="flash"></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script src="fast.js"></script><script>
+window.DURATION=9.75; window.BEATS=[2.5,6.25];
+[[0,'hit'],[0.95,'whoosh'],[1.0,'boom'],[1.95,'whoosh'],[2.0,'hit'],[2.45,'whoosh'],[3.0,'pop'],[3.7,'whoosh'],[4.25,'pop'],[4.95,'whoosh'],[5.5,'pop'],[6.2,'whoosh'],[6.25,'hit'],[7.25,'hit']].forEach(e=>sfx(...e));
+window.setup=()=>{ $('#end').innerHTML=endCardHTML(); };
+window.render=(t)=>{
+  scene('#s1',t,0,0.95,{in:'none',out:'whipL'}); words('#h1',t,[0,.1,.25,.33,.41,.55,.65,.75]);
+  scene('#s2',t,0.95,1.95,{in:'punch',out:'whipL',din:.25}); $('.cal').style.transform=`rotate(${-4+4*k(t,1,1.4,E.back)}deg)`;
+  scene('#s3',t,1.95,2.45,{in:'whipL',out:'whipL',din:.14});
+  ['#r1','#r2','#r3'].forEach((id,i)=>{const a=2.45+i*1.25; scene(id,t,a,a+1.25,{in:'whipL',out:'whipL',din:.16}); show($(id+' .f'),k(t,a+.55,a+.72,E.back),30,.7);});
+  scene('#s5',t,6.2,7.25,{in:'whipL',out:'zoom'});
+  scene('#s7',t,7.25,99,{in:'punch'}); endCard(t,7.25);
+  fx(t,[0,1.0,2.0,3.0,4.25,5.5,6.25,7.25],[1.0]);
+};
+</script></body></html>

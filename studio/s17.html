@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:radial-gradient(110% 80% at 50% 10%,#1a3628,#0b1913 70%)}
+#mw{position:absolute;left:20px;top:340px;-webkit-mask-image:linear-gradient(#000 82%,transparent 100%)}
+.co{position:absolute;width:250px}
+.co .l{font:600 24px var(--sans);letter-spacing:.22em;color:var(--gold)}
+.co .t{font:500 33px/1.25 var(--sans);color:var(--cream);margin-top:8px}
+#lines{position:absolute;inset:0;pointer-events:none}
+</style></head><body><div id="stage" class="grain">
+<div style="position:absolute;left:96px;right:96px;top:90px">
+  <div class="eyebrow">Save this</div>
+  <div class="serif" style="font-size:92px;line-height:1;margin-top:20px">Anatomy of a goal <span class="it">you'll actually reach</span></div></div>
+<div id="mw"></div>
+<svg id="lines" viewBox="0 0 1080 1350"></svg>
+<div id="cos"></div>
+<div style="position:absolute;left:96px;right:96px;bottom:60px;display:flex;justify-content:space-between;align-items:center">
+  <span style="display:flex;gap:20px;align-items:center"><span id="t"></span><span class="emblem" id="wm"></span></span>
+  <span class="muted" style="font-size:28px;letter-spacing:.06em">Early access · arovenna.com</span></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0];
+window.setup=()=>{
+  const S=0.74, OX=20, OY=340;
+  $('#mw').innerHTML=mountainSVG({w:1000*S,h:900*S}); const c=mountainClimb($('#mw'),[0,.3,.62,1]); c(.18); $('#flag').setAttribute('opacity',1); 
+  $('#t').innerHTML=tile(64); $('#wm').innerHTML=wordmarkSVG(20);
+  const r=$('#route'), L=r.getTotalLength(), P=(f)=>{const p=r.getPointAtLength(f*L);return [OX+p.x*S, OY+p.y*S]};
+  const C=[["SUMMIT","Your why, with a date",P(1),[790,400]],["CAMPS","Milestones you can picture",P(.62),[790,590]],["THE PATH","Small habits, repeated",P(.45),[790,780]],
+           ["TODAY","One step you can do now",P(.18),[790,970]],["IN YOUR CORNER","Someone who checks in and adjusts the plan",P(.18),[96,1000]]];
+  let h='',ln='';
+  C.forEach(([l,t,[px,py],[bx,by]])=>{
+    h+=`<div class="co" style="left:${bx}px;top:${by}px"><div class="l">${l}</div><div class="t">${t}</div></div>`;
+    const ax = bx>500 ? bx-16 : bx+40, ay = bx>500 ? by+14 : by-14;
+    ln+=`<path d="M${px} ${py} L${ax} ${ay}" stroke="rgba(214,184,122,.7)" stroke-width="2" fill="none"/><circle cx="${px}" cy="${py}" r="6" fill="#eed49c"/>`;
+  });
+  $('#cos').innerHTML=h; $('#lines').innerHTML=ln;
+};
+window.render=()=>{};
+</script></body></html>

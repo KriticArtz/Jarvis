@@ -1,0 +1,13 @@
+{
+  "mode": "draft",
+  "paused": false,
+  "channels": [
+    "instagram",
+    "tiktok",
+    "youtube"
+  ],
+  "maxScheduledPerChannel": 10,
+  "minLeadMinutes": 15,
+  "youtubeCategoryId": "26",
+  "timezoneNote": "publishAt times carry their own UTC offset; -07:00 is Derick's local time (Mountain)."
+}

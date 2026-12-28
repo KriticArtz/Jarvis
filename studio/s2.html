@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+:root{--w:1080px;--h:1350px}
+#stage{background:var(--ivory)}
+.light .clabel{fill:#14281f}
+.light .camp circle:first-child{fill:#fffaf0;stroke:#8a6a2c}
+.light .campfill{fill:#8a6a2c}
+.num{font:600 30px var(--sans);letter-spacing:.24em;color:var(--goldink)}
+.h{font-family:var(--serif);font-weight:500;font-size:104px;line-height:1.0;color:var(--ink);margin-top:22px}
+.p{font-size:38px;line-height:1.45;color:var(--inkmuted);margin-top:30px;max-width:840px}
+.top{position:absolute;left:96px;right:96px;top:110px}
+.mw{position:absolute;left:0;bottom:-50px;-webkit-mask-image:linear-gradient(#000 85%,transparent)}
+.foot{position:absolute;left:96px;right:96px;top:60px;display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--inkmuted);letter-spacing:.06em}
+.foot .emblem svg{height:24px}
+.dots{display:flex;gap:10px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(20,40,31,.18)}.dots i.on{background:var(--goldink)}
+.swipe{position:absolute;right:96px;bottom:70px;font:500 30px var(--sans);color:var(--ink);background:#fffaf0;padding:20px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(60,50,20,.12)}
+.slide{position:absolute;inset:0;display:none}
+.bubble{position:absolute;padding:24px 32px;border-radius:30px 30px 30px 8px;background:#14281f;color:var(--cream);font-size:32px;line-height:1.35;box-shadow:0 20px 50px rgba(20,40,31,.25)}
+</style></head><body><div id="stage" class="light">
+<div class="mw" id="mw"></div>
+<div class="foot"><span class="emblem" id="wm"></span><span class="dots" id="dots"></span></div>
+
+<div class="slide" data-i="0"><div class="top" style="top:190px">
+  <div class="num">A SIMPLE METHOD · SAVE THIS</div>
+  <div class="h" style="font-size:122px">How to actually reach a big goal <span class="it">in 2027.</span></div></div>
+  <div class="swipe">Swipe →</div></div>
+
+<div class="slide" data-i="1"><div class="top"><div class="num">01</div>
+  <div class="h">Pick one mountain.</div>
+  <div class="p">Not ten resolutions. The one goal that would change the most if you reached it.</div></div></div>
+
+<div class="slide" data-i="2"><div class="top"><div class="num">02</div>
+  <div class="h">Mark your camps.</div>
+  <div class="p">Break the climb into milestones you can picture. A summit you can't see is a summit you won't reach.</div></div></div>
+
+<div class="slide" data-i="3"><div class="top"><div class="num">03</div>
+  <div class="h">Take today's step. <span class="it">Only today's.</span></div>
+  <div class="p">Small enough to do before you talk yourself out of it.</div></div></div>
+
+<div class="slide" data-i="4"><div class="top"><div class="num">04</div>
+  <div class="h">Keep someone in your corner.</div>
+  <div class="p">Progress sticks when someone notices, nudges, and adjusts the plan when life happens.</div></div>
+  <div class="bubble" style="left:690px;top:1000px;max-width:350px">Busy week. Want a shorter step for today so you keep your streak?</div></div>
+
+<div class="slide" data-i="5" style="background:var(--ivory)"><div class="layer center" style="padding:0 90px">
+  <span id="t6"></span>
+  <div class="num" style="margin-top:60px">WE'RE BUILDING THIS</div>
+  <div class="h" style="font-size:96px">One app that turns your goal into <span class="it">a climb you can see.</span></div>
+  <div style="margin-top:60px"><span class="pill">Join the early access list</span></div>
+  <div class="muted" style="margin-top:28px;font-size:32px;letter-spacing:.06em">arovenna.com</div></div></div>
+</div>
+<script src="emblem.js"></script><script src="common.js"></script><script>
+window.W=1080;window.H=1350;window.STILLS=[0,1,2,3,4,5];
+let climb;
+window.setup=()=>{
+  $('#mw').innerHTML=mountainSVG({w:1080,h:972,light:true});
+  climb=mountainClimb($('#mw'),[0,.3,.62,1],['Base camp','Camp 1','Camp 2','Summit']);
+  $('#wm').innerHTML=wordmarkSVG(22); $('#t6').innerHTML=tile(170);
+  $('#dots').innerHTML='<i></i>'.repeat(6);
+};
+window.render=(s)=>{
+  $$('.slide').forEach(e=>e.style.display=(+e.dataset.i===s)?'block':'none');
+  $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i===s));
+  $('#mw').style.display=s===5?'none':'block';
+  const camps=$$('#mw .camp'), lbl=$$('#mw .clabel');
+  const showCamps=s>=2; camps.forEach((c,i)=>c.style.opacity=(showCamps||i===3)?1:0);
+  $('#flag').setAttribute('opacity',s>=1?1:0);
+  $('#mw .sglow').setAttribute('opacity',s===1?1:0);
+  $('#route').style.opacity=s>=2?.9:0;
+  $('#climber').style.opacity=s>=3?1:0;
+  climb(s>=4?.38:s>=3?.18:0);
+  $('#routeDone').style.opacity=s>=3?1:0;
+  $('#mw').style.transform=s===0?'translateY(60px)':'none';
+};
+</script></body></html>
