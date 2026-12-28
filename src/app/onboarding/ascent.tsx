@@ -29,7 +29,6 @@ import { AscentMap, CAMPS } from "@/components/onboarding/ascent-map";
 import { SaveClimb } from "@/components/onboarding/save-climb";
 import { CalendarHold, HoldToCommit, InstallHint, PlanBuilding } from "@/components/onboarding/ascent-extras";
 import { FormMessage, Input, Textarea } from "@/components/ui/field";
-import { brand } from "@/config/brand";
 import { cn } from "@/lib/cn";
 
 /*
@@ -209,23 +208,23 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
       <main className={cn("relative z-10 mx-auto flex w-full flex-1 flex-col px-6 pb-10", shown === 2 || shown === 5 || shown === 6 ? "max-w-xl" : "max-w-md")}>
         <div key={shown} className="ascent-step flex flex-1 flex-col">
           {shown === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <div className="stagger flex flex-1 flex-col items-center justify-center text-center">
               <MoonRing className="size-40">
                 <ArovennaSymbol className="size-24 text-gold" />
               </MoonRing>
-              <p className="mt-7 text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">The Ascent · From intention to action</p>
+              <p className="mt-7 text-[12px] font-semibold uppercase tracking-[0.22em] text-gold-ink">Your Life. In Alignment.</p>
               <h1 className="type-display mt-4 text-[38px] leading-[1.05] sm:text-[44px]">
                 Let&apos;s get your life moving in the <em>right direction.</em>
               </h1>
               <p className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-muted">
-                {brand.name} helps you bring your goals, responsibilities and routines together, so you can spend less time figuring everything out and more time actually doing it.
+                One plan for your health, money, work and life, with a clear next step each day.
               </p>
               <div className="mt-7 flex max-w-sm items-start gap-3 rounded-tile border border-line bg-surface/70 p-4 text-left backdrop-blur">
                 <span className="brand-mark size-9 shrink-0" aria-hidden>
                   <ArovennaSymbol className="brand-mark-symbol" />
                 </span>
                 <p className="text-[14px] leading-relaxed">
-                  I&apos;m your advisor. I&apos;ll learn what you&apos;re working toward and the life around it, then help you plan, follow through and adjust.
+                  I&apos;m your advisor. Tell me what you want, and I&apos;ll help you get there.
                 </p>
               </div>
               <Primary
@@ -237,7 +236,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
               >
                 Get Started
               </Primary>
-              <p className="mt-3 text-[13px] text-muted">About a minute. You can personalize more later.</p>
+              <p className="mt-3 text-[13px] text-muted">{isGuest ? "About a minute. No account needed yet." : "About a minute. You can personalize more later."}</p>
             </div>
           ) : null}
 
@@ -252,7 +251,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
           ) : null}
 
           {shown === 2 ? (
-            <Step title={firstName ? `What do you want help with most right now, ${firstName}?` : "What do you want help with most right now?"} subtitle="Choose any that matter. This sets your first priorities.">
+            <Step title={firstName ? <>What do you want help with most right now, <em>{firstName}?</em></> : <>What do you want help with <em>most right now?</em></>} subtitle="Pick any that matter.">
               <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {FOCUS_OPTIONS.map((f) => {
                   const on = focus.includes(f.key);
@@ -285,7 +284,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                 <>
                   What would you like to <em>accomplish?</em>
                 </>
-              } subtitle="Say it the way you'd say it to a friend. I'll turn it into something measurable.">
+              } subtitle="Say it like you would to a friend.">
               <label htmlFor="intention" className="sr-only">
                 What you&apos;d like to accomplish
               </label>
@@ -354,7 +353,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                 <>
                   Your <em>first action.</em>
                 </>
-              } subtitle="The best plans start with something you can actually do this week.">
+              } subtitle="Something you can do this week.">
               <Advisor>
                 <p>
                   I&apos;ve framed your goal as <strong className="font-semibold">{plan.goal.title}</strong>
@@ -419,7 +418,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                 <>
                   Your <em>starting plan.</em>
                 </>
-              } subtitle="Here's where we begin. You can change any of it later.">
+              } subtitle="You can change any of it later.">
               <div className="flex flex-col gap-3">
                 <PlanCard label="Primary goal">
                   <Input aria-label="Primary goal" value={goalTitle} maxLength={120} onChange={(e) => setGoalTitle(e.target.value)} className="h-11 border-transparent bg-transparent px-0 text-[17px] font-semibold shadow-none focus:border-line" />
@@ -513,8 +512,7 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                   "Welcome."
                 )}</h1>
               <Advisor className="mt-5">
-                <p>We&apos;ve established where you want to go. Now let&apos;s work on getting there.</p>
-                <p className="mt-2">I&apos;ll help you organize your time, keep track of your progress and adjust when life doesn&apos;t go according to plan.</p>
+                <p>You know where you&apos;re going. I&apos;ll help you get there, and adjust when life gets in the way.</p>
               </Advisor>
 
               {plan ? (
@@ -579,7 +577,8 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
                 </ul>
               </form>
               <form action={completeOnboarding} className="mt-auto pt-8">
-                <Primary type="submit" className="mt-0">
+                {/* One gold action per screen: for a guest that is saving the climb, so this one is forest. */}
+                <Primary type="submit" className={cn("mt-0", isGuest && "ascent-secondary")}>
                   Go to my home <ArrowRight className="size-4" aria-hidden />
                 </Primary>
               </form>
@@ -598,8 +597,8 @@ export function Ascent({ initialStep, name: initialName, isGuest: guestAtStart =
 
 function Step({ title, subtitle, children }: { title: React.ReactNode; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-1 flex-col pt-6">
-      <h1 className="type-display text-[34px] leading-[1.06]">{title}</h1>
+    <section className="stagger flex flex-1 flex-col pt-6">
+      <h1 className="type-display text-[34px] leading-[1.06] sm:text-[40px]">{title}</h1>
       {subtitle ? <p className="mt-3 text-[15px] leading-relaxed text-muted">{subtitle}</p> : null}
       <div className="mt-7 flex flex-1 flex-col">{children}</div>
     </section>
@@ -651,8 +650,8 @@ function NameStep({ name, onDone }: { name: string; onDone: (name: string) => vo
     }
   }, [state, onDone, value]);
   return (
-    <form action={action} className="flex flex-1 flex-col pt-6" noValidate>
-      <h1 className="type-display text-[38px] leading-[1.05]">First, what should I call you?</h1>
+    <form action={action} className="stagger flex flex-1 flex-col pt-6" noValidate>
+      <h1 className="type-display text-[38px] leading-[1.05]">First, what should I <em>call you?</em></h1>
       <p className="mt-3 text-[15px] text-muted">So your advisor knows who it&apos;s talking to.</p>
       <input type="hidden" name="onboarding" value="1" />
       <input type="hidden" name="timezone" value={tz} />
