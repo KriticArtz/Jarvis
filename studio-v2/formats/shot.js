@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});p.on('pageerror',e=>console.error('ERR',e.message));
+for(const n of [1,2,3,4]){await p.goto('file:///tmp/ST/st.html#'+n);await p.reload();await p.waitForFunction(()=>window.__ready);await p.waitForTimeout(300);await p.screenshot({path:`/tmp/ST/s${n}.png`});}await b.close()})();

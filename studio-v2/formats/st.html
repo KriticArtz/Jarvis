@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+html,body{width:1080px;height:1350px}#st{height:1350px}
+.ttl{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:92px;line-height:1.04;text-shadow:0 8px 0 #000;z-index:30}.ttl em{font-style:normal;color:#ffb12e}.ttl .r{color:#ff5a4a}
+.foot{position:absolute;left:0;right:0;bottom:36px;text-align:center;color:#e6c27a;font-size:40px;z-index:30;display:flex;align-items:center;justify-content:center;gap:18px}
+.foot img{width:64px;border-radius:14px}
+.card{position:absolute;background:#fffaf0;border-radius:30px;box-shadow:0 14px 0 rgba(0,0,0,.45);color:#1a1a1a;text-align:center;z-index:20}
+.stampc{position:absolute;width:250px;height:250px;border-radius:50%;border:14px solid;text-align:center;box-sizing:border-box;background:rgba(255,250,240,.96);z-index:25}
+.stampc .g{font-size:140px;line-height:160px;margin-top:10px}.stampc .w{font-size:25px;letter-spacing:1px}
+</style></head><body><div id="st"><svg id="bg" width="1080" height="1350" style="position:absolute;inset:0"></svg><div id="ov"></div>
+<div class="foot"><img src="logo.png">Arovenna · early access, link in bio</div><div class="vig"></div><div class="sl"></div></div>
+<script>window.CFG={S:[],LINES:[]}</script><script src="common.js"></script><script>
+const n=+location.hash.slice(1);const bg=$('#bg'),ov=$('#ov');
+const sky=(a,b)=>`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1080" height="1350" fill="url(#g)"/>`;
+const stars=()=>{let s='';for(let i=0;i<60;i++)s+=`<circle cx="${(i*397)%1080}" cy="${(i*233)%900}" r="${1+i%3}" fill="#fff" opacity=".5"/>`;return s};
+const board=(x,y,w,num,lab,col)=>`<div class="board" style="left:${x}px;top:${y}px;width:${w}px;height:210px"><div class="n" style="-webkit-text-stroke:5px ${col||'#ffcf4a'};font-size:120px;line-height:140px">${num}</div><div class="l" style="font-size:32px">${lab}</div></div>`;
+if(n==1){ // Report card
+ let tent='';for(let i=0;i<9;i++)tent+=`<polygon points="${i*130-20},0 ${i*130+110},0 ${i*130+45},1350" fill="${i%2?'#fff':'#d94a3a'}" opacity=".2"/>`;
+ bg.innerHTML=sky('#3b1236','#1a0a1e')+tent+'<rect y="1080" width="1080" height="270" fill="#5a3d2b"/>'+
+  charSVG('a',{hair:'cap',hairC:'#d94a3a',skin:'#c98d6b',shirt:'#2a6fd6'})+charSVG('b',{hair:'bun',hairC:'#3a2416',skin:'#8d5a3b',shirt:'#1f9e66'});
+ pose('a',150,1000,.7,{m:'sad',l:20,r:-20});pose('b',930,1000,.7,{m:'open',l:150,r:-150});
+ ov.innerHTML=`<div class="ttl" style="top:60px">We graded<br>your <em>2027 goals</em></div>
+ <div class="card" style="left:300px;top:330px;width:480px;padding:26px;font-size:50px">"Get in shape."</div>
+ <div class="stampc" style="left:60px;top:300px;border-color:#d94a3a;color:#d94a3a;transform:rotate(-10deg)"><div class="g">F</div><div class="w">TOO VAGUE</div></div>
+ <div class="card" style="left:300px;top:560px;width:480px;padding:26px;font-size:50px">"Walk 10 min a day, 5K by June."</div>
+ <div class="stampc" style="left:790px;top:560px;border-color:#1f9e66;color:#1f9e66;transform:rotate(8deg)"><div class="g">A+</div><div class="w">CLEAR + TINY</div></div>
+ <div class="ttl" style="top:830px;font-size:58px">Drop yours below.<br><em>We'll grade it.</em></div>`}
+if(n==2){ // Which one are you
+ bg.innerHTML=`<rect width="1080" height="640" fill="#3b1a1a"/><rect y="700" width="1080" height="650" fill="#163a2c"/><rect y="640" width="1080" height="60" fill="#111"/>`+
+  `<g style="filter:grayscale(1)">${charSVG('t',{hair:'short',hairC:'#2a1a14',skin:'#d9a07a',shirt:'#d94a3a',pants:'#222'})}</g>${charSVG('b',{hair:'ponytail',hairC:'#5a2f17',skin:'#8d5a3b',shirt:'#1f9e66'})}`;
+ pose('t',230,470,.8,{m:'dead',rot:-80,x:true});pose('b',230,1010,.8,{m:'open',l:150,r:-150});
+ ov.innerHTML=`<div class="ttl" style="top:36px;font-size:70px;text-align:left;left:50px"><span class="r">ALL IN</span></div>
+ ${board(560,150,460,'19','DAYS. BURNED OUT.','#ff5a4a')}
+ <div class="ttl" style="top:632px;font-size:46px">Same goal. 90 days. <em>Which one are you?</em></div>
+ <div class="ttl" style="top:730px;font-size:70px;text-align:left;left:50px"><em style="color:#7ce0a6">10 MIN A DAY</em></div>
+ ${board(560,840,460,'90','DAYS SHOWED UP')}`}
+if(n==3){ // quest log
+ bg.innerHTML=sky('#4aa3ff','#bfe6ff')+'<ellipse cx="200" cy="1120" rx="300" ry="200" fill="#4fbf7a"/><ellipse cx="800" cy="1140" rx="360" ry="200" fill="#4fbf7a"/><rect y="1160" width="1080" height="190" fill="#8a5a2b"/><rect y="1140" width="1080" height="30" fill="#3fa35f"/>'+charSVG('c',{hair:'bun',hairC:'#3a2416',skin:'#e2a982',shirt:'#d94a3a'});
+ pose('c',920,980,.7,{l:150,r:-150,m:'open'});
+ ov.innerHTML=`<div class="ttl" style="top:50px;font-size:80px">Your <em>2027 quest log</em></div>
+ <div style="position:absolute;left:60px;top:220px;width:600px;background:rgba(20,20,20,.92);border:6px solid #c9a24a;border-radius:30px;padding:30px;color:#fff;font-size:44px;z-index:20">
+ <div style="color:#ffcf4a;font-size:32px;letter-spacing:3px">MAIN QUEST</div><div style="margin-bottom:22px">One goal. Your summit.</div>
+ <div style="color:#ffcf4a;font-size:32px;letter-spacing:3px">DAILY QUESTS</div>
+ ${['10 min on it','One tiny step','Check in'].map((q,i)=>`<div style="display:flex;gap:16px;align-items:center;margin-top:12px"><div style="width:44px;height:44px;border:5px solid #fff;border-radius:10px;color:#7ce0a6;text-align:center;line-height:44px">${i<2?'✓':''}</div>${q}<span style="margin-left:auto;color:#7ce0a6">+50 XP</span></div>`).join('')}
+ <div style="color:#ffcf4a;font-size:32px;letter-spacing:3px;margin-top:22px">MISSED A DAY?</div><div>No game over. Respawn.</div></div>
+ <div style="position:absolute;left:60px;top:880px;width:720px;z-index:20"><div style="color:#fff;font-size:40px;text-shadow:0 4px 0 #000">LEVEL 1 · 150 XP</div><div style="height:50px;border-radius:25px;background:#141414;border:5px solid #c9a24a;overflow:hidden;margin-top:8px"><div style="height:100%;width:18%;background:linear-gradient(90deg,#1f9e66,#7ce0a6)"></div></div></div>
+ <div class="ttl" style="top:1010px;font-size:54px;left:40px;right:300px">Comment your <em>main quest</em> 👇</div>`}
+if(n==4){ // NYE scoreboard
+ bg.innerHTML=sky('#22336e','#0a1230')+stars()+'<rect y="1080" width="1080" height="270" fill="#24463a"/><polygon points="300,1080 640,420 980,1080" fill="#f2ede0"/><polygon points="640,420 590,520 630,505 660,540 700,515" fill="#fff"/><polygon points="120,1080 380,640 640,1080" fill="#c2412f"/>'+charSVG('m',{hair:'bun',hairC:'#2a1a14',skin:'#c98d6b',shirt:'#1f7a52'});
+ pose('m',220,900,.75,{m:'smile'});
+ ov.innerHTML=`<div class="ttl" style="top:50px;font-size:84px">New year. <em>New rule.</em></div>
+ ${board(60,250,450,'12','GOALS JAN 1','#ff5a4a')}${board(570,250,450,'0','LEFT BY JAN 8','#ff5a4a')}
+ <div class="ttl" style="top:520px;font-size:62px;left:auto;right:40px;width:520px;text-align:right;background:rgba(10,18,48,.85);border-radius:30px;padding:24px 30px">This year:<br><em>1 mountain.</em><br>1 step a day.</div>`}
+window.__ready=true;
+</script></body></html>
