@@ -50,9 +50,9 @@ export function Pricing() {
           <p className="lp-plan-note">{annual ? "That's $10 a month" : "Billed monthly"} &middot; 30-day money-back guarantee</p>
           <ul>
             <li>Everything in Free</li>
-            <li>Unlimited AI advisor</li>
+            <li>The AI advisor, up to 50 messages a day</li>
             <li>Text and email check-ins</li>
-            <li>Bank linking</li>
+            <li>Bank linking, when it arrives</li>
           </ul>
           <EarlyAccessButton source="page" label="Get early access" />
         </div>
