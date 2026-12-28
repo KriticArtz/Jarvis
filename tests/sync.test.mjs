@@ -67,7 +67,7 @@ test("drafts, then scheduling with the 10-per-channel cap, without duplicates", 
     assert.ok(calls.posts.every((p) => p.saveToDraft === true));
     const reel = calls.posts.find((p) => p.metadata?.youtube);
     assert.equal(reel.metadata.youtube.type, "short");
-    const carousel = calls.posts.find((p) => p.metadata?.instagram?.type === "carousel");
+    const carousel = calls.posts.find((p) => p.metadata?.instagram && p.assets.length > 1);
     assert.equal(carousel.assets.length, 6);
 
     // Second run in draft mode sends nothing new.

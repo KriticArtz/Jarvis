@@ -9,5 +9,11 @@
   "maxScheduledPerChannel": 10,
   "minLeadMinutes": 15,
   "youtubeCategoryId": "26",
-  "timezoneNote": "publishAt times carry their own UTC offset; -07:00 is Derick's local time (Mountain)."
+  "timezoneNote": "publishAt times carry their own UTC offset; -07:00 is Derick's local time (Mountain).",
+  "organizationId": "6b32a5f22103d7cda7b96f7e",
+  "channelIds": {
+    "instagram": "6b32a63dff36e1dda21682d7",
+    "tiktok": "6b32a83eff36e1dda216ab0d",
+    "youtube": "6b32a7f8ff36e1dda216a6a3"
+  }
 }

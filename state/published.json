@@ -1,3 +1,280 @@
 {
-  "posts": {}
+  "organizationId": "6b32a5f22103d7cda7b96f7e",
+  "posts": {
+    "03-most-resolutions-wont-survive-january": {
+      "publishAt": "2026-12-29T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a926b3ada339867836b4",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a92626472f34b8741508",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a926bea3262700f66dbc",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "04-notes-app-vs-mountain": {
+      "publishAt": "2026-12-30T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a968bea3262700f68f4f",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a969342c77b881441a70",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "05-goal-feels-too-big-to-start": {
+      "publishAt": "2026-12-31T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a96961da62bb5d235939",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a96961da62bb5d23593a",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a9699efd29bb472cafd5",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "06-why-we-are-building-arovenna": {
+      "publishAt": "2027-01-01T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a96a342c77b881441a74",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a96a9efd29bb472cafd7",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a96a342c77b881441a79",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "07-anatomy-of-a-goal": {
+      "publishAt": "2027-01-02T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a981342c77b88144224a",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a98226472f34b8742c19",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "08-pov-january-3rd": {
+      "publishAt": "2027-01-03T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a98261da62bb5d23609d",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a983bea3262700f69a1e",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a983342c77b8814425f2",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "09-pov-skipped-the-gym": {
+      "publishAt": "2027-01-04T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a984bea3262700f69ac8",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a98426472f34b8742d75",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a9849efd29bb472cbc7e",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "10-fill-in-template": {
+      "publishAt": "2027-01-05T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a99cb3ada3398678611f",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a99cb3ada33986786165",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "11-quitters-day": {
+      "publishAt": "2027-01-07T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a99dfc98c37142444094",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a99d9efd29bb472cc32e",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a99d308dc3a0c6384e19",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "12-discipline-isnt-your-problem": {
+      "publishAt": "2027-01-09T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a99e9efd29bb472cc331",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a99e26472f34b8742fef",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a99e61da62bb5d236ebe",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "13-how-to-reach-a-big-goal": {
+      "publishAt": "2027-01-11T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a9b7308dc3a0c6385c89",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a9b7308dc3a0c6385cb6",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "14-what-one-goal-really-looks-like": {
+      "publishAt": "2027-01-13T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a9b8b3ada33986786c09",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a9b861da62bb5d237a5a",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a9b8bea3262700f6a936",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    },
+    "15-3-signs-your-goal-is-too-big": {
+      "publishAt": "2027-01-15T18:00:00-07:00",
+      "channels": {
+        "instagram": {
+          "bufferPostId": "6b32a9b9342c77b881443ff9",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "tiktok": {
+          "bufferPostId": "6b32a9b9b3ada33986786c1e",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        },
+        "youtube": {
+          "bufferPostId": "6b32a9b9bea3262700f6aa6d",
+          "draft": true,
+          "at": "2026-12-28T18:26:00Z",
+          "via": "claude-buffer-connector"
+        }
+      }
+    }
+  }
 }

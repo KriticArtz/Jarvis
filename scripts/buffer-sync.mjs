@@ -142,7 +142,7 @@ export function metadataFor(service, post) {
     case "instagram":
       return {
         instagram: {
-          type: post.kind === "reel" ? "reel" : post.kind === "carousel" ? "carousel" : "post",
+          type: post.kind === "reel" ? "reel" : "post", // several images on a "post" make a carousel
           shouldShareToFeed: true,
           ...(post.firstComment ? { firstComment: post.firstComment } : {}),
         },
