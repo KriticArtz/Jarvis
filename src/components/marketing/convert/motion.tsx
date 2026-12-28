@@ -28,7 +28,7 @@ export function LandingMotion() {
           e.target.querySelectorAll<HTMLElement>(".lp-count").forEach(countUp);
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.05 },
     );
     root.querySelectorAll(".lp-rv").forEach((el) => {
       // Anything already on screen at load is shown at once, so the first screen never waits.
