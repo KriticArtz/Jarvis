@@ -128,7 +128,7 @@ export async function checkInGate(db: DB, userId: string): Promise<GateResult> {
   const [emails, pushes] = await Promise.all([
     count(admin.from("email_outbound").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "check_in").in("status", ["queued", "sent", "test"]).gte("created_at", clock.dayStart)),
     // Push notifications (phone app); before that migration this counts 0.
-    count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("channel", "push").in("status", ["queued", "sent", "test"]).gte("created_at", clock.dayStart)),
+    count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("channel", "push").in("kind", ["morning_checkin", "task_reminder", "evening_checkin"]).in("status", ["queued", "sent", "test"]).gte("created_at", clock.dayStart)),
   ]);
   return { ...decideCheckIn(ent.tier, emails + pushes), tier: ent.tier };
 }
