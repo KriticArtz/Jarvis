@@ -70,7 +70,7 @@ const TOUR: TourStop[] = [
     label: "Weekly review",
     title: "Check-ins and a weekly review",
     body: "A weekly look at what you really did, then a better next week.",
-    status: "Live. Text and email check-ins are coming.",
+    status: "Live. Push, email and text check-ins are coming.",
   },
 ];
 

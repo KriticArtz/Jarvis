@@ -33,7 +33,8 @@ export function Pricing() {
           <p className="lp-plan-note">Available today</p>
           <ul>
             <li>Goals, plans and your mountain</li>
-            <li>A daily next step and check-ins</li>
+            <li>A daily next step</li>
+            <li>AI check-ins by push and email, twice a day</li>
             <li>Health and money tracking</li>
             <li>The AI advisor, a few messages a day</li>
           </ul>
@@ -51,7 +52,8 @@ export function Pricing() {
           <ul>
             <li>Everything in Free</li>
             <li>The AI advisor, up to 50 messages a day</li>
-            <li>Text and email check-ins</li>
+            <li>Up to 6 check-ins a day</li>
+            <li>Text with your advisor, up to 600 texts a month</li>
             <li>Bank linking, when it arrives</li>
           </ul>
           <EarlyAccessButton source="page" label="Get early access" />
