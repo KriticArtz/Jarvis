@@ -52,7 +52,8 @@ export function Pricing() {
           <ul>
             <li>Everything in Free</li>
             <li>The AI advisor, up to 50 messages a day</li>
-            <li>Up to 6 check-ins a day, by text too</li>
+            <li>Up to 6 check-ins a day</li>
+            <li>Text with your advisor, up to 600 texts a month</li>
             <li>Bank linking, when it arrives</li>
           </ul>
           <EarlyAccessButton source="page" label="Get early access" />
