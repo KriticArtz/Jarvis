@@ -132,28 +132,48 @@ export function twilioApiBaseUrl(): string {
   return (read("TWILIO_API_BASE_URL") ?? "https://api.twilio.com").replace(/\/$/, "");
 }
 
-export type PhoneVerificationMode = "off" | "test";
+export type PhoneVerificationMode = "off" | "test" | "twilio";
 
-/**
- * PHONE_VERIFICATION_MODE:
- *   off  (default) no verification flow is offered
- *   test local development only: codes are generated and checked in-app and
- *        shown on screen instead of being texted. Refused in production.
- * A "twilio" mode (Twilio Verify) is the planned production provider; it is
- * not implemented yet — see src/lib/verification/provider.ts.
- */
-export function phoneVerificationMode(): PhoneVerificationMode {
-  const raw = read("PHONE_VERIFICATION_MODE")?.toLowerCase();
-  if (raw === "test") return process.env.NODE_ENV === "production" ? "off" : "test";
-  return "off";
+/** Twilio Verify service (Twilio Console → Verify → Services), e.g. "VA…". */
+export function twilioVerifyServiceSid(): string | undefined {
+  return read("TWILIO_VERIFY_SERVICE_SID");
 }
 
 /**
- * REQUIRE_PHONE_VERIFICATION=true makes a verified number mandatory for any
- * SMS (outbound and inbound). Default false keeps current SMS behavior.
+ * PHONE_VERIFICATION_MODE:
+ *   twilio  codes are texted by Twilio Verify (needs TWILIO_ACCOUNT_SID,
+ *           TWILIO_AUTH_TOKEN and TWILIO_VERIFY_SERVICE_SID). This is also
+ *           the default when those three are set and the mode is unset.
+ *   test    local development only: codes are generated and checked in-app
+ *           and shown on screen instead of being texted. Refused in production.
+ *   off     no verification flow is offered.
+ * "twilio" without its settings falls back to "off".
+ */
+export function phoneVerificationMode(): PhoneVerificationMode {
+  const raw = read("PHONE_VERIFICATION_MODE")?.toLowerCase();
+  const twilioReady = Boolean(read("TWILIO_ACCOUNT_SID") && read("TWILIO_AUTH_TOKEN") && twilioVerifyServiceSid());
+  if (raw === "test") return process.env.NODE_ENV === "production" ? "off" : "test";
+  if (raw === "off") return "off";
+  if (raw === "twilio" || raw === undefined) return twilioReady ? "twilio" : "off";
+  return "off";
+}
+
+/** Override for the Twilio Verify API origin. Only for automated tests: loopback only, never on Vercel production. */
+export function twilioVerifyApiBaseUrl(): string {
+  return testBaseURL(read("TWILIO_VERIFY_API_BASE_URL"), read("VERCEL_ENV")) ?? "https://verify.twilio.com";
+}
+
+/**
+ * Whether a verified number is required for any SMS (outbound and inbound).
+ * REQUIRE_PHONE_VERIFICATION=true/false decides when set. When unset it is
+ * required whenever texts really go out (SMS_MODE=live), so a mistyped or
+ * someone else's number never receives Arovenna texts.
  */
 export function requirePhoneVerification(): boolean {
-  return read("REQUIRE_PHONE_VERIFICATION")?.toLowerCase() === "true";
+  const raw = read("REQUIRE_PHONE_VERIFICATION")?.toLowerCase();
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return smsMode() === "live";
 }
 
 /** Secret used to hash verification codes (HMAC). */
@@ -285,6 +305,15 @@ export function emailMode(): EmailMode {
   return "test";
 }
 
+/**
+ * Server switch for scheduled email check-ins (/api/cron/email). Off unless
+ * EMAIL_SCHEDULE_ENABLED is exactly "true", so deploying the code never starts
+ * sending on its own. EMAIL_MODE still decides whether emails are real.
+ */
+export function emailScheduleEnabled(): boolean {
+  return read("EMAIL_SCHEDULE_ENABLED")?.toLowerCase() === "true";
+}
+
 /** Signing secret of the Resend inbound webhook (whsec_...). Required to accept replies. */
 export function resendWebhookSecret(): string | undefined {
   return read("RESEND_WEBHOOK_SECRET");
@@ -317,4 +346,109 @@ export function waitlistOwnerEmails(): string[] {
 /** Cloudflare Turnstile secret for the early-access form. Optional: without it the form relies on the honeypot and rate limits. */
 export function turnstileSecretKey(): string | undefined {
   return read("TURNSTILE_SECRET_KEY");
+}
+
+/**
+ * Push notifications.
+ *   PUSH_MODE        "live" (default) sends; "disabled" sends nothing.
+ *   WEB_PUSH_*       VAPID keys for browsers (`npx web-push generate-vapid-keys`).
+ *                    Without them, push works in the phone app only.
+ *   EXPO_ACCESS_TOKEN optional; only needed if "enhanced push security" is on in Expo.
+ * Expo's push service and Web Push are both free.
+ */
+export type PushMode = "disabled" | "live";
+
+export function pushMode(): PushMode {
+  return read("PUSH_MODE")?.toLowerCase() === "disabled" ? "disabled" : "live";
+}
+
+export interface WebPushConfig {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+export function webPushConfig(): WebPushConfig | null {
+  const publicKey = read("WEB_PUSH_PUBLIC_KEY");
+  const privateKey = read("WEB_PUSH_PRIVATE_KEY");
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject: read("WEB_PUSH_SUBJECT") ?? "mailto:support@arovenna.com" };
+}
+
+export function expoAccessToken(): string | undefined {
+  return read("EXPO_ACCESS_TOKEN");
+}
+
+function readNumber(name: string, fallback: number): number {
+  const n = Number(read(name));
+  return Number.isFinite(n) && n >= 0 && read(name) !== undefined ? n : fallback;
+}
+
+/**
+ * Spending caps across everyone, per calendar month (UTC). Past a cap the
+ * app falls back to its templates (AI) or stops sending (texts) until the
+ * month ends, so a bug or abuse can never run up an open-ended bill. Set
+ * the same numbers as hard limits in the OpenAI and Twilio dashboards.
+ */
+export function aiMonthlyBudgetUsd(): number {
+  return readNumber("AI_MONTHLY_BUDGET_USD", 150);
+}
+
+/**
+ * Absolute monthly ceiling on texts for everyone (both ways). Unset: it
+ * grows with the number of Pro subscribers (see textBudget in billing/gate.ts).
+ */
+export function smsMonthlyBudgetTexts(): number | null {
+  const n = readNumber("SMS_MONTHLY_BUDGET_TEXTS", -1);
+  return n >= 0 ? n : null;
+}
+
+export interface StripeConfig {
+  secretKey: string;
+  webhookSecret: string | undefined;
+  prices: { month: string; year: string };
+}
+
+/**
+ * Stripe (web payments for Pro). STRIPE_SECRET_KEY plus the two recurring
+ * Price ids are required to sell; STRIPE_WEBHOOK_SECRET (whsec_...) is
+ * required to record purchases. Without them the upgrade button says Pro
+ * isn't on sale yet.
+ */
+export function stripeConfig(): StripeConfig | null {
+  const secretKey = read("STRIPE_SECRET_KEY");
+  const month = read("STRIPE_PRICE_PRO_MONTHLY");
+  const year = read("STRIPE_PRICE_PRO_YEARLY");
+  if (!secretKey || !month || !year) return null;
+  return { secretKey, webhookSecret: read("STRIPE_WEBHOOK_SECRET"), prices: { month, year } };
+}
+
+/** Override for the Stripe API origin. Only for automated tests against a local mock (loopback, never production). */
+export function stripeApiBaseUrl(): string {
+  return testBaseURL(read("STRIPE_API_TEST_BASE_URL"), read("VERCEL_ENV")) ?? "https://api.stripe.com";
+}
+
+/**
+ * RevenueCat (App Store and Google Play subscriptions). The webhook's
+ * Authorization header must equal REVENUECAT_WEBHOOK_AUTH. The entitlement
+ * that means Pro is REVENUECAT_ENTITLEMENT (default "pro").
+ */
+export function revenueCatConfig(): { webhookAuth: string; entitlement: string } | null {
+  const webhookAuth = read("REVENUECAT_WEBHOOK_AUTH");
+  if (!webhookAuth) return null;
+  return { webhookAuth, entitlement: read("REVENUECAT_ENTITLEMENT") ?? "pro" };
+}
+
+/**
+ * PLANS_ENFORCED=true turns on the Free limits (launch day). Until then
+ * everyone keeps every feature, as the Subscription policy promises, while
+ * usage is still metered and the spending caps still apply.
+ */
+export function plansEnforced(): boolean {
+  return read("PLANS_ENFORCED")?.toLowerCase() === "true";
+}
+
+/** Pro can be bought on the web: Stripe is set up and plans are on. */
+export function proOnSale(): boolean {
+  return plansEnforced() && stripeConfig() !== null && Boolean(stripeConfig()?.webhookSecret);
 }

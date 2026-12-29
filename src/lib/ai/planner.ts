@@ -10,6 +10,7 @@ import { localMinutesNow, minutesToTime, monthStart, weekStart, addDays } from "
 import type { DailyPlan, PlanItem, PlanProposal } from "@/lib/types/domain";
 import { completeJSON } from "./chat";
 import { getAI } from "./client";
+import { aiGate } from "@/lib/billing/gate";
 import { renderContext } from "./context-format";
 import { loadAssistantContext } from "./context";
 import { assistantSystemPrompt } from "./prompts";
@@ -117,7 +118,8 @@ export async function planDay(db: DB, userId: string, req: PlanRequest): Promise
   let source: "ai" | "rules" = "ai";
   let question: string | null = null;
 
-  const ai = getAI() ? await askAI() : null;
+  // AI plans are part of Pro (and the demo); Free and capped accounts get the rule-based plan.
+  const ai = getAI() && (await aiGate(db, userId, "planning")).ok ? await askAI() : null;
   if (ai) {
     if (ai.needs_more_info && ai.question) {
       return { status: "needs_info", question: ai.question };

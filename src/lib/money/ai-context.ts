@@ -10,7 +10,12 @@ import { addDaysIso, addMonths, budgetStatus, cashFlow, debtToIncome, monthKey, 
  * with it, never act on it.
  */
 export interface MoneyContext {
+  /** Linked banks (Plaid). */
   connectedInstitutions: number;
+  /** Accounts or entries exist, linked or kept by hand: balances and spending are real figures. */
+  tracking: boolean;
+  /** Some of it is kept by hand (balances typed, spending logged, bank CSVs imported). */
+  keptByHand: boolean;
   balances: { cash: number; investments: number; debt: number; netWorth: number | null; totalAssets: number } | null;
   thisMonth: { income: number; spending: number; net: number; savingsRate: number | null; dayOfMonth: number; daysInMonth: number };
   lastMonth: { income: number; spending: number; net: number } | null;
@@ -30,9 +35,9 @@ const usd = (n: number) => `${Math.round(n) < 0 ? "-" : ""}$${Math.abs(Math.roun
 const usd2 = (n: number) => `$${n.toFixed(2)}`;
 
 export function buildMoneyContext(base: MoneyBase, today: string): MoneyContext | null {
-  const hasAnything = base.connections.length || base.goals.length || base.budgets.length || base.income.grossMonthlyIncome;
+  const hasAnything = base.accounts.length || base.txns.length || base.goals.length || base.budgets.length || base.income.grossMonthlyIncome;
   if (!hasAnything) return null;
-  const connected = base.connections.length > 0;
+  const connected = base.accounts.length > 0 || base.txns.length > 0;
   const ov = overview(base.accounts);
   const tm = cashFlow(base.txns, "this_month", today);
   const lm = cashFlow(base.txns, "last_month", today);
@@ -94,7 +99,9 @@ export function buildMoneyContext(base: MoneyBase, today: string): MoneyContext 
   }
 
   return {
-    connectedInstitutions: base.connections.length,
+    connectedInstitutions: base.connections.filter((c) => c.provider === "plaid").length,
+    tracking: connected,
+    keptByHand: base.connections.some((c) => c.provider === "manual"),
     balances: connected ? { cash: ov.cash, investments: ov.investments, debt: ov.debt, netWorth: ov.netWorth, totalAssets: ov.totalAssets } : null,
     thisMonth: { income: tm.income, spending: tm.spending, net: tm.net, savingsRate: tm.savingsRate, dayOfMonth: day, daysInMonth: dim },
     lastMonth: connected ? { income: lm.income, spending: lm.spending, net: lm.net } : null,
@@ -150,8 +157,12 @@ export function renderMoneyContext(m: MoneyContext): string {
     out.push(
       m.balances.netWorth !== null
         ? `Net worth: ${usd(m.balances.netWorth)} (cash ${usd(m.balances.cash)}${m.balances.investments ? `, investments ${usd(m.balances.investments)}` : ""}, debt ${usd(m.balances.debt)})`
-        : `Connected asset accounts: ${usd(m.balances.totalAssets)} (cash ${usd(m.balances.cash)}${m.balances.investments ? `, investments ${usd(m.balances.investments)}` : ""}); no credit cards or loans connected, so net worth isn't known`,
+        : `Asset accounts: ${usd(m.balances.totalAssets)} (cash ${usd(m.balances.cash)}${m.balances.investments ? `, investments ${usd(m.balances.investments)}` : ""}); no credit cards or loans added, so net worth isn't known`,
     );
+    if (m.keptByHand)
+      out.push(
+        `Source: ${m.connectedInstitutions ? `${m.connectedInstitutions} linked bank(s) plus ` : ""}accounts the user keeps by hand (balances they typed, spending they logged, bank CSVs they imported), so figures are only as complete as what they've entered`,
+      );
     out.push(
       `This month so far (day ${m.thisMonth.dayOfMonth} of ${m.thisMonth.daysInMonth}): income ${usd(m.thisMonth.income)}, spending ${usd(m.thisMonth.spending)}, net ${usd(m.thisMonth.net)}${m.thisMonth.savingsRate !== null ? ` (savings rate ${Math.round(m.thisMonth.savingsRate * 100)}%)` : ""}`,
     );
@@ -163,7 +174,7 @@ export function renderMoneyContext(m: MoneyContext): string {
       );
     }
   } else {
-    out.push("No bank accounts connected (the user can connect them on the Money screen).");
+    out.push("No accounts or spending yet (the user can add accounts, log spending or import a bank CSV on the Finances screen, or link a bank with Pro).");
   }
   if (m.budget) {
     out.push(

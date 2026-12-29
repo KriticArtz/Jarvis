@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { completeJSON } from "@/lib/ai/chat";
 import { getAI } from "@/lib/ai/client";
+import { aiGate } from "@/lib/billing/gate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { addDays, localDate } from "@/lib/time";
 import { goalSchema } from "@/lib/validation/schemas";
@@ -63,7 +64,7 @@ export async function draftFirstPlan(input: DraftRequest): Promise<{ ok: true; p
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const req = parsed.data;
 
-  if (getAI() && (req.text || req.focus.length) && (await underAIBudget(session.userId))) {
+  if (getAI() && (req.text || req.focus.length) && (await underAIBudget(session.userId)) && (await aiGate(session.supabase, session.userId, "onboarding", { kind: session.isDemo ? "demo" : session.isGuest ? "guest" : "user" })).ok) {
     const { data: profile } = await session.supabase.from("profiles").select("timezone").eq("id", session.userId).single();
     const today = localDate(profile?.timezone || "UTC");
     const model = await completeJSON<ModelPlan>(

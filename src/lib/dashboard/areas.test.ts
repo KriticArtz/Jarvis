@@ -42,16 +42,24 @@ describe("healthArea", () => {
 });
 
 describe("financesArea", () => {
-  it("asks to connect when nothing is set up", () => {
-    expect(financesArea(null, { banksAvailable: true }).cta?.label).toBe("Connect an account");
-    expect(financesArea(null, { banksAvailable: false }).cta?.label).toBe("Set a savings goal");
+  it("asks to add an account when nothing is set up (no bank needed)", () => {
+    expect(financesArea(null).cta?.label).toBe("Add an account");
   });
-  it("only shows spending from connected accounts", () => {
-    const m = { connectedInstitutions: 0, goals: [{ name: "Emergency fund", current: 400, target: 2000 }], budget: null, thisMonth: { spending: 0 } } as unknown as MoneyContext;
-    const a = financesArea(m, { banksAvailable: true });
+  it("only shows spending once there are accounts or entries", () => {
+    const m = { connectedInstitutions: 0, tracking: false, keptByHand: false, goals: [{ name: "Emergency fund", current: 400, target: 2000 }], budget: null, thisMonth: { spending: 0 } } as unknown as MoneyContext;
+    const a = financesArea(m);
     expect(a.headline).toBe("Emergency fund: $400 of $2,000.");
     expect(a.stats.some((s) => s.label === "Spent this month")).toBe(false);
     expect(a.source).toBe("From what you entered");
+    expect(a.cta?.label).toBe("Log spending");
+  });
+  it("shows spending kept by hand, with no bank linked", () => {
+    const m = { connectedInstitutions: 0, tracking: true, keptByHand: true, goals: [], budget: { remaining: 120 }, thisMonth: { spending: 380 } } as unknown as MoneyContext;
+    const a = financesArea(m);
+    expect(a.headline).toBe("$120 left in this month's budget.");
+    expect(a.stats[0]).toEqual({ label: "Spent this month", value: "$380" });
+    expect(a.source).toBe("From what you entered");
+    expect(a.cta).toBeNull();
   });
 });
 

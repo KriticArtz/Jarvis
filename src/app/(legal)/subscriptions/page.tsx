@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import { proOnSale } from "@/lib/env";
+import { MONEY_BACK_DAYS, PLAN_LIMITS, PRICES } from "@/lib/billing/plans";
 
 export const metadata: Metadata = {
   title: "Subscription & Refund Policy",
@@ -9,13 +11,63 @@ export const metadata: Metadata = {
 };
 
 /*
- * No payments are implemented: the app has no checkout, prices, trials or
- * billing provider. This page states that plainly. Before any paid plan
- * launches, the open decisions in docs/launch/legal-launch-readiness.md
- * (prices, billing periods, trials, refund rules, store purchases) must be
- * settled and this page rewritten to match the checkout exactly.
+ * Two states, so the page is always true:
+ * - before launch (Pro not on sale): Arovenna is free, nothing can charge you;
+ * - once Pro is on sale (PLANS_ENFORCED and Stripe set up): the plans,
+ *   prices, renewal, cancellation and the 30-day money-back guarantee,
+ *   matching the checkout.
+ * Have the Pro wording reviewed before launch (docs/launch/legal-launch-readiness.md).
  */
 export default function SubscriptionsPage() {
+  return proOnSale() ? <ProPolicy /> : <BeforeLaunch />;
+}
+
+function ProPolicy() {
+  const { legal } = brand;
+  return (
+    <>
+      <h1 className="text-[32px] font-bold leading-tight sm:text-[36px]">Subscription &amp; Refund Policy</h1>
+      <p className="text-muted">Last updated: {legal.lastUpdated}</p>
+
+      <h2>Free and Pro</h2>
+      <p>
+        {brand.name} Free costs nothing and covers everything you do yourself: goals, plans, your mountain, in-app check-ins, health
+        tracking, manual money tracking, the advisor ({PLAN_LIMITS.free.advisorPerDay} messages a day) and{" "}
+        {PLAN_LIMITS.free.checkInsPerDay} check-ins a day from the advisor by push notification and email. {brand.name} Pro adds what{" "}
+        {brand.name} does for you: the advisor up to {PLAN_LIMITS.pro.advisorPerDay} messages a day, AI daily plans, insights and weekly
+        reviews, up to {PLAN_LIMITS.pro.checkInsPerDay} check-ins a day, texting with the advisor (up to {PLAN_LIMITS.pro.textsPerMonth} texts a month, counted both ways), and linking up to{" "}
+        {PLAN_LIMITS.pro.banks} banks.
+      </p>
+
+      <h2>Price and renewal</h2>
+      <p>
+        Pro costs {PRICES.month.label} a month or {PRICES.year.label} a year (US dollars; taxes are added where required and shown at
+        checkout). It renews automatically at the end of each period until you cancel. There is no free trial.
+      </p>
+
+      <h2>Cancelling</h2>
+      <p>
+        Cancel any time in the app under Settings, Plan and usage (web purchases), or in your App Store or Google Play subscriptions.
+        Pro stays on until the end of the period you paid for and does not renew. Your data stays yours on Free.
+      </p>
+
+      <h2>30-day money-back guarantee</h2>
+      <p>
+        If Pro isn&apos;t for you, ask within {MONEY_BACK_DAYS} days of your first purchase and we refund it in full. On the web, use
+        &ldquo;Get my money back&rdquo; under Plan and usage, or email us. For Google Play purchases, email us. Purchases made in the
+        iPhone app are billed by Apple, and only Apple can refund them: request a refund at reportaproblem.apple.com. The guarantee
+        applies once per person. It does not limit any right to withdraw or refund you have under local law.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        Contact <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>. See also our <Link href="/terms">Terms of Service</Link>.
+      </p>
+    </>
+  );
+}
+
+function BeforeLaunch() {
   const { legal } = brand;
   return (
     <>

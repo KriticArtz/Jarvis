@@ -24,7 +24,8 @@ import { PhoneForm } from "@/components/settings/phone-form";
 import { MemoriesEditor } from "@/components/settings/memories";
 import { NotificationPrefsForm, SmsActions } from "@/components/settings/notification-settings";
 import { DemoControls } from "@/components/demo/demo-controls";
-import { EmailSettings } from "@/components/settings/email-settings";
+import { EmailScheduleForm, EmailSettings } from "@/components/settings/email-settings";
+import { formatTime12 } from "@/lib/time";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { PhoneVerification } from "@/components/settings/phone-verification";
 import Link from "next/link";
@@ -32,6 +33,8 @@ import { integrationCatalog } from "@/lib/integrations/catalog";
 import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { IntegrationList, type LiveState } from "@/components/brand/integration-list";
 import { SettingsSectionNav } from "@/components/settings/section-nav";
+import { NativeSettingsLink } from "@/components/shell/native-settings-link";
+import { getEntitlement } from "@/lib/billing/entitlement";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -55,18 +58,24 @@ interface SentEmail {
   created_at: string;
 }
 
+/** "10:00 PM–7:00 AM", or null when quiet hours aren't set. */
+function quietHoursLabel(start: string | null, end: string | null): string | null {
+  return start && end && start.slice(0, 5) !== end.slice(0, 5) ? `${formatTime12(start.slice(0, 5))}–${formatTime12(end.slice(0, 5))}` : null;
+}
+
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
-  const { supabase, userId, email, profile, isDemo } = await requireOnboardedUser();
+  const { supabase, userId, email, profile, isDemo, isGuest } = await requireOnboardedUser();
+  const plan = await getEntitlement(supabase, userId, isDemo ? "demo" : isGuest ? "guest" : "user");
   const [commitments, prefs, memories, notifications, connections, upcomingEvents, params, sentEmails, banks] = await Promise.all([
     getCommitments(supabase, userId),
     getNotificationPreferences(supabase, userId),
     getMemories(supabase, userId, 50),
-    supabase.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
+    supabase.from("notifications").select("*").eq("user_id", userId).eq("channel", "sms").order("created_at", { ascending: false }).limit(10),
     getConnections(supabase, userId),
     supabase.from("calendar_events").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("status", "cancelled").gte("ends_at", new Date().toISOString()),
     searchParams,
     supabase.from("email_outbound").select("id, kind, subject, status, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(5),
-    supabase.from("financial_connections").select("status").eq("user_id", userId),
+    supabase.from("financial_connections").select("status").eq("user_id", userId).eq("provider", "plaid"),
   ]);
   const syncedLabel = (iso: string | null) =>
     iso ? new Date(iso).toLocaleString("en-US", { timeZone: profile.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;
@@ -94,6 +103,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const bankRows = banks.data ?? [];
   const live: Record<string, LiveState> = {
     google_calendar: google ? (google.status === "connected" ? "connected" : "needs_attention") : null,
+    apple_calendar: connections.some((c) => c.provider === "apple_calendar" && c.status === "connected") ? "connected" : null,
     plaid: bankRows.length ? (bankRows.every((b) => b.status === "connected") ? "connected" : "needs_attention") : null,
     apple_health: fitness[0].state === "connected" || fitness[0].state === "syncing" ? "connected" : fitness[0].state === "needs_attention" ? "needs_attention" : null,
     health_connect: fitness[1].state === "connected" || fitness[1].state === "syncing" ? "connected" : fitness[1].state === "needs_attention" ? "needs_attention" : null,
@@ -108,6 +118,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       <div className="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <SettingsSectionNav />
       <div className="flex min-w-0 flex-col gap-5">
+        <NativeSettingsLink />
         <Card id="your-ai" className="bg-assistant">
           <CardHeader title="Your AI" subtitle="Name your assistant and choose how it talks to you. Changes apply everywhere — chat, plans, reviews and texts." />
           <AssistantIdentityForm name={personalization.assistantName} personality={personalization.personality} />
@@ -136,6 +147,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
                 canSend={mailMode !== "disabled" && Boolean(supabaseServiceKey())}
                 assistantName={personalization.assistantName}
               />
+              {prefs ? (
+                <div className="mt-5 border-t border-hairline pt-5">
+                  <h3 className="mb-3 text-sm font-semibold">When to check in</h3>
+                  <EmailScheduleForm schedule={prefs} quietHours={quietHoursLabel(prefs.quiet_hours_start, prefs.quiet_hours_end)} />
+                </div>
+              ) : null}
               {sentEmails.data?.length ? (
                 <div className="mt-5 border-t border-hairline pt-5">
                   <h3 className="mb-3 text-sm font-semibold">Recent emails</h3>
@@ -289,17 +306,26 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </Card>
 
         <Card id="plan">
-          <CardHeader title="Plan & billing" action={<Badge tone="success">Free plan</Badge>} />
+          <CardHeader
+            title="Plan & billing"
+            action={<Badge tone={plan.plan === "pro" ? "accent" : "success"}>{plan.plan === "pro" ? "Pro" : plan.plan === "demo" ? "Demo" : "Free plan"}</Badge>}
+          />
           <p className="text-[15px] text-muted">
-            {brand.name} is free right now, with every feature included. There is no checkout and nothing in the app can charge you.
+            {plan.plan === "pro"
+              ? "Pro is on. See your usage, renewal date and how to manage it."
+              : plan.earlyAccess
+                ? `Every feature is included until ${brand.name} launches. When plans start, you'll hear from us first; nothing is ever charged without your OK.`
+                : "Free covers everything you do yourself. Pro adds the advisor all day, AI plans, texts, email check-ins and bank linking."}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-surface-2/60 p-4">
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 font-medium">
-                Paid plans <Badge tone="accent">Coming soon</Badge>
-              </p>
-              <p className="mt-0.5 text-[13.5px] text-muted">If we introduce one, you&apos;ll see the price and terms here first, and nothing changes without your agreement.</p>
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/billing" className="text-[14px] font-medium text-accent hover:underline">
+              Plan and usage
+            </Link>
+            {plan.plan === "free" ? (
+              <Link href="/upgrade" className="text-[14px] font-medium text-accent hover:underline">
+                See Pro
+              </Link>
+            ) : null}
             <Link href="/subscriptions" className="text-[14px] font-medium text-accent hover:underline">
               Subscription policy
             </Link>

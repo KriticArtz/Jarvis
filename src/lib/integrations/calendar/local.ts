@@ -16,6 +16,7 @@ export interface CalendarEventRow {
   recurring_event_id?: string | null;
   is_organizer?: boolean;
   attendee_count?: number;
+  provider?: "google_calendar" | "apple_calendar";
 }
 
 export interface LocalCalendarEvent {
@@ -33,6 +34,8 @@ export interface LocalCalendarEvent {
   recurring?: boolean;
   editable?: boolean;
   attendeeCount?: number;
+  /** Where the event lives. Apple events are read-only here (changed in Apple Calendar). */
+  source?: "google" | "apple";
   /** Absolute start/end (ISO) of the whole event, for details and editing. */
   startsAt?: string;
   endsAt?: string;
@@ -56,7 +59,8 @@ function meta(r: CalendarEventRow): Partial<LocalCalendarEvent> {
     id: r.id,
     colorId: r.color_id ?? null,
     recurring: Boolean(r.recurring_event_id),
-    editable: r.is_organizer ?? true,
+    editable: r.provider === "apple_calendar" ? false : (r.is_organizer ?? true),
+    source: r.provider === "apple_calendar" ? "apple" : "google",
     attendeeCount: r.attendee_count ?? 0,
     startsAt: r.starts_at,
     endsAt: r.ends_at,
