@@ -102,6 +102,10 @@ const FAQ = [
     a: "We don't sell it or use it to train AI models, and you can delete it any time.",
   },
   {
+    q: "Does it connect to my calendar?",
+    a: "Yes, if you choose. Connect Google Calendar and Arovenna reads your events so your plan fits around them. It only adds or moves an event after you OK it. Apple Calendar will connect through the iPhone app. Disconnect any time and the copies we keep are deleted. Details in our Privacy Policy.",
+  },
+  {
     q: "Does it work on my phone?",
     a: "Yes, in your phone's browser today. iPhone and Android apps are on the way.",
   },
