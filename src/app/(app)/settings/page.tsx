@@ -33,6 +33,7 @@ import { integrationCatalog } from "@/lib/integrations/catalog";
 import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { IntegrationList, type LiveState } from "@/components/brand/integration-list";
 import { SettingsSectionNav } from "@/components/settings/section-nav";
+import { getEntitlement } from "@/lib/billing/entitlement";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -62,7 +63,8 @@ function quietHoursLabel(start: string | null, end: string | null): string | nul
 }
 
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
-  const { supabase, userId, email, profile, isDemo } = await requireOnboardedUser();
+  const { supabase, userId, email, profile, isDemo, isGuest } = await requireOnboardedUser();
+  const plan = await getEntitlement(supabase, userId, isDemo ? "demo" : isGuest ? "guest" : "user");
   const [commitments, prefs, memories, notifications, connections, upcomingEvents, params, sentEmails, banks] = await Promise.all([
     getCommitments(supabase, userId),
     getNotificationPreferences(supabase, userId),
@@ -302,17 +304,26 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </Card>
 
         <Card id="plan">
-          <CardHeader title="Plan & billing" action={<Badge tone="success">Free plan</Badge>} />
+          <CardHeader
+            title="Plan & billing"
+            action={<Badge tone={plan.plan === "pro" ? "accent" : "success"}>{plan.plan === "pro" ? "Pro" : plan.plan === "demo" ? "Demo" : "Free plan"}</Badge>}
+          />
           <p className="text-[15px] text-muted">
-            {brand.name} is free right now, with every feature included. There is no checkout and nothing in the app can charge you.
+            {plan.plan === "pro"
+              ? "Pro is on. See your usage, renewal date and how to manage it."
+              : plan.earlyAccess
+                ? `Every feature is included until ${brand.name} launches. When plans start, you'll hear from us first; nothing is ever charged without your OK.`
+                : "Free covers everything you do yourself. Pro adds the advisor all day, AI plans, texts, email check-ins and bank linking."}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-tile bg-surface-2/60 p-4">
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 font-medium">
-                Paid plans <Badge tone="accent">Coming soon</Badge>
-              </p>
-              <p className="mt-0.5 text-[13.5px] text-muted">If we introduce one, you&apos;ll see the price and terms here first, and nothing changes without your agreement.</p>
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/billing" className="text-[14px] font-medium text-accent hover:underline">
+              Plan and usage
+            </Link>
+            {plan.plan === "free" ? (
+              <Link href="/upgrade" className="text-[14px] font-medium text-accent hover:underline">
+                See Pro
+              </Link>
+            ) : null}
             <Link href="/subscriptions" className="text-[14px] font-medium text-accent hover:underline">
               Subscription policy
             </Link>

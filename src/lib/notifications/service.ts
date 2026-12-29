@@ -8,6 +8,7 @@ import { TwilioSmsProvider } from "./providers/twilio-provider";
 import type { SmsProvider } from "./providers/types";
 import { canReceiveSms } from "./scheduler";
 import { errorInfo, logError } from "@/lib/observability/log";
+import { textGate } from "@/lib/billing/gate";
 
 /**
  * The single entry point for sending a user a message.
@@ -69,6 +70,12 @@ export async function deliverNotification(admin: DB, input: DeliverInput): Promi
       ? Boolean(profile.phone && prefs?.sms_consent_at && !prefs?.sms_opted_out_at)
       : canReceiveSms(profile as Pick<Profile, "phone" | "phone_verified_at">, prefs as NotificationPreferences | null, { requireVerified });
   if (!eligible) return { status: "skipped", reason: "User has not consented to SMS or has no phone number" };
+  // Texts are part of Pro (60 a month) and under a monthly cap for everyone.
+  // Notices (e.g. opt-out confirmations) are always sent.
+  if (input.kind !== "system") {
+    const plan = await textGate(admin, input.userId);
+    if (!plan.ok) return { status: "skipped", reason: plan.message };
+  }
 
   const body = input.body.slice(0, 1600);
   const { data: row, error: insertError } = await admin

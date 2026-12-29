@@ -1,4 +1,5 @@
 import "server-only";
+import { checkInGate, emailGate } from "@/lib/billing/gate";
 import { randomBytes } from "node:crypto";
 import type { DB } from "@/lib/data/db";
 import { appUrl, emailMode, resendConfig, type EmailMode } from "@/lib/env";
@@ -54,6 +55,9 @@ export async function emailEligibility(admin: DB, userId: string): Promise<Eligi
   if (error || !user) return { ok: false, reason: "Account not found." };
   if (user.is_anonymous) return { ok: false, reason: "Email isn't available in the demo." };
   if (!user.email || !user.email_confirmed_at) return { ok: false, reason: "Confirm your email address first." };
+  // Email is on every plan (replies count as advisor messages; check-ins are capped per day in sendEmail).
+  const plan = await emailGate(admin, userId);
+  if (!plan.ok) return { ok: false, reason: plan.message };
   return { ok: true, email: user.email.toLowerCase(), dailyLimit: Number(prefs.email_daily_limit) || 6 };
 }
 
@@ -105,6 +109,11 @@ export async function sendEmail(admin: DB, input: SendEmailInput, deps: EmailDep
   const eligible = await emailEligibility(admin, input.userId);
   if (!eligible.ok) return { status: "skipped", reason: eligible.reason };
 
+  if (input.kind === "check_in") {
+    // Plan allowance: check-ins the advisor starts, per day (Free 2, Pro 6; push and email together).
+    const plan = await checkInGate(admin, input.userId);
+    if (!plan.ok) return { status: "skipped", reason: plan.message };
+  }
   if (input.kind === "reply") {
     if ((await sentInLastDay(admin, input.userId, ["reply"])) >= REPLY_DAILY_CAP) return { status: "skipped", reason: "Daily reply limit reached." };
   } else if (await checkInCapReached(admin, input.userId, eligible.dailyLimit)) {

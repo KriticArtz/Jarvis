@@ -9,6 +9,8 @@ import { getConversation } from "@/lib/data/queries";
 import { chatRequestSchema } from "@/lib/validation/schemas";
 import { DEMO_LIMITS } from "@/lib/demo/seed";
 import { brand } from "@/config/brand";
+import { aiGate } from "@/lib/billing/gate";
+import { offersUpgrade } from "@/lib/billing/limits";
 
 export const maxDuration = 60;
 
@@ -52,6 +54,13 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Plan limits (Free 3 a day, Pro 50 a day) and spending caps. Checked before
+  // the message is stored, so a refused message doesn't count.
+  const gate = getAI() ? await aiGate(supabase, userId, "advisor", { kind: isDemo ? "demo" : isAnonymous ? "guest" : "user" }) : null;
+  if (gate && !gate.ok && (gate.reason === "daily_limit" || gate.reason === "monthly_limit" || gate.reason === "upgrade")) {
+    return NextResponse.json({ error: gate.message, limit: true, upgrade: offersUpgrade(gate.tier, gate.reason) && !isAnonymous }, { status: 429 });
+  }
+
   let conversation = parsed.data.conversationId ? await getConversation(supabase, userId, parsed.data.conversationId) : null;
   if (parsed.data.conversationId && !conversation) return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
   if (!conversation) conversation = await createConversation(supabase, userId, "app", parsed.data.message.slice(0, 60));
@@ -69,8 +78,9 @@ export async function POST(request: NextRequest) {
   const encoder = new TextEncoder();
   const line = (event: Record<string, unknown>) => encoder.encode(`${JSON.stringify(event)}\n`);
 
-  if (!getAI()) {
-    const text = demoReply(context);
+  if (!getAI() || (gate && !gate.ok)) {
+    // Spending caps: answer from what the app already knows instead of calling the model.
+    const text = gate && !gate.ok ? demoReply(context, { intro: `${gate.message} Here's where things stand:`, outro: "Ask again later and I'll pick up from here." }) : demoReply(context);
     await appendMessage(supabase, userId, conv.id, "assistant", text, "app");
     return new Response(line({ t: "text", v: text }), { headers });
   }

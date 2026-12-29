@@ -27,6 +27,8 @@ interface ChatError {
   message: string;
   /** The message to send again, when retrying makes sense. */
   retry: string | null;
+  /** A plan limit was reached: offer Pro instead of a retry. */
+  upgrade?: boolean;
 }
 
 /** Human wording for anything that went wrong; the server's raw error is never shown. */
@@ -132,7 +134,7 @@ export function Chat({
       status = res.status;
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
-        throw Object.assign(new Error("response"), { status: res.status, server: typeof data.error === "string" ? data.error : null });
+        throw Object.assign(new Error("response"), { status: res.status, server: typeof data.error === "string" ? data.error : null, limit: data.limit === true, upgrade: data.upgrade === true });
       }
       const newId = res.headers.get("X-Conversation-Id");
       if (newId && newId !== conversationId) {
@@ -179,10 +181,11 @@ export function Chat({
       // No router.refresh() here: re-rendering the page would remount the chat (its key follows the
       // conversation id) and drop anything typed meanwhile. Other screens load fresh data on their own.
     } catch (err) {
-      const e = err as { status?: number | null; server?: string | null };
+      const e = err as { status?: number | null; server?: string | null; limit?: boolean; upgrade?: boolean };
       const code = e.status === undefined ? status : e.status;
-      const retryable = code === null || code >= 500 || code === 429;
-      setError({ message: humanError(code, e.server ?? null), retry: retryable ? message : null });
+      // A plan limit isn't fixed by trying again.
+      const retryable = !e.limit && (code === null || code >= 500 || code === 429);
+      setError({ message: humanError(code, e.server ?? null), retry: retryable ? message : null, upgrade: e.upgrade });
       // Keep what the user wrote visible; drop the empty reply.
       setMessages((m) => m.filter((msg) => msg.id !== assistantId || msg.content));
       if (!retryable) setInput(message);
@@ -310,8 +313,19 @@ export function Chat({
           </ol>
         )}
         {error ? (
-          <div role="alert" className="mb-4 flex animate-fade-in flex-wrap items-center gap-x-4 gap-y-2 rounded-tile border border-danger/25 bg-danger-soft px-4 py-3">
+          <div
+            role="alert"
+            className={cn(
+              "mb-4 flex animate-fade-in flex-wrap items-center gap-x-4 gap-y-2 rounded-tile border px-4 py-3",
+              error.upgrade ? "border-hairline bg-surface-2" : "border-danger/25 bg-danger-soft",
+            )}
+          >
             <p className="min-w-0 flex-1 text-[15px] text-foreground">{error.message}</p>
+            {error.upgrade ? (
+              <Link href="/upgrade" className={buttonClass("gold", "md")}>
+                See Pro
+              </Link>
+            ) : null}
             {error.retry ? (
               <Button variant="secondary" onClick={retry}>
                 <RotateCcw className="size-4" aria-hidden /> Try again

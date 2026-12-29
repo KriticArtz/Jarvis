@@ -6,7 +6,8 @@ import { localDate } from "@/lib/time";
 import { detectKeyword } from "./keywords";
 import { deliverNotification } from "./service";
 import { logWarn } from "@/lib/observability/log";
-import { requirePhoneVerification } from "@/lib/env";
+import { appUrl, requirePhoneVerification } from "@/lib/env";
+import { textGate } from "@/lib/billing/gate";
 
 export interface InboundSms {
   provider: string;
@@ -129,6 +130,23 @@ export async function handleInboundSms(admin: DB, msg: InboundSms): Promise<{ ha
 
   const conversation = await getOrCreateSmsConversation(admin, userId);
   const stored = await appendMessage(admin, userId, conversation.id, "user", body, "sms");
+
+  // Monthly text allowance (counted both ways). Past it, one notice a month
+  // points to the app, where the conversation carries on; no AI reply is paid for.
+  const plan = await textGate(admin, userId);
+  if (!plan.ok) {
+    const month = localDate(tz).slice(0, 7);
+    const base = appUrl();
+    await deliverNotification(admin, {
+      userId,
+      kind: "system",
+      body: `${plan.message}${base ? ` ${base}/assistant` : ""}`,
+      dedupeKey: `text-limit:${month}`,
+    });
+    await finish({ error: "text allowance used" });
+    return { handled: true };
+  }
+
   const reply = await generateReply(admin, userId, conversation, "sms", stored.created_at);
   await appendMessage(admin, userId, conversation.id, "assistant", reply, "sms");
   await deliverNotification(admin, { userId, kind: "assistant_reply", body: reply, dedupeKey: `reply:${msg.providerMessageId}` });

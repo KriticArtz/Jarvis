@@ -3,6 +3,7 @@ import type { DB } from "@/lib/data/db";
 import type { Conversation } from "@/lib/types/domain";
 import { HISTORY_WINDOW } from "./chat-messages";
 import { completeReply } from "./chat";
+import { aiGate } from "@/lib/billing/gate";
 
 const SUMMARIZE_AFTER = 8; // unsummarized messages outside the window
 
@@ -25,6 +26,9 @@ export async function maybeSummarizeConversation(db: DB, userId: string, convers
     ? outside.filter((m) => m.created_at > conversation.summarized_through!)
     : outside;
   if (unsummarized.length < SUMMARIZE_AFTER) return;
+
+  // Housekeeping still respects the spending caps.
+  if (!(await aiGate(db, userId, "background")).ok) return;
 
   const transcript = unsummarized.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n").slice(0, 12000);
   const summary = await completeReply(

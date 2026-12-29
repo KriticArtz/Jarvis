@@ -2,6 +2,7 @@ import "server-only";
 import type { DB } from "@/lib/data/db";
 import { completeReply } from "./chat";
 import { getAI } from "./client";
+import { aiGate } from "@/lib/billing/gate";
 import { renderContext } from "./context-format";
 import type { AssistantContext } from "./context-types";
 import { loadAssistantContext } from "./context";
@@ -45,7 +46,7 @@ export async function getOrCreateInsight(db: DB, userId: string, opts: { refresh
 
   let content: string | null = null;
   let source: "ai" | "rules" = "rules";
-  if (getAI()) {
+  if (getAI() && (await aiGate(db, userId, "planning")).ok) {
     content = await completeReply(
       [
         { role: "system", content: assistantSystemPrompt(context.assistant, "app") },
