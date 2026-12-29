@@ -66,7 +66,8 @@ as $$
     and (uid is null or user_id = uid);
 $$;
 
--- Texts actually sent (or recorded in test mode) since a moment, for everyone.
+-- Texts since a moment, for everyone, both ways (Twilio bills each):
+-- texts sent (not test mode) plus texts received.
 create or replace function public.texts_sent_since(since timestamptz)
 returns bigint
 language sql
@@ -74,10 +75,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select count(*)
-  from public.notifications
-  where created_at >= since
-    and status in ('queued', 'sent');
+  select
+    (select count(*) from public.notifications
+      where created_at >= since and channel = 'sms' and status in ('queued', 'sent'))
+    + (select count(*) from public.inbound_messages where created_at >= since);
 $$;
 
 -- -----------------------------------------------------------------------------

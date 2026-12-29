@@ -334,8 +334,13 @@ export function aiMonthlyBudgetUsd(): number {
   return readNumber("AI_MONTHLY_BUDGET_USD", 150);
 }
 
-export function smsMonthlyBudgetTexts(): number {
-  return readNumber("SMS_MONTHLY_BUDGET_TEXTS", 3000);
+/**
+ * Absolute monthly ceiling on texts for everyone (both ways). Unset: it
+ * grows with the number of Pro subscribers (see textBudget in billing/gate.ts).
+ */
+export function smsMonthlyBudgetTexts(): number | null {
+  const n = readNumber("SMS_MONTHLY_BUDGET_TEXTS", -1);
+  return n >= 0 ? n : null;
 }
 
 export interface StripeConfig {

@@ -109,10 +109,32 @@ export async function aiGate(db: DB, userId: string, use: AIUse, opts: { kind?: 
   }
 }
 
+/** Base texts a month for everyone before counting subscribers (early access, notices). */
+export const TEXT_BUDGET_BASE = 1000;
+
+/**
+ * Everyone's monthly text ceiling. SMS_MONTHLY_BUDGET_TEXTS sets it outright;
+ * otherwise it is a base plus each Pro subscriber's full allowance, so paying
+ * customers are never cut off by others, while a bug that sends far beyond
+ * the per-person limits still stops. Cached briefly per server instance.
+ */
+let budgetCache: { at: number; texts: number } | null = null;
+async function textBudget(admin: DB): Promise<number> {
+  const fixed = smsMonthlyBudgetTexts();
+  if (fixed !== null) return fixed;
+  if (budgetCache && Date.now() - budgetCache.at < 300_000) return budgetCache.texts;
+  const pro = await count(
+    admin.from("subscriptions").select("id", { count: "exact", head: true }).in("status", ["active", "past_due"]).or(`current_period_end.is.null,current_period_end.gt.${new Date().toISOString()}`),
+  );
+  const texts = TEXT_BUDGET_BASE + pro * PLAN_LIMITS.pro.textsPerMonth;
+  budgetCache = { at: Date.now(), texts };
+  return texts;
+}
+
 export async function textGate(db: DB, userId: string): Promise<GateResult> {
   const admin = createAdminClient() ?? db;
-  const [usage, global] = await Promise.all([getUsage(db, userId, "user"), admin.rpc("texts_sent_since", { since: utcMonthStart() })]);
-  const decision = decideText(usage.tier, { textsMonth: usage.textsMonth, globalTextsMonth: global.error ? 0 : Number(global.data) || 0, globalBudgetTexts: smsMonthlyBudgetTexts() });
+  const [usage, global, budget] = await Promise.all([getUsage(db, userId, "user"), admin.rpc("texts_sent_since", { since: utcMonthStart() }), textBudget(admin)]);
+  const decision = decideText(usage.tier, { textsMonth: usage.textsMonth, globalTextsMonth: global.error ? 0 : Number(global.data) || 0, globalBudgetTexts: budget });
   return { ...decision, tier: usage.tier };
 }
 
