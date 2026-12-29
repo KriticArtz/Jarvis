@@ -100,6 +100,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const bankRows = banks.data ?? [];
   const live: Record<string, LiveState> = {
     google_calendar: google ? (google.status === "connected" ? "connected" : "needs_attention") : null,
+    apple_calendar: connections.some((c) => c.provider === "apple_calendar" && c.status === "connected") ? "connected" : null,
     plaid: bankRows.length ? (bankRows.every((b) => b.status === "connected") ? "connected" : "needs_attention") : null,
     apple_health: fitness[0].state === "connected" || fitness[0].state === "syncing" ? "connected" : fitness[0].state === "needs_attention" ? "needs_attention" : null,
     health_connect: fitness[1].state === "connected" || fitness[1].state === "syncing" ? "connected" : fitness[1].state === "needs_attention" ? "needs_attention" : null,

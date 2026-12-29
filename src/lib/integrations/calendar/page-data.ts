@@ -11,12 +11,17 @@ import { CALENDAR_SYNC_DAYS } from "./types";
 export type CalendarPageState = "not_connected" | "reauth_required" | "read_only" | "writable";
 
 export interface CalendarPageData {
+  /** Google Calendar's state (the only calendar Arovenna can write to). */
   state: CalendarPageState;
   lastSyncedAt: string | null;
+  /** Apple Calendar, synced read-only by the iPhone app; null when not connected. */
+  apple: { lastSyncedAt: string | null } | null;
   days: CalendarDay[];
 }
 
-const COLUMNS = "id, title, starts_at, ends_at, all_day, start_date, end_date, location, status, is_busy, color_id, recurring_event_id, is_organizer, attendee_count";
+const APPLE = "apple_calendar";
+
+const COLUMNS = "id, provider, title, starts_at, ends_at, all_day, start_date, end_date, location, status, is_busy, color_id, recurring_event_id, is_organizer, attendee_count";
 
 /**
  * Events for the Calendar page (`days` local days from `from`), read with the
@@ -33,12 +38,14 @@ export async function loadCalendarPage(
   userId: string,
   opts: { tz: string; today: string; from: string; days: number; isDemo: boolean },
 ): Promise<CalendarPageData> {
-  const { data: conn } = await db
+  const { data: conns } = await db
     .from("integration_connections")
-    .select("status, scopes, last_synced_at")
+    .select("provider, status, scopes, last_synced_at")
     .eq("user_id", userId)
-    .eq("provider", PROVIDER)
-    .maybeSingle();
+    .in("provider", [PROVIDER, APPLE]);
+  const conn = (conns ?? []).find((c) => c.provider === PROVIDER) ?? null;
+  const appleConn = (conns ?? []).find((c) => c.provider === APPLE && c.status === "connected") ?? null;
+  const apple = appleConn ? { lastSyncedAt: (appleConn.last_synced_at as string | null) ?? null } : null;
 
   const state: CalendarPageState = !conn
     ? "not_connected"
@@ -48,11 +55,11 @@ export async function loadCalendarPage(
         ? "writable"
         : "read_only";
 
-  if (!conn) return { state, lastSyncedAt: null, days: groupByLocalDay([], opts.tz, opts.from, opts.days) };
+  if (!conn && !apple) return { state, lastSyncedAt: null, apple, days: groupByLocalDay([], opts.tz, opts.from, opts.days) };
 
   const end = addDays(opts.from, opts.days);
   const outsideWindow = opts.from < opts.today || end > addDays(opts.today, CALENDAR_SYNC_DAYS);
-  if (outsideWindow && conn.status === "connected" && !opts.isDemo) {
+  if (outsideWindow && conn?.status === "connected" && !opts.isDemo) {
     const admin = createAdminClient();
     if (admin) {
       const res = await syncGoogleCalendar(admin, userId, {}, { from: opts.from, days: opts.days }).catch(() => null);
@@ -71,10 +78,13 @@ export async function loadCalendarPage(
     .limit(600);
 
   // A range sync may have just changed the connection (e.g. revoked access).
-  const { data: fresh } = await db.from("integration_connections").select("status, last_synced_at").eq("user_id", userId).eq("provider", PROVIDER).maybeSingle();
+  const { data: fresh } = conn
+    ? await db.from("integration_connections").select("status, last_synced_at").eq("user_id", userId).eq("provider", PROVIDER).maybeSingle()
+    : { data: null };
   return {
     state: fresh && fresh.status !== "connected" ? "reauth_required" : state,
-    lastSyncedAt: (fresh?.last_synced_at as string | null | undefined) ?? (conn.last_synced_at as string | null),
+    lastSyncedAt: (fresh?.last_synced_at as string | null | undefined) ?? ((conn?.last_synced_at as string | null | undefined) ?? null),
+    apple,
     days: groupByLocalDay((rows ?? []) as CalendarEventRow[], opts.tz, opts.from, opts.days),
   };
 }
