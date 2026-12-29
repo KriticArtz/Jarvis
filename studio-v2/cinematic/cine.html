@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body{background:#000}
+#scene{position:absolute;inset:0;overflow:hidden}
+#scene svg{position:absolute;inset:0;transform-origin:50% 50%}
+#grain{position:absolute;inset:-100px;background:url(grain.png) 0 0/540px 960px;opacity:.10;mix-blend-mode:overlay;z-index:40;pointer-events:none}
+#bars{position:absolute;inset:0;z-index:41;pointer-events:none;background:linear-gradient(#000 0 0) top/100% 90px no-repeat,linear-gradient(#000 0 0) bottom/100% 90px no-repeat}
+#small{position:absolute;left:0;right:0;top:1180px;text-align:center;z-index:30}
+#small span{background:#000;color:#fff;font-family:'Inter',X,sans-serif;font-size:50px;padding:6px 18px;font-weight:600;letter-spacing:.5px}
+#big{position:absolute;left:0;right:0;top:640px;text-align:center;z-index:31;color:#fff;font-size:250px;line-height:.92;letter-spacing:-6px;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+#big div{transform-origin:50% 60%}
+#flash{position:absolute;inset:0;background:#fff;z-index:45;opacity:0;pointer-events:none}
+#end{position:absolute;inset:0;background:#000;z-index:42;opacity:0;text-align:center;color:#f6efdd}
+#end img{width:240px;border-radius:54px;margin-top:560px}
+#end .n{font-size:110px;letter-spacing:6px;margin-top:40px;color:#e6c27a}
+#end .t{font-size:56px;margin:40px 90px 0;line-height:1.2}
+#end .c{position:absolute;bottom:220px;left:0;right:0;font-size:48px;color:#e6c27a}
+</style></head><body><div id="st">
+<div id="scene"><svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg></div>
+<div id="small"></div><div id="big"></div>
+<div id="end"><img src="logo.png"><div class="n">AROVENNA</div><div class="t">Your goal, as a mountain<br>you can actually climb.</div><div class="c">Early access · link in bio</div></div>
+<div id="flash"></div><div id="grain"></div><div id="bars"></div></div>
+<script src="common.js"></script><script>
+const R=(i)=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)};
+const ridge=(y,amp,seed,col,w=1080)=>{let d=`M-200,1920 L-200,${y}`;for(let x=-200;x<=w+200;x+=60){d+=` L${x},${y-amp*(.5+.5*Math.sin(x*.006+seed))*(.6+.4*R(x+seed))}`}return `<path d="${d} L${w+200},1920 Z" fill="${col}"/>`};
+const sky=(id,stops)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="sun${id}"><stop offset="0" stop-color="#fff8e0"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs><rect x="-300" y="-300" width="1680" height="2520" fill="url(#${id})"/>`;
+const sun=(id,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#sun${id})"/>`;
+const fog=(y,o)=>`<rect x="-300" y="${y}" width="1680" height="260" fill="#fff3d6" opacity="${o}" style="filter:blur(40px)"/>`;
+const hiker=(x,y,s,arms)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#120c08"><circle cx="0" cy="-150" r="22"/><path d="M-26,-125 L26,-125 L22,-40 L-22,-40Z"/><rect x="-30" y="-130" width="22" height="70" rx="8"/>${arms?'<path d="M-24,-120 L-110,-190 L-100,-200 L-14,-130Z"/><path d="M24,-120 L110,-190 L100,-200 L14,-130Z"/>':'<path d="M22,-120 L36,-60 L28,-58 L14,-110Z"/>'}<path d="M-18,-42 L-26,0 L-14,0 L-4,-42Z"/><path d="M4,-42 L14,0 L26,0 L18,-42Z"/></g>`;
+const SC={
+ ridge:(p)=>sky('a',[[0,'#3b2a4a'],[.45,'#e8875a'],[.7,'#ffd08a'],[1,'#ffe9c0']])+sun('a',600,880,520)+ridge(980,160,1,'#b4627a')+fog(900,.35)+ridge(1150,220,2.5,'#7a3e5a')+fog(1100,.3)+ridge(1350,260,4,'#3e2036')+ridge(1600,200,6,'#1c0f1a'),
+ rock:(p)=>sky('b',[[0,'#2a1a2e'],[.5,'#ff8a3d'],[.75,'#ffd27a'],[1,'#fff0c8']])+sun('b',540,980,640)+ridge(1160,140,3,'#8a4a3a')+fog(1080,.4)+ridge(1350,180,5,'#4a2420')+`<path d="M-100,1920 L-100,1440 Q300,1360 620,1430 Q760,1460 820,1500 L1180,1560 L1180,1920Z" fill="#140a08"/>`+hiker(560,1438,1.6,false),
+ snow:(p)=>sky('c',[[0,'#0e1f3a'],[.6,'#2f5f8f'],[1,'#a9c8e6']])+ridge(900,200,2,'#4a77a3')+ridge(1100,180,5,'#2c4f78')+[...Array(14)].map((_,i)=>`<polygon points="${-100+i*95+(i%2)*40},${1250-60*R(i)} ${-160+i*95},${1500} ${-40+i*95},${1500}" fill="#0f2238"/>`).join('')+`<path d="M-200,1920 L-200,1500 Q540,1420 1280,1500 L1280,1920Z" fill="#dfeaf6"/><path d="M440,1920 Q520,1600 540,1500 Q560,1600 660,1920Z" fill="#b9cde2"/>`+[...Array(40)].map((_,i)=>`<circle cx="${(R(i)*1080+p*200*(1+R(i+9)))%1080}" cy="${(R(i+3)*1920+p*900*(1+R(i)))%1920}" r="${2+4*R(i+5)}" fill="#fff" opacity=".8"/>`).join(''),
+ forest:(p)=>sky('d',[[0,'#3a3f48'],[1,'#7a828c']])+ridge(1000,180,2,'#5a626c')+fog(950,.25)+ridge(1250,200,4,'#3a4048')+ridge(1500,160,6,'#22262c')+[...Array(60)].map((_,i)=>{const x=(R(i)*1300-100+p*80)%1200;const y=(R(i+4)*1920+p*1600*(1+R(i)))%1920;return `<line x1="${x}" y1="${y}" x2="${x-20}" y2="${y+90}" stroke="#cfd6de" stroke-width="3" opacity=".5"/>`}).join(''),
+ mountain:(p)=>sky('e',[[0,'#3a2440'],[.4,'#f08a4a'],[.65,'#ffcf7a'],[1,'#fff0cc']])+sun('e',820,760,420)+`<polygon points="-60,1500 540,520 1140,1500" fill="#f2ede0"/><polygon points="540,520 470,680 520,650 560,700 610,665" fill="#fff"/><polygon points="540,520 1140,1500 560,1500" fill="#c98a6a" opacity=".55"/>`+fog(1250,.45)+ridge(1500,160,2,'#5a2a30')+ridge(1700,140,4,'#1c0d12'),
+ trail:(p)=>sky('f',[[0,'#ffb35a'],[.5,'#ffd690'],[1,'#ffefc8']])+sun('f',540,700+Math.sin(p*20)*20,520)+[...Array(12)].map((_,i)=>{const s=i%2?1:-1;const j=Math.floor(i/2);const x=540+s*(230+j*90)+s*p*120*(1+j*.4);const h=1.0+j*.25;return `<g transform="translate(${x},${1250-j*20}) scale(${h})" fill="#1a1208"><polygon points="0,-700 -120,-250 -60,-260 -150,0 150,0 60,-260 120,-250"/><rect x="-14" y="0" width="28" height="300"/></g>`}).join('')+`<path d="M-100,1920 L440,1250 L640,1250 L1180,1920Z" fill="#2a1a0c"/><path d="M400,1920 L525,1250 L555,1250 L680,1920Z" fill="#6a4a28"/>`,
+ summit:(p)=>sky('g',[[0,'#2a1a3a'],[.45,'#ff7a3a'],[.7,'#ffcf6a'],[1,'#fff6d6']])+sun('g',540,980,760+60*Math.sin(p*3))+ridge(1250,120,1,'#a0503a')+fog(1180,.5)+ridge(1420,140,3,'#5a2618')+`<path d="M200,1920 L420,1520 Q540,1470 660,1520 L880,1920Z" fill="#100806"/>`+hiker(540,1510,1.5,true)+`<g fill="#0c0705" opacity="${cl((p-.55)*3)}"><path d="M60,1920 L120,1500 Q140,1440 170,1500 L180,1400 Q200,1340 225,1400 L232,1380 Q250,1330 270,1390 L290,1440 Q310,1400 330,1450 L300,1920Z"/></g>`
+};
+const PLAN=[ // [startLine, scene, push from,to, big words]
+ [0,'ridge',1.0,1.12],[1,'black'],[1.55,'rock',1.06,1.0],[2,'snow',1.15,1.05],[3,'forest',1.1,1.0],[4,'black'],[5,'mountain',1.0,1.15],[6,'trail',1.0,1.2],[7,'summit',1.04,1.14]];
+const BIG={1:[['is the',0],['same',.25],['place',.45]],2:[['SAME',0],['goals.',.45]],3:[['SAME',0],['excuses.',.45]],4:[['SAME',0],['January.',.4]]};
+function cur(t){let pick=PLAN[0],st=0,en=L(1);for(let i=0;i<PLAN.length;i++){const ln=PLAN[i][0];const a=Number.isInteger(ln)?L(ln):L(Math.floor(ln))+(ln%1)*S[Math.floor(ln)].d;if(t>=a){pick=PLAN[i];st=a;const nx=PLAN[i+1];en=nx?(Number.isInteger(nx[0])?L(nx[0]):L(Math.floor(nx[0]))+(nx[0]%1)*S[Math.floor(nx[0])].d):L(8)}}return [pick,st,en]}
+window.render=t=>{
+ const [pl,st,en]=cur(t);const p=cl((t-st)/(en-st));
+ if(pl[1]==='black'){$('#sv').innerHTML='<rect width="1080" height="1920" fill="#000"/>';$('#sv').style.transform=''}
+ else{$('#sv').innerHTML=SC[pl[1]](p);const s=pl[2]+(pl[3]-pl[2])*p;$('#sv').style.transform=`scale(${s})`}
+ $('#sv').style.filter=(pl[1]==='snow'||pl[1]==='forest')?'brightness(.75)':'';
+ // big kinetic words
+ let bh='';const li=S.findIndex((s,i)=>t>=s.a&&(i==S.length-1||t<S[i+1].a));
+ if(BIG[li]){BIG[li].forEach(([w,f])=>{const at=L(li)+f*S[li].d;if(t>=at){const q=k(t,at,at+.14,E.back);bh+=`<div style="transform:scale(${1.4-.4*q});opacity:${cl(q*2)}">${w}</div>`}})}
+ $('#big').innerHTML=bh;$('#big').style.fontSize=(li===1?250:220)+'px';
+ // small boxed captions for non-big lines
+ let sh='';if(li>=0&&!BIG[li]&&li<8){const ws=LINES[li].w;const n=ws.length;const per=S[li].d/n;const idx=Math.min(n-1,Math.floor((t-L(li))/per));sh='<span>'+ws.slice(0,idx+1).join(' ')+'</span>'}
+ $('#small').innerHTML=sh;
+ // flash on cuts
+ let f=0;PLAN.forEach(x=>{const ln=x[0];const a=Number.isInteger(ln)?L(ln):L(Math.floor(ln))+(ln%1)*S[Math.floor(ln)].d;if(t>=a&&t<a+.08&&a>0.1)f=.55*(1-(t-a)/.08)});$('#flash').style.opacity=f;
+ $('#grain').style.backgroundPosition=`${Math.floor(R(Math.floor(t*30))*540)}px ${Math.floor(R(Math.floor(t*30)+7)*960)}px`;
+ const ep=k(t,L(8),L(8)+.6);$('#end').style.opacity=t>=L(8)?ep:0;
+};
+window.__ready=true;
+</script></body></html>
