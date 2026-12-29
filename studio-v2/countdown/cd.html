@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body{font-family:X,'Noto Color Emoji'}
+#hud{position:absolute;left:60px;right:60px;top:70px;z-index:30;display:flex;gap:18px;justify-content:center}
+#hud div{width:150px;height:110px;border-radius:24px;background:rgba(0,0,0,.45);border:5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.6);font-size:70px;text-align:center;line-height:100px;position:relative}
+#hud div.on{background:#ffcf4a;color:#111;border-color:#111;transform:scale(1.12)}
+#hud div.done{color:rgba(255,255,255,.35)}#hud div.done:after{content:'';position:absolute;left:18px;right:18px;top:50px;height:8px;background:#ff5a4a;transform:rotate(-12deg)}
+#bar{position:absolute;left:60px;right:60px;top:205px;height:14px;border-radius:7px;background:rgba(0,0,0,.4);z-index:30;overflow:hidden}#bar i{display:block;height:100%;background:#ffcf4a}
+#num{position:absolute;left:0;right:0;top:250px;text-align:center;z-index:29;font-size:300px;color:#ffcf4a;-webkit-text-stroke:10px #111;text-shadow:0 18px 0 #000;opacity:0}
+#top{position:absolute;left:40px;right:40px;top:290px;text-align:center;z-index:31;font-size:92px;line-height:1.05;color:#fff;text-shadow:0 8px 0 #000}#top em{font-style:normal;color:#ff5a4a}#top b{color:#ffcf4a}
+.stamp{position:absolute;font-size:120px;border:14px solid;border-radius:26px;padding:0 34px;z-index:28;opacity:0;background:rgba(0,0,0,.55)}
+#cap{top:1480px}
+.card{position:absolute;background:#fffaf0;color:#1a1a1a;border-radius:28px;padding:24px 36px;font-size:58px;box-shadow:0 12px 0 rgba(0,0,0,.45);z-index:22;opacity:0}
+#cmt{position:absolute;left:70px;right:70px;top:620px;background:#fff;border-radius:40px;padding:40px;z-index:24;opacity:0;color:#111}
+#cmt .u{display:flex;align-items:center;gap:22px;font-size:40px;color:#555}#cmt .u i{width:80px;height:80px;border-radius:50%;background:#1d4a36;display:inline-block}
+#cmt .t{font-size:80px;margin-top:20px}#cmt .t span{display:inline-block;background:#ffcf4a;border-radius:16px;padding:0 20px;min-width:90px;text-align:center}
+</style></head><body><div id="st">
+<svg id="sv" width="1080" height="1920" style="position:absolute;inset:0"><rect id="bgr" width="1080" height="1920" fill="#3a1010"/><g id="g"></g><g id="chars"></g><g id="fx"></g></svg>
+<div id="hud"><div>5</div><div>4</div><div>3</div><div>2</div><div>1</div></div><div id="bar"><i></i></div>
+<div id="num"></div><div id="top"></div>
+<div class="stamp" id="st1" style="left:250px;top:980px;color:#ff5a4a;border-color:#ff5a4a;transform:rotate(-10deg)">DOOMED</div>
+<div class="stamp" id="st2" style="left:170px;top:720px;color:#ff5a4a;border-color:#ff5a4a;transform:rotate(-8deg)">IMPOSSIBLE</div>
+<div class="card" id="c1" style="left:120px;top:1130px">🏋️ Gym 2 hrs <span style="color:#d93025">✗</span></div>
+<div class="card" id="c2" style="left:120px;top:1260px">🚶 Walk 10 min <span style="color:#1f9e66">✓</span></div>
+<div id="cmt"><div class="u"><i></i>you · just now</div><div class="t">I'm guilty of #<span id="gn">3</span></div><div style="font-size:40px;color:#888;margin-top:16px">♡ Reply</div></div>
+<div id="cap"></div>
+<div id="endc"><img class="l" src="logo.png"><div class="h">Your goal, as a <em>mountain</em><br>you can actually climb.</div><div id="phone"><div></div></div><div class="c">Early access · link in bio</div></div>
+<div class="vig"></div><div class="sl"></div></div>
+<script src="common.js"></script><script>
+$('#chars').innerHTML=charSVG('p',{hair:'short',hairC:'#2a1a14',skin:'#c98d6b',shirt:'#2a6fd6'});
+const li_=t=>{let j=0;S.forEach((s,i)=>{if(t>=s.a-0.02)j=i});return j};
+const SEC={0:['#3a1010',0],1:['#14204a',5],2:['#14204a',5],3:['#0f3d3a',4],4:['#000',3],5:['#3a1650',3],6:['#5a2a08',2],7:['#5a2a08',2],8:['#000',1],9:['#3a4048',1],10:['#3a4048',1],11:['#1d3a2a',0],12:['#1d3a2a',0],13:['#111',0],14:['#111',0]};
+const NUMSTART={1:5,3:4,5:3,6:2,9:1};
+const clock=(h,m,x,y,r)=>{const a1=(h%12+m/60)/12*2*Math.PI,a2=m/60*2*Math.PI;return `<g transform="translate(${x},${y})"><circle r="${r}" fill="#fffaf0" stroke="#111" stroke-width="12"/>${[...Array(12)].map((_,i)=>`<line x1="0" y1="${-r+20}" x2="0" y2="${-r+50}" stroke="#111" stroke-width="8" transform="rotate(${i*30})"/>`).join('')}<line x1="0" y1="0" x2="${Math.sin(a1)*r*.5}" y2="${-Math.cos(a1)*r*.5}" stroke="#111" stroke-width="16" stroke-linecap="round"/><line x1="0" y1="0" x2="${Math.sin(a2)*r*.8}" y2="${-Math.cos(a2)*r*.8}" stroke="#d94a3a" stroke-width="10" stroke-linecap="round"/><circle r="14" fill="#111"/></g>`};
+const meter=(x,y,w,p,lab,col)=>`<g transform="translate(${x},${y})"><text x="0" y="-20" font-family="X" font-size="50" fill="#fff">${lab}</text><rect width="${w}" height="70" rx="35" fill="#000" opacity=".5"/><rect width="${Math.max(70,w*p)}" height="70" rx="35" fill="${col}"/><text x="${w}" y="-20" text-anchor="end" font-family="X" font-size="50" fill="#fff">${Math.round(p*100)}%</text></g>`;
+const paper=(x,y,r,txt)=>`<g transform="translate(${x},${y}) rotate(${r})"><rect x="-80" y="-56" width="160" height="112" rx="12" fill="#fffaf0" stroke="#111" stroke-width="5"/><text x="0" y="12" text-anchor="middle" font-family="X" font-size="30" fill="#222">${txt}</text></g>`;
+const mtn=(fog,clr)=>`<polygon points="40,1380 540,560 1040,1380" fill="#f2ede0"/><polygon points="540,560 470,700 520,680 560,720 610,690" fill="#fff"/><polygon points="540,560 1040,1380 560,1380" fill="#000" opacity=".07"/>`+(clr?`<path d="M300,1370 L620,1240 L420,1110 L660,980 L480,850 L560,700" fill="none" stroke="#9a6a2e" stroke-width="12" stroke-dasharray="26 18"/>`:'')+[...Array(7)].map((_,i)=>`<ellipse cx="${(i*190+60)%1080}" cy="${700+i*95}" rx="380" ry="110" fill="#e8ecf0" opacity="${fog}"/>`).join('');
+window.render=t=>{caption(t);punch(t);const i=li_(t);const p=cl((t-L(i))/S[i].d);
+ $('#bgr').setAttribute('fill',SEC[i][0]);
+ // hud
+ const cur=SEC[i][1];document.querySelectorAll('#hud div').forEach((d,j)=>{const n=5-j;d.className=(n===cur&&i>0&&i<13)?'on':(cur&&n>cur||i>=11?'done':'')});
+ $('#bar i').style.width=(100*cl(t/S[13].a))+'%';
+ // big number slam
+ let nh='',no=0;if(NUMSTART[i]!==undefined){const q=k(t,L(i),L(i)+.2,E.back);no=t<L(i)+.9?1:0;nh='#'+NUMSTART[i];$('#num').style.transform=`scale(${2.2-1.2*q}) rotate(${-6+6*q}deg)`}
+ $('#num').textContent=nh;$('#num').style.opacity=no;
+ let top='',g='',fx='',pose_={x:540,y:1150,s:1.1,o:{}};
+ ['st1','st2','c1','c2','cmt'].forEach(id=>$('#'+id).style.opacity=0);
+ const show=(id,at,base='')=>{const q=k(t,at,at+.18,E.back);$('#'+id).style.opacity=t>=at?1:0;$('#'+id).style.transform=base+` scale(${t>=at?(id.startsWith('st')?2-q:q):0})`};
+ if(i===0){top='Your 2027 goal is <em>doomed</em><br>if you do <b>any</b> of these';g=paper(540,860,-6,'2027 GOAL');pose_.o={m:'open',l:150,r:-150};if(p>.6)pose_.o={m:'sad'};show('st1',L(0)+S[0].d*.62,'rotate(-10deg)')}
+ if(i===1){const m=Math.min(60,Math.floor(p*80));g=clock(m>=60?12:11,m%60,540,820,260);if(m>=60){fx=confetti(540,700,(p-.75)*2,50)};pose_={x:540,y:1240,s:.8,o:{m:'open',l:150,r:-150}}}
+ if(i===2){g=`<g transform="translate(540,760)"><rect x="-170" y="-170" width="340" height="340" rx="30" fill="#fffaf0"/><rect x="-170" y="-170" width="340" height="90" rx="30" fill="#d94a3a"/><text y="-108" text-anchor="middle" font-family="X" font-size="56" fill="#fff">JAN</text><text y="120" text-anchor="middle" font-family="X" font-size="200" fill="#111">8</text></g>`+meter(140,1090,800,1-k(t,L(2)+.3,Le(2)-.2,E.lin),'HYPE','#ff5a4a');pose_={x:540,y:1250,s:.6,o:{m:'sad'}}}
+ if(i===3){g=[0,1,2].map(j=>`<rect x="0" y="${900+j*130}" width="1080" height="120" fill="${j%2?'#c4553a':'#b84a32'}"/>`).join('')+[...Array(12)].map((_,j)=>`<rect x="${((j*120-t*600)%1440+1440)%1440-180}" y="1025" width="60" height="10" fill="#fff"/>`).join('')+`<g transform="translate(860,880)"><line y2="-300" stroke="#111" stroke-width="10"/><polygon points="0,-300 140,-260 0,-220" fill="#fff" stroke="#111" stroke-width="4"/><text x="40" y="-320" font-family="X" font-size="90" fill="#ffcf4a">?</text></g><text x="540" y="720" text-anchor="middle" font-family="X" font-size="80" fill="#fff">"GET HEALTHY"</text><text x="540" y="800" text-anchor="middle" font-family="X" font-size="44" fill="#ffcf4a">FINISH LINE: NOWHERE</text>`;const s=Math.sin(t*20);pose_={x:360,y:960-Math.abs(s)*14,s:.75,o:{m:'open',l:40*s,r:-40*s}}}
+ if(i===4){top='<b>#3</b> is the one<br>almost <em>everyone</em> does 👀';g=`<text x="540" y="1150" text-anchor="middle" font-family="X" font-size="520" fill="#ffcf4a" opacity=".9" style="filter:blur(${18-10*p}px)">#3</text>`;pose_={x:-500,y:0,s:1,o:{}}}
+ if(i===5){const n=12;for(let j=0;j<n;j++){const a=t*3+j/n*Math.PI*2;const drop=p>.55&&j%2==0?k(t,L(5)+S[5].d*.55+j*.03,L(5)+S[5].d*.8+j*.03,E.in):0;g+=paper(540+Math.cos(a)*340,820+Math.sin(a)*200+drop*900,a*40,['Gym','Save','Read','Code','Diet','Run','Sleep','Spanish','Piano','Meditate','Write','Travel'][j])}
+   g+=meter(140,1330,800,Math.max(0,.6-p),'FOCUS','#ffcf4a');pose_={x:540,y:1080,s:.75,o:{m:p>.55?'sad':'open',l:150,r:-150}}}
+ if(i===6||i===7){const lvl=i===6?1:Math.max(.23,1-k(t,L(7),L(7)+S[7].d*.4,E.lin));const col=lvl>.5?'#30d158':'#ff453a';
+   g=`<g transform="translate(540,780)"><rect x="-300" y="-150" width="600" height="300" rx="40" fill="none" stroke="#fff" stroke-width="18"/><rect x="300" y="-60" width="40" height="120" rx="12" fill="#fff"/><rect x="-276" y="-126" width="${552*lvl}" height="252" rx="24" fill="${col}"/><text y="40" text-anchor="middle" font-family="X" font-size="130" fill="#111">${Math.round(lvl*100)}%</text></g><text x="540" y="1040" text-anchor="middle" font-family="X" font-size="54" fill="#fff">${i===6?'REQUIRED: 100% EVERY DAY':'YOU ON A REAL TUESDAY'}</text>`;
+   if(i===7){show('c1',L(7)+S[7].d*.25);show('c2',L(7)+S[7].d*.62)};pose_={x:-500,y:0,s:1,o:{}}}
+ if(i===8){top='<b>#1</b> is the real reason.<br>And it\'s <em style="text-decoration:line-through">discipline</em> not';top='<b>#1</b> is the real reason.<br>It\'s not <em style="text-decoration:'+(p>.6?'line-through':'none')+'">discipline</em>.';
+   g=`<g transform="translate(540,1050)"><path d="M-120,-60 L-120,-170 A120,120 0 0 1 120,-170 L120,-60" fill="none" stroke="#c9a24a" stroke-width="40"/><rect x="-190" y="-70" width="380" height="300" rx="40" fill="#ffcf4a"/><text y="140" text-anchor="middle" font-family="X" font-size="180" fill="#111">#1</text></g>`;pose_={x:-500,y:0,s:1,o:{}}}
+ if(i===9||i===10){g=mtn(.85,false);pose_={x:300,y:1260,s:.6,o:{m:'flat'}};fx=`<text x="420" y="1080" font-family="X" font-size="120" fill="#fff" stroke="#111" stroke-width="5">?</text>`;if(i===10)show('st2',L(10)+S[10].d*.6,'rotate(-8deg)')}
+ if(i===11||i===12){const fo=.85*(1-k(t,L(11),L(11)+1));g=mtn(fo,true);
+   const fl=[[620,1240],[660,980],[560,700]];if(i===12||p>.6)g+=fl.map(([x,y],j)=>{const q=k(t,L(12)+j*.25,L(12)+j*.25+.2,E.back);return `<g transform="translate(${x},${y}) scale(${i===12?q:0})"><line y2="-100" stroke="#111" stroke-width="8"/><polygon points="0,-100 70,-80 0,-60" fill="${['#d94a3a','#ffb12e','#1f9e66'][j]}"/></g>`}).join('');
+   pose_={x:340+(i===12?k(t,L(12)+.8,Le(12))*120:0),y:1290-(i===12?k(t,L(12)+.8,Le(12))*60:0),s:.45,o:{m:'open',l:i===12?25*Math.sin(t*14):10,r:i===12?-25*Math.sin(t*14):-10}};
+   if(i===12&&p>.85)fx=`<g transform="translate(540,620)"><circle r="90" fill="#1f9e66"/><path d="M-40,0 L-10,32 L45,-30" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/></g>`}
+ if(i===13){show('cmt',L(13));$('#gn').textContent=[5,4,3,2,1][Math.floor(t*4)%5];pose_={x:540,y:1200,s:.7,o:{m:'open',l:150,r:-150}}}
+ $('#top').innerHTML=top;$('#top').style.transform=top?`scale(${.4+.6*k(t,L(i),L(i)+.18,E.back)})`:'';
+ $('#g').innerHTML=g;$('#fx').innerHTML=fx;pose('p',pose_.x,pose_.y,pose_.s,pose_.o);
+ $('#hud').style.opacity=$('#bar').style.opacity=i>=14?0:1;
+ endcard(t,14);
+};
+window.__ready=true;
+</script></body></html>
