@@ -35,7 +35,7 @@ function ProPolicy() {
         tracking, manual money tracking, the advisor ({PLAN_LIMITS.free.advisorPerDay} messages a day) and{" "}
         {PLAN_LIMITS.free.checkInsPerDay} check-ins a day from the advisor by push notification and email. {brand.name} Pro adds what{" "}
         {brand.name} does for you: the advisor up to {PLAN_LIMITS.pro.advisorPerDay} messages a day, AI daily plans, insights and weekly
-        reviews, up to {PLAN_LIMITS.pro.checkInsPerDay} check-ins a day, text check-ins (up to {PLAN_LIMITS.pro.textsPerMonth} texts a month), and linking up to{" "}
+        reviews, up to {PLAN_LIMITS.pro.checkInsPerDay} check-ins a day, texting with the advisor (up to {PLAN_LIMITS.pro.textsPerMonth} texts a month, counted both ways), and linking up to{" "}
         {PLAN_LIMITS.pro.banks} banks.
       </p>
 

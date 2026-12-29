@@ -31,7 +31,12 @@ export interface PlanLimits {
   aiPlanning: boolean;
   /** AI drafts in The Ascent (first plan), ever. Pro uses the hourly cap only. */
   onboardingAIDrafts: number;
-  /** Texts Arovenna sends (check-ins, reminders, replies) per calendar month. */
+  /**
+   * Texts per calendar month, counted both ways (Twilio charges for each):
+   * check-ins, reminders, the advisor's replies and the person's own texts.
+   * 600 is about 10 back-and-forths a day (Derick, 2026-12-28: daily users
+   * may have several text conversations a day).
+   */
   textsPerMonth: number;
   /** Email check-ins and advisor email replies (replies count as advisor messages). */
   emailCheckIns: boolean;
@@ -69,7 +74,7 @@ export const PLAN_LIMITS: Record<Tier, PlanLimits> = {
     advisorPerMonth: 1500,
     aiPlanning: true,
     onboardingAIDrafts: Number.POSITIVE_INFINITY,
-    textsPerMonth: 60,
+    textsPerMonth: 600,
     emailCheckIns: true,
     checkInsPerDay: 6,
     banks: 3,
@@ -104,7 +109,8 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Everything in Free",
     "The advisor, up to 50 messages a day",
     "AI daily plans, insights and weekly reviews",
-    "Up to 6 check-ins a day, plus text check-ins",
+    "Text the advisor: check-ins and conversations, 600 texts a month",
+    "Up to 6 check-ins a day",
     "Link up to 3 banks",
   ],
 };

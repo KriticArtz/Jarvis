@@ -29,7 +29,7 @@ export function UsageMeter({ tier, usage }: { tier: Tier; usage: UsageView }) {
     <ul className="divide-y divide-hairline">
       <Row label="Advisor messages today" used={usage.advisorToday} limit={L.advisorPerDay} unit="today" note="Refreshes at midnight." />
       <Row label="Advisor messages this month" used={usage.advisorMonth} limit={L.advisorPerMonth} unit="this month" />
-      <Row label="Texts this month" used={usage.textsMonth} limit={L.textsPerMonth} unit="texts" note={L.textsPerMonth > 0 ? "Check-ins, reminders and replies Arovenna sends." : undefined} />
+      <Row label="Texts this month" used={usage.textsMonth} limit={L.textsPerMonth} unit="texts" note={L.textsPerMonth > 0 ? "Counted both ways: texts Arovenna sends and texts you send." : undefined} />
       <Row label="Linked banks" used={usage.banks} limit={L.banks} unit="banks" note="Manual accounts and spending are always free." />
     </ul>
   );

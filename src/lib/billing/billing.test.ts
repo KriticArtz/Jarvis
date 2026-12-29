@@ -17,7 +17,7 @@ describe("plans", () => {
     expect(PLAN_LIMITS.free.advisorPerDay).toBe(3);
     expect(PLAN_LIMITS.pro.advisorPerDay).toBe(50);
     expect(PLAN_LIMITS.pro.advisorPerMonth).toBe(1500);
-    expect(PLAN_LIMITS.pro.textsPerMonth).toBe(60);
+    expect(PLAN_LIMITS.pro.textsPerMonth).toBe(600);
     expect(PLAN_LIMITS.pro.banks).toBe(3);
     expect(PLAN_LIMITS.free.textsPerMonth).toBe(0);
     expect(PLAN_LIMITS.free.banks).toBe(0);
@@ -79,10 +79,10 @@ describe("AI limits", () => {
 
 describe("texts, email and banks", () => {
   const t = { textsMonth: 0, globalTextsMonth: 0, globalBudgetTexts: 3000 };
-  it("texts are Pro, 60 a month, under a global cap", () => {
+  it("texts are Pro, 600 a month both ways, under a global cap", () => {
     expect(decideText("free", t)).toMatchObject({ ok: false, reason: "upgrade" });
-    expect(decideText("pro", { ...t, textsMonth: 59 }).ok).toBe(true);
-    expect(decideText("pro", { ...t, textsMonth: 60 })).toMatchObject({ ok: false, reason: "monthly_limit" });
+    expect(decideText("pro", { ...t, textsMonth: 599 }).ok).toBe(true);
+    expect(decideText("pro", { ...t, textsMonth: 600 })).toMatchObject({ ok: false, reason: "monthly_limit" });
     expect(decideText("pro", { ...t, globalTextsMonth: 3000 })).toMatchObject({ ok: false, reason: "budget" });
   });
   it("email works on every plan; the advisor's own check-ins are capped per day", () => {

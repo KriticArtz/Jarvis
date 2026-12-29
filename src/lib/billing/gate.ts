@@ -72,7 +72,11 @@ export async function getUsage(db: DB, userId: string, kind?: SessionKind, tierK
   const [advisorToday, advisorMonth, textsMonth, banks, onboardingDrafts, cost] = await Promise.all([
     count(messages().gte("created_at", clock.dayStart)),
     count(messages().gte("created_at", clock.monthStart)),
-    count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ["queued", "sent"]).gte("created_at", clock.monthStart)),
+    // Both ways: texts sent to the person and texts they sent (Twilio bills each).
+    Promise.all([
+      count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("channel", "sms").in("status", ["queued", "sent"]).gte("created_at", clock.monthStart)),
+      count(admin.from("inbound_messages").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", clock.monthStart)),
+    ]).then(([out, inb]) => out + inb),
     count(admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("provider", "plaid")),
     count(admin.from("ai_usage_events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("feature", "onboarding")),
     admin.rpc("ai_cost_since", { since: clock.monthStart, uid: userId }),

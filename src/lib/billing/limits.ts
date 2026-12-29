@@ -77,7 +77,7 @@ export function decideText(tier: Tier, n: TextUsageNumbers): Decision {
   const L = PLAN_LIMITS[tier];
   if (L.textsPerMonth <= 0) return { ok: false, reason: "upgrade", message: "Text check-ins are part of Pro." };
   if (n.globalTextsMonth >= n.globalBudgetTexts) return { ok: false, reason: "budget", message: "Texts are paused for the rest of the month." };
-  if (n.textsMonth >= L.textsPerMonth) return { ok: false, reason: "monthly_limit", message: `You've reached this month's ${L.textsPerMonth} texts. They reset on the 1st.` };
+  if (n.textsMonth >= L.textsPerMonth) return { ok: false, reason: "monthly_limit", message: `You've used this month's ${L.textsPerMonth} texts. Keep talking in the app; texts reset on the 1st.` };
   return { ok: true };
 }
 
