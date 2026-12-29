@@ -72,7 +72,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     supabase.from("calendar_events").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("status", "cancelled").gte("ends_at", new Date().toISOString()),
     searchParams,
     supabase.from("email_outbound").select("id, kind, subject, status, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(5),
-    supabase.from("financial_connections").select("status").eq("user_id", userId),
+    supabase.from("financial_connections").select("status").eq("user_id", userId).eq("provider", "plaid"),
   ]);
   const syncedLabel = (iso: string | null) =>
     iso ? new Date(iso).toLocaleString("en-US", { timeZone: profile.timezone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;

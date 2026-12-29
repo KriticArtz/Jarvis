@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth";
 import { getAssistantActivity, getCheckIns, getCommitments, getGoals, getLatestPlan, getNotificationPreferences, getProgressSince, getTasksBetween, getTasksForDate } from "@/lib/data/queries";
 import { canReceiveSms } from "@/lib/notifications/scheduler";
-import { plaidConfig, requirePhoneVerification } from "@/lib/env";
+import { requirePhoneVerification } from "@/lib/env";
 import { isAIConfigured } from "@/lib/ai/client";
 import { summarizeGoalProgress } from "@/lib/progress";
 import { resolvePersonalization } from "@/lib/personalization";
@@ -179,7 +179,7 @@ export default async function HomePage() {
       calendarConnected: connected("google_calendar") || connected("apple_calendar"),
     }),
     healthArea({ today, days: healthDays, syncedFrom: fitness?.sources ?? [], workoutDates: fitness?.workouts.map((w) => w.date) ?? [] }),
-    financesArea(money, { banksAvailable: Boolean(plaidConfig()) && !isDemo }),
+    financesArea(money),
     progressArea({ climb, goals: [...summaries.values()], weekDone: week.done, weekPlanned: week.planned }),
   ];
 
@@ -226,14 +226,15 @@ export default async function HomePage() {
       fromCatalog("oura"),
     ],
     finances: [
-      { name: "Savings goals", status: "ready", href: "/money" },
-      { name: "Monthly budget", status: "ready", href: "/money" },
+      { name: "Accounts and balances", status: "ready", href: "/money#accounts-title" },
+      { name: "Log spending and income", status: "ready", href: "/money" },
+      { name: "Import a bank CSV", status: "ready", href: "/money" },
+      { name: "Monthly budget", status: "ready", href: "/money#budget-title" },
+      { name: "Savings goals", status: "ready", href: "/money#goals-title" },
       { name: "Savings what-if", status: "ready", href: "/money#whatif-title" },
-      { name: "Bank accounts (Plaid)", status: bankState, href: isDemo ? undefined : "/money" },
-      { name: "Income and spending", status: bankState },
-      { name: "Bills and upcoming expenses", status: bankState },
-      { name: "Monthly comparisons", status: bankState },
-      { name: "Net worth and investments", status: "coming_soon" },
+      { name: "Bills and recurring payments", status: "ready", href: "/money/recurring" },
+      { name: "Net worth", status: "ready", href: "/money" },
+      { name: "Link your bank (Pro)", status: bankState, href: isDemo ? undefined : "/money#accounts-title" },
     ],
     progress: [
       { name: "Goals and milestones", status: "ready", href: "/goals" },

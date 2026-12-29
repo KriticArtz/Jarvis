@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Hourglass, ShieldCheck } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth";
 import { integrationsEncryptionKey, plaidConfig } from "@/lib/env";
-import { computeMoney, loadMoneyBase, sinceFor } from "@/lib/money/data";
+import { computeMoney, loadMoneyBase, moneySources, sinceFor } from "@/lib/money/data";
 import { money, monthYear, percent } from "@/lib/money/format";
 import { isPeriod, recurringTotals } from "@/lib/money/summary";
 import { localDate } from "@/lib/time";
@@ -16,6 +16,7 @@ import { RecurringList, RecurringTotals } from "@/components/money/recurring";
 import { TransactionList } from "@/components/money/transactions";
 import { AccountsSection } from "@/components/money/accounts";
 import { ConnectBankButton } from "@/components/money/connect-bank";
+import { ManualActions } from "@/components/money/manual";
 import { SimulatedSpending } from "@/components/demo/simulated-spending";
 import { SavingsWhatIf, type WhatIfSuggestion } from "@/components/money/what-if";
 
@@ -24,7 +25,8 @@ export const metadata: Metadata = { title: "Finances" };
 /**
  * Money: the financial command center. Where you are (overview, this month),
  * where it's going (cash flow, budget, debt) and where you're headed
- * (goals and their projections) — from connected accounts, read-only.
+ * (goals and their projections) — from accounts kept by hand (logged
+ * entries, imported bank CSVs) and linked banks (read-only, Pro).
  */
 export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
   const { supabase, userId, profile, isDemo } = await requireOnboardedUser();
@@ -34,8 +36,9 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
   const base = await loadMoneyBase(supabase, userId, { since: sinceFor(period, today) });
   const m = computeMoney(base, today, period);
   const configured = Boolean(plaidConfig() && integrationsEncryptionKey()) && !isDemo;
-  const connected = base.connections.length > 0;
-  const importing = base.connections.some((c) => c.status === "connected" && c.history !== "complete");
+  const { banks, manual, tracking: connected } = moneySources(base);
+  const manualAccounts = manual ? base.accounts.filter((a) => a.connectionId === manual.id) : [];
+  const importing = banks.some((c) => c.status === "connected" && c.history !== "complete");
   const ov = m.overview;
   // The what-if: open savings goals, and suggestions drawn from the person's own budget.
   const saveGoals = base.goals
@@ -57,7 +60,11 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
 
   return (
     <>
-      <PageHeader title="Finances" subtitle="Your financial life, understood in one place. Read-only, from accounts you connect." />
+      <PageHeader
+        title="Finances"
+        subtitle="Your financial life, understood in one place."
+        action={connected ? <ManualActions accounts={manualAccounts} today={today} /> : undefined}
+      />
       <MoneyNav />
 
       <div className="flex flex-col gap-14">
@@ -65,7 +72,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
           <section aria-labelledby="overview-title" className="grid animate-fade-in gap-10 md:grid-cols-[1.25fr_1fr]">
             <div>
               <p id="overview-title" className="type-eyebrow">
-                {ov.netWorth !== null ? "Net worth" : "Across connected accounts"}
+                {ov.netWorth !== null ? "Net worth" : "Across your accounts"}
               </p>
               <p className="type-display type-num mt-2 text-[56px] leading-[0.95] sm:text-[72px]">{money(ov.netWorth ?? ov.totalAssets)}</p>
               <ul className="type-num mt-5 flex flex-col gap-1 text-[16px]">
@@ -90,7 +97,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
                   </li>
                 ) : null}
               </ul>
-              {ov.netWorth === null ? <p className="mt-3 max-w-[40ch] text-[13px] text-muted">Connect your credit cards and loans too, and this becomes your net worth.</p> : null}
+              {ov.netWorth === null ? <p className="mt-3 max-w-[40ch] text-[13px] text-muted">Add your credit cards and loans too, and this becomes your net worth.</p> : null}
             </div>
             <div className="border-hairline md:border-l md:pl-10">
               <p className="type-eyebrow">This month</p>
@@ -116,16 +123,20 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
               See your whole financial picture.
             </h2>
             <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-muted">
-              Connect your bank, cards and investments to see net worth, cash flow, recurring payments and how long your goals will take — and so your assistant can plan with your real numbers.
+              Add your accounts, log what you spend, or import a CSV from your bank. Your budget, goals and advisor work from your real numbers.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <ConnectBankButton configured={configured} />
-              {isDemo ? <span className="text-[14px] text-muted">Bank connections are available in your own account.</span> : null}
+            <div className="mt-6">
+              <ManualActions accounts={manualAccounts} today={today} layout="hero" />
             </div>
-            <p className="mt-6 flex max-w-[60ch] items-start gap-2 text-[13px] leading-relaxed text-muted">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-              Connections go through Plaid. We never see your bank password, and access is read-only: nothing here can move money, pay bills or cancel anything. You can still set a budget and goals without connecting.
-            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
+              <p className="flex max-w-[52ch] items-start gap-2 text-[13px] leading-relaxed text-muted">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {isDemo
+                  ? "Bank linking is available in your own account."
+                  : "Or link your bank and it updates on its own. Read-only, through Plaid: we never see your password and nothing here can move money."}
+              </p>
+              {isDemo ? null : <ConnectBankButton configured={configured} variant="secondary" pro />}
+            </div>
           </section>
         )}
 
@@ -193,7 +204,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
                   All transactions <ArrowUpRight className="size-4" aria-hidden />
                 </Link>
               </div>
-              <TransactionList txns={base.txns.slice(0, 8)} accounts={base.accounts} today={today} />
+              <TransactionList txns={base.txns.slice(0, 8)} accounts={base.accounts} today={today} manualAccounts={manualAccounts} />
             </section>
           </>
         ) : null}

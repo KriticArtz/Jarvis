@@ -65,7 +65,7 @@ export function BudgetSection({ status, budgets, connected }: { status: BudgetSt
               <span className="type-num font-semibold text-foreground">{money(t.budget)}</span> a month.{" "}
             </>
           ) : null}
-          Once an account is connected, you’ll see what’s spent, what’s left and whether you’re on pace.
+          Log spending or import your bank’s CSV, and you’ll see what’s spent, what’s left and whether you’re on pace.
         </p>
       ) : t ? (
         <>
@@ -188,7 +188,7 @@ export function DebtSection({
         }
       />
       <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-        <Figure label="Total debt" value={debtAccounts.length ? money(totalDebt) : "—"} hint={debtAccounts.length ? `${debtAccounts.length} account${debtAccounts.length === 1 ? "" : "s"}` : "No credit cards or loans connected"} />
+        <Figure label="Total debt" value={debtAccounts.length ? money(totalDebt) : "—"} hint={debtAccounts.length ? `${debtAccounts.length} account${debtAccounts.length === 1 ? "" : "s"}` : "No credit cards or loans added"} />
         <Figure label="Monthly debt payments" value={money(dti.monthlyDebt)} hint={dti.items.length ? "Recurring loan payments" + (income.otherMonthlyDebt ? " + what you added" : "") : "None detected yet"} />
         {dti.status === "ok" ? (
           <Figure label="Debt-to-income" value={percent(dti.ratio)} hint={`Of ${money(dti.grossMonthlyIncome)} gross monthly income you entered`} />
@@ -286,9 +286,9 @@ function IncomeSheet({ open, onClose, income, transactionIncome }: { open: boole
           <Input id="gross-income" inputMode="decimal" placeholder="3000" value={gross} onChange={(e) => setGross(e.target.value)} />
         </Field>
         {transactionIncome > 0 ? (
-          <p className="-mt-2 text-[13px] text-muted">For reference: {money(transactionIncome)} arrived as income in your connected accounts this month (after taxes, so usually lower).</p>
+          <p className="-mt-2 text-[13px] text-muted">For reference: {money(transactionIncome)} arrived as income in your accounts this month (after taxes, so usually lower).</p>
         ) : null}
-        <Field label="Other monthly debt payments" htmlFor="other-debt" hint="Card minimums, or loans we can't see in your connected accounts (e.g. a car loan paid elsewhere). Optional.">
+        <Field label="Other monthly debt payments" htmlFor="other-debt" hint="Card minimums, or loans you haven't added here (e.g. a car loan paid elsewhere). Optional.">
           <Input id="other-debt" inputMode="decimal" placeholder="0" value={other} onChange={(e) => setOther(e.target.value)} />
         </Field>
         {error ? <FormMessage>{error}</FormMessage> : null}

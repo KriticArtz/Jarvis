@@ -113,14 +113,14 @@ export function healthArea({ today, days, syncedFrom, workoutDates = [] }: Healt
 
 const usd = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
 
-export function financesArea(m: MoneyContext | null, opts: { banksAvailable: boolean }): AreaSummary {
-  const connect = opts.banksAvailable ? { label: "Connect an account", href: "/money" } : { label: "Set a savings goal", href: "/money" };
+export function financesArea(m: MoneyContext | null): AreaSummary {
+  const connect = { label: "Add an account", href: "/money" };
   if (!m) {
     return {
       key: "finances",
       title: "Finances",
       href: "/money",
-      headline: opts.banksAvailable ? "No accounts connected." : "Nothing set up yet.",
+      headline: "Nothing set up yet.",
       stats: [],
       source: null,
       empty: true,
@@ -130,7 +130,7 @@ export function financesArea(m: MoneyContext | null, opts: { banksAvailable: boo
   const stats: AreaStat[] = [];
   const goal = m.goals[0];
   let headline: string;
-  if (m.connectedInstitutions > 0) {
+  if (m.tracking) {
     stats.push({ label: "Spent this month", value: usd(m.thisMonth.spending) });
     if (m.budget) stats.push({ label: "Budget left", value: usd(m.budget.remaining) });
     headline = m.budget
@@ -139,7 +139,7 @@ export function financesArea(m: MoneyContext | null, opts: { banksAvailable: boo
         : `${usd(-m.budget.remaining)} over this month's budget.`
       : `${usd(m.thisMonth.spending)} spent so far this month.`;
   } else {
-    headline = goal ? `${goal.name}: ${usd(goal.current)} of ${usd(goal.target)}.` : "Your plan is set. Connect an account to see spending.";
+    headline = goal ? `${goal.name}: ${usd(goal.current)} of ${usd(goal.target)}.` : "Your plan is set. Log spending to see where it goes.";
   }
   if (goal) stats.push({ label: goal.name, value: `${Math.round((goal.current / Math.max(1, goal.target)) * 100)}%` });
   return {
@@ -148,9 +148,12 @@ export function financesArea(m: MoneyContext | null, opts: { banksAvailable: boo
     href: "/money",
     headline,
     stats: stats.slice(0, 3),
-    source: m.connectedInstitutions > 0 ? `From ${m.connectedInstitutions} connected ${m.connectedInstitutions === 1 ? "institution" : "institutions"}` : "From what you entered",
+    source:
+      m.connectedInstitutions > 0
+        ? `From ${m.connectedInstitutions} linked ${m.connectedInstitutions === 1 ? "bank" : "banks"}${m.keptByHand ? " and what you entered" : ""}`
+        : "From what you entered",
     empty: false,
-    cta: m.connectedInstitutions > 0 || !opts.banksAvailable ? null : connect,
+    cta: m.tracking ? null : { label: "Log spending", href: "/money" },
   };
 }
 

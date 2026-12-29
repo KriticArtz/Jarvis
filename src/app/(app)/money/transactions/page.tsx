@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/ui/card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { MoneyNav } from "@/components/money/money-nav";
+import { ManualActions } from "@/components/money/manual";
+import { entrySource } from "@/lib/money/data";
 import { TransactionList, type TxnDetail } from "@/components/money/transactions";
 import type { AccountType, MoneyAccount } from "@/lib/money/summary";
 
@@ -30,7 +32,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
 
   let query = supabase
     .from("financial_transactions")
-    .select("id, date, authorized_date, name, amount, category, merchant_key, merchant_name, pending, account_id, merchant_website")
+    .select("id, date, authorized_date, name, amount, category, merchant_key, merchant_name, pending, account_id, merchant_website, entry_source")
     .eq("user_id", userId)
     .order("date", { ascending: false })
     .order("created_at", { ascending: false })
@@ -45,9 +47,10 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
 
-  const [{ data }, { data: accountRows }] = await Promise.all([
+  const [{ data }, { data: accountRows }, { data: manualConn }] = await Promise.all([
     query,
     supabase.from("financial_accounts").select("id, connection_id, name, type, subtype, mask, current_balance, available_balance, credit_limit").eq("user_id", userId).order("name"),
+    supabase.from("financial_connections").select("id").eq("user_id", userId).eq("provider", "manual").maybeSingle(),
   ]);
   const txns: TxnDetail[] = (data ?? []).map((t) => ({
     id: String(t.id),
@@ -61,6 +64,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
     pending: Boolean(t.pending),
     accountId: String(t.account_id),
     merchantWebsite: (t.merchant_website as string | null) ?? null,
+    source: entrySource(t.entry_source),
   }));
   const accounts: MoneyAccount[] = (accountRows ?? []).map((a) => ({
     id: String(a.id),
@@ -73,12 +77,13 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
     availableBalance: a.available_balance === null ? null : Number(a.available_balance),
     creditLimit: a.credit_limit === null ? null : Number(a.credit_limit),
   }));
+  const manualAccounts = manualConn ? accounts.filter((a) => a.connectionId === String(manualConn.id)) : [];
   const filtered = Boolean(q || category || account || type || from || to);
   const categories = [...BUDGET_CATEGORIES, "income", "transfer", "credit_card_payment"] as CategoryKey[];
 
   return (
     <>
-      <PageHeader title="Transactions" subtitle="Everything that moved through your connected accounts." />
+      <PageHeader title="Transactions" subtitle="Everything you logged, imported or synced from a bank." action={<ManualActions accounts={manualAccounts} today={today} />} />
       <MoneyNav />
       <form method="get" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3" role="search" aria-label="Filter transactions">
         <label className="col-span-2 sm:col-span-3">
@@ -138,7 +143,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/mon
       <p className="mb-4 text-[13px] text-muted" aria-live="polite">
         {txns.length === LIMIT ? `Showing the latest ${LIMIT} — narrow it down with the filters.` : `${txns.length} transaction${txns.length === 1 ? "" : "s"}${filtered ? " match" : ""}.`}
       </p>
-      <TransactionList txns={txns} accounts={accounts} today={today} />
+      <TransactionList txns={txns} accounts={accounts} today={today} manualAccounts={manualAccounts} />
     </>
   );
 }

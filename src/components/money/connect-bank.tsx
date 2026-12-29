@@ -43,11 +43,21 @@ function loadPlaid(): Promise<void> {
   return loading;
 }
 
+/** Bank linking is a Pro feature (plan checks live with Free and Pro plans). */
+export function ProBadge({ className }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center rounded-full border border-gold/50 bg-gold-soft px-2 py-px text-[11px] font-semibold uppercase tracking-[0.08em] text-gold-ink ${className ?? ""}`}>
+      Pro
+    </span>
+  );
+}
+
 export function ConnectBankButton({
   reconnectId,
   configured,
   variant = "primary",
   label,
+  pro = false,
 }: {
   /** Reconnect (Plaid update mode) an existing connection. */
   reconnectId?: string;
@@ -55,6 +65,8 @@ export function ConnectBankButton({
   configured: boolean;
   variant?: "primary" | "secondary";
   label?: string;
+  /** Show the Pro badge (linking a bank is part of Pro). */
+  pro?: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -64,7 +76,7 @@ export function ConnectBankButton({
 
   async function open() {
     if (!configured) {
-      toast({ title: "Bank connections aren't set up yet", description: "Add Plaid keys on the server to connect accounts.", tone: "neutral" });
+      toast({ title: "Bank linking is coming soon with Pro", description: "Until then, import a CSV from your bank or add accounts by hand. Everything else works the same.", tone: "neutral" });
       return;
     }
     setOpening(true);
@@ -97,7 +109,8 @@ export function ConnectBankButton({
   return (
     <Button variant={variant} onClick={() => void open()} disabled={busy}>
       {reconnectId ? <RefreshCw className="size-4" aria-hidden /> : <Landmark className="size-4" aria-hidden />}
-      {busy ? "Connecting…" : (label ?? (reconnectId ? "Reconnect" : "Connect a bank"))}
+      {busy ? "Connecting…" : (label ?? (reconnectId ? "Reconnect" : "Link your bank"))}
+      {pro && !reconnectId ? <ProBadge /> : null}
     </Button>
   );
 }
