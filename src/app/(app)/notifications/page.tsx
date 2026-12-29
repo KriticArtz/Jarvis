@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, MessageSquare, Sunrise, Sunset } from "lucide-react";
+import { Bell, Mail, MessageSquare, Sunrise, Sunset } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth";
 import { getGoals, getNotificationPreferences } from "@/lib/data/queries";
 import { integrationCatalog } from "@/lib/integrations/catalog";
@@ -10,6 +10,8 @@ import { formatTime12, isoWeekday, localDate } from "@/lib/time";
 import { Badge, PageHeader } from "@/components/ui/card";
 import { IntegrationList, type LiveState } from "@/components/brand/integration-list";
 import { RemindersManager } from "@/components/notifications/reminders";
+import { PushSettings } from "@/components/notifications/push-settings";
+import { webPushConfig } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -27,6 +29,7 @@ const KIND: Record<string, string> = {
   assistant_reply: "Reply",
   test: "Test message",
   system: "Notice",
+  reminder: "Reminder",
   check_in: "Email check-in",
   reply: "Email reply",
 };
@@ -37,28 +40,30 @@ const KIND: Record<string, string> = {
  * actually sent. Nothing here claims a channel works unless it is set up.
  */
 export default async function NotificationsPage() {
-  const { supabase, userId, profile } = await requireOnboardedUser();
+  const { supabase, userId, profile, isDemo, isGuest } = await requireOnboardedUser();
   const tz = profile.timezone || "UTC";
   const today = localDate(tz);
-  const [reminders, prefs, goals, sms, email] = await Promise.all([
+  const [reminders, prefs, goals, sms, email, devices] = await Promise.all([
     loadReminders(supabase, userId).catch(() => null),
     getNotificationPreferences(supabase, userId),
     getGoals(supabase, userId, ["active"]),
-    supabase.from("notifications").select("id, kind, body, status, created_at, sent_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(15),
+    supabase.from("notifications").select("id, channel, kind, body, status, created_at, sent_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(15),
     supabase.from("email_outbound").select("id, kind, subject, status, created_at, sent_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
+    supabase.from("push_devices").select("id", { count: "exact", head: true }).eq("user_id", userId),
   ]);
+  const pushDevices = devices.count ?? 0;
   const smsOn = !!prefs?.sms_enabled && !!prefs.sms_consent_at && !prefs.sms_opted_out_at;
-  const live: Record<string, LiveState> = { sms: smsOn ? "connected" : null, email: prefs?.email_enabled ? "connected" : null };
+  const live: Record<string, LiveState> = { sms: smsOn ? "connected" : null, email: prefs?.email_enabled ? "connected" : null, push: pushDevices > 0 ? "connected" : null };
   const channels = integrationCatalog(serverCapabilities()).filter((i) => i.area === "notifications");
   const todays = reminders ? remindersOn(reminders, isoWeekday(today)) : [];
   const history = [
-    ...(sms.data ?? []).map((n) => ({ id: `s-${n.id}`, channel: "Text", Icon: MessageSquare, kind: n.kind as string, text: n.body as string, status: n.status as string, at: (n.sent_at ?? n.created_at) as string })),
+    ...(sms.data ?? []).map((n) => ({ id: `s-${n.id}`, channel: n.channel === "push" ? "Push" : "Text", Icon: n.channel === "push" ? Bell : MessageSquare, kind: n.kind as string, text: n.body as string, status: n.status as string, at: (n.sent_at ?? n.created_at) as string })),
     ...(email.data ?? []).map((n) => ({ id: `e-${n.id}`, channel: "Email", Icon: Mail, kind: n.kind as string, text: n.subject as string, status: n.status as string, at: (n.sent_at ?? n.created_at) as string })),
   ]
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, 15);
   const when = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: tz, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const anyChannel = smsOn || !!prefs?.email_enabled;
+  const anyChannel = smsOn || !!prefs?.email_enabled || pushDevices > 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -72,7 +77,7 @@ export default async function NotificationsPage() {
             </h2>
             {todays.length ? <Badge tone="accent">{todays.length} today</Badge> : null}
           </div>
-          <p className="mb-4 text-[13px] text-muted">They show on Today and here at the time you choose. Delivery by text, email or push isn&apos;t available for reminders yet.</p>
+          <p className="mb-4 text-[13px] text-muted">They show on Today and here, and arrive as a notification at the time you choose on devices where notifications are on.</p>
           {reminders ? (
             <RemindersManager reminders={reminders} goals={goals.map((g) => ({ id: g.id, title: g.title }))} />
           ) : (
@@ -105,13 +110,24 @@ export default async function NotificationsPage() {
             <p className="text-[14px] text-muted">No schedule saved yet.</p>
           )}
           <p className="mt-4 text-[13px] text-muted">
-            {anyChannel ? "Check-ins go out by the channels you turned on." : "Check-ins only go out once you turn on text or email."}{" "}
+            {anyChannel ? "Check-ins go out by the channels you turned on." : "Check-ins only go out once you turn on notifications, text or email."}{" "}
             <Link href="/settings#sms" className="font-medium text-foreground underline underline-offset-4">
               Change in Settings
             </Link>
           </p>
         </section>
       </div>
+
+      <section id="push" aria-labelledby="push-title" className="scroll-mt-6 rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
+        <h2 id="push-title" className="type-eyebrow mb-3">
+          Notifications on this device
+        </h2>
+        <PushSettings
+          vapidPublicKey={webPushConfig()?.publicKey ?? null}
+          deviceCount={pushDevices}
+          blockedReason={isDemo ? "Notifications are off in this shared demo, so nothing goes to real devices. In your own account you can turn them on here." : isGuest ? "Save your climb to an account to get reminders and your daily next step as notifications." : null}
+        />
+      </section>
 
       <section aria-labelledby="chan-title" className="rounded-panel bg-surface-raised p-5 shadow-card sm:p-6">
         <h2 id="chan-title" className="type-eyebrow mb-4">
@@ -142,7 +158,7 @@ export default async function NotificationsPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-[14px] text-muted">Nothing sent yet. Texts and emails from Arovenna will be listed here with their delivery status.</p>
+          <p className="text-[14px] text-muted">Nothing sent yet. Notifications, texts and emails from Arovenna will be listed here with their delivery status.</p>
         )}
       </section>
     </div>

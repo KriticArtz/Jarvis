@@ -3,9 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { Smartphone } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
+import { SHELL_MARK } from "@/lib/shell";
 
-/** Set by the iOS / Android app shell (mobile/src/shell/routes.ts). */
-const SHELL_MARK = "ArovennaApp/";
 const subscribe = () => () => {};
 
 /**

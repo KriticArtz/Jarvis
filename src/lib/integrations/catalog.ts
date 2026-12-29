@@ -59,7 +59,7 @@ export function integrationCatalog(caps: ServerCapabilities): PlannedIntegration
     { key: "openai", name: "AI advisor", area: "ai", description: "Planning, chat, check-ins and reviews written by your advisor.", availability: caps.openai ? "available" : "setup_required", system: true },
     { key: "sms", name: "Text messages", area: "notifications", description: "Morning and evening check-ins and task reminders by text.", availability: when(caps.twilio), href: "/settings#sms" },
     { key: "email", name: "Email", area: "notifications", description: "Check-ins by email that you can reply to.", availability: when(caps.resend), href: "/settings#email-checkins" },
-    { key: "push", name: "Push notifications", area: "notifications", description: "Reminders on your phone and desktop.", availability: "coming_soon" },
+    { key: "push", name: "Push notifications", area: "notifications", description: "Reminders and your daily next step on your phone and desktop.", availability: "available", href: "/notifications#push" },
   ];
 }
 

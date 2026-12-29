@@ -43,3 +43,16 @@ export function isActivePath(pathname: string, match: string[]): boolean {
 export function activeNav(pathname: string): NavKey | null {
   return [...NAV, NOTIFICATIONS_NAV, SETTINGS_NAV].find((n) => isActivePath(pathname, n.match))?.key ?? null;
 }
+
+/**
+ * The phone tab bar's contents: the first four kept tabs (MOBILE_PRIORITY
+ * order), then everything else under More (other tabs, moved-out tabs,
+ * Alerts, Settings). Used by the native tab bar in the phone app.
+ */
+export function phoneTabs(hidden: readonly string[] = []): { tabs: NavEntry[]; more: NavEntry[] } {
+  const kept = NAV.filter((n) => !hidden.includes(n.key));
+  const barKeys = MOBILE_PRIORITY.filter((k) => kept.some((n) => n.key === k)).slice(0, 4);
+  const tabs = barKeys.map((k) => kept.find((n) => n.key === k)!);
+  const more = [...kept.filter((n) => !barKeys.includes(n.key)), ...NAV.filter((n) => hidden.includes(n.key)), NOTIFICATIONS_NAV, SETTINGS_NAV];
+  return { tabs, more };
+}

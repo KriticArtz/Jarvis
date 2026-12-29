@@ -25,7 +25,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unknown }): Promise<T> {
+async function call<T>(path: string, init: { method: "GET" | "POST" | "DELETE"; body?: unknown }): Promise<T> {
   for (const refresh of [false, true]) {
     const token = await accessToken(refresh);
     if (!token) throw new ApiError(401, "Signed out");
@@ -49,6 +49,11 @@ export const api = {
   report: (provider: HealthProvider, issue: "permission_denied" | "sync_failed") =>
     call<{ reported: boolean }>("/api/integrations/fitness/status", { method: "POST", body: { provider, issue } }),
   disconnect: (provider: HealthProvider) => call<{ disconnected: boolean }>("/api/integrations/fitness/disconnect", { method: "POST", body: { provider } }),
+  /** Push notifications for this phone (Expo push token). */
+  registerPush: (token: string, platform: "ios" | "android", label?: string) =>
+    call<{ registered: boolean }>("/api/push/devices", { method: "POST", body: { kind: "expo", token, platform, ...(label ? { label: label.slice(0, 80) } : {}) } }),
+  unregisterPush: (token: string) => call<{ unregistered: boolean }>("/api/push/devices", { method: "DELETE", body: { token } }),
+  testPush: () => call<{ sent: boolean }>("/api/push/test", { method: "POST" }),
   /** A one-time path on the site that signs the web view in as the same user (its own web session). */
   webSession: (next: string) => call<{ path: string }>("/api/native/web-session", { method: "POST", body: { next } }),
 };

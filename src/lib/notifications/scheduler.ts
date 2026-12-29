@@ -20,7 +20,7 @@ export function inQuietHours(minute: number, start: string | null, end: string |
 }
 
 /** true if `target` falls in the half-open window (from, to], handling midnight wrap. */
-function inWindow(target: number, from: number, to: number): boolean {
+export function inWindow(target: number, from: number, to: number): boolean {
   if (from < 0) return target > from + 1440 || target <= to;
   if (to >= 1440) return target > from || target <= to - 1440;
   return target > from && target <= to;

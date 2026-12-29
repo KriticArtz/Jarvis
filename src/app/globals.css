@@ -1332,6 +1332,23 @@ h3 {
   }
 }
 
+/*
+ * Inside the phone app (html[data-shell], set before paint) the tab bar is
+ * drawn natively below the page, so the web one is hidden and nothing needs
+ * to clear it.
+ */
+@media (max-width: 767px) {
+  :root[data-shell] .app-bottom-nav {
+    display: none;
+  }
+  :root[data-shell] .chat-composer {
+    bottom: 0;
+  }
+  :root[data-shell] #main {
+    padding-bottom: 2.5rem;
+  }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

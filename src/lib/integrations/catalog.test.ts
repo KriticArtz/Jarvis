@@ -20,7 +20,7 @@ describe("integrationCatalog", () => {
   it("never claims anything is connected, and keeps planned ones as coming soon", () => {
     const c = integrationCatalog({ google: true, plaid: true, openai: true, twilio: true, resend: true });
     expect(c.every((i) => ["available", "setup_required", "coming_soon", "via"].includes(i.availability))).toBe(true);
-    expect(c.filter((i) => i.availability === "coming_soon").map((i) => i.key)).toEqual(expect.arrayContaining(["outlook_calendar", "push", "fitbit"]));
+    expect(c.filter((i) => i.availability === "coming_soon").map((i) => i.key)).toEqual(expect.arrayContaining(["outlook_calendar", "fitbit"]));
   });
 
   it("covers every area", () => {

@@ -7,6 +7,7 @@ import { PersonalizationShell } from "@/components/app/personalization";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { GuestBanner } from "@/components/onboarding/guest-banner";
 import { ToastProvider } from "@/components/ui/toast";
+import { ShellBridge } from "@/components/shell/shell-bridge";
 import { readHomeLayout } from "@/lib/home-layout";
 
 export const viewport = appViewport;
@@ -24,7 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <PersonalizationShell assistantName={assistantName} theme={theme} appearance={appearance} className="min-h-dvh">
       {/* Match <html> (page background, scrollbars) before hydration to avoid a flash. Values are validated enums. */}
-      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.dataset.mode=${JSON.stringify(appearance)};` }} />
+      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.dataset.mode=${JSON.stringify(appearance)};if(navigator.userAgent.indexOf("ArovennaApp/")>-1)document.documentElement.dataset.shell="";` }} />
       <ToastProvider>
         <a
           href="#main"
@@ -42,6 +43,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </main>
         </div>
         <TabBar hiddenTabs={tabs_hidden} />
+        <ShellBridge hiddenTabs={tabs_hidden} />
       </ToastProvider>
     </PersonalizationShell>
   );

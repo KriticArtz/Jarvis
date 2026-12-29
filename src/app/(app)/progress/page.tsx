@@ -13,6 +13,7 @@ import { TabLinks } from "@/components/ui/tab-links";
 import { ProgressBar, ProgressRing } from "@/components/ui/progress-bar";
 import { ProgressNav } from "@/components/app/progress-nav";
 import { ClimbPanel } from "@/components/brand/climb";
+import { ShareButton } from "@/components/shell/share-button";
 import { BarChart, Stat, type BarDatum } from "@/components/brand/charts";
 import { CategoryTile } from "@/components/goals/category";
 
@@ -110,6 +111,12 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
             </span>
           </ProgressRing>
           <p className="type-num text-[14px] text-muted">{planned.length ? `${done} of ${planned.length} tasks` : `No tasks planned ${rangeLabel} yet`}</p>
+          {done > 0 ? (
+            <ShareButton
+              label="Share my progress"
+              text={`I finished ${done} of ${planned.length} planned steps ${rangeLabel}${climb.streak > 1 ? ` and I'm on a ${climb.streak}-day streak` : ""}. Climbing with Arovenna.`}
+            />
+          ) : null}
         </section>
         <ClimbPanel climb={climb} href={null} />
       </div>
