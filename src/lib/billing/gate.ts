@@ -73,7 +73,7 @@ export async function getUsage(db: DB, userId: string, kind?: SessionKind, tierK
     count(messages().gte("created_at", clock.dayStart)),
     count(messages().gte("created_at", clock.monthStart)),
     count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ["queued", "sent"]).gte("created_at", clock.monthStart)),
-    count(admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId)),
+    count(admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("provider", "plaid")),
     count(admin.from("ai_usage_events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("feature", "onboarding")),
     admin.rpc("ai_cost_since", { since: clock.monthStart, uid: userId }),
   ]);
@@ -119,7 +119,7 @@ export async function emailGate(db: DB, userId: string): Promise<GateResult> {
 
 export async function bankGate(db: DB, userId: string): Promise<GateResult> {
   const admin = createAdminClient() ?? db;
-  const [ent, banks] = await Promise.all([getEntitlement(db, userId, "user"), count(admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId))]);
+  const [ent, banks] = await Promise.all([getEntitlement(db, userId, "user"), count(admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("provider", "plaid"))]);
   return { ...decideBank(ent.tier, banks), tier: ent.tier };
 }
 
