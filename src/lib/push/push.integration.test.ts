@@ -115,6 +115,24 @@ describe.skipIf(!enabled)("push notifications (real Supabase, RLS)", () => {
     expect(expoSent.length).toBe(before);
   });
 
+  it("skips advisor check-ins when the plan's daily allowance is used, but never the person's own reminders", async () => {
+    const { runPushDispatch } = await import("./dispatch");
+    const today = localDate("UTC");
+    await admin.from("notification_preferences").update({ evening_checkin_time: "20:30" }).eq("user_id", user.id);
+    await admin.from("reminders").insert({ user_id: user.id, title: "Stretch", remind_at: "20:30" });
+    const before = expoSent.length;
+    const gated: string[] = [];
+    const run = await runPushDispatch(admin as never, new Date(`${today}T20:35:00Z`), 15, {
+      checkIn: async (id) => {
+        gated.push(id);
+        return false;
+      },
+    });
+    expect(gated).toContain(user.id);
+    expect(run.sent).toBe(1);
+    expect(expoSent.slice(before).map((m) => m.title)).toEqual(["Stretch"]);
+  });
+
   it("sends a test push to the user's phone on request, at most once a minute", async () => {
     vi.resetModules();
     const { POST } = await import("@/app/api/push/test/route");

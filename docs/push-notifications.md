@@ -23,6 +23,14 @@ Without the VAPID keys, push still works in the phone app; browsers show
 - **Reminders** the user set (Notifications page), on their days and at their
   time, even in quiet hours.
 
+The morning and evening check-ins are **written by the advisor** in the
+person's chosen voice, from their real day (next step, tasks done, goals):
+`src/lib/push/ai-copy.ts`, about $0.0005 a message. The template above is the
+fallback whenever AI is unavailable, blocked by the spending cap, or returns
+something that doesn't fit a notification. `runPushDispatch` takes plan gates
+(`checkIn`, `ai`) from the billing work: advisor check-ins (morning, evening,
+task nudges) count against the daily allowance, person-set reminders never do.
+
 Check-ins follow the toggles, times and quiet hours in Settings, the same
 schedule texts and email use. Every push is recorded in
 `public.notifications` (channel `push`) with a dedupe key, so overlapping cron
