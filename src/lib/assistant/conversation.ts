@@ -3,6 +3,7 @@ import type { DB } from "@/lib/data/db";
 import { getRecentMessages } from "@/lib/data/queries";
 import { buildChatMessages, demoReply, HISTORY_WINDOW } from "@/lib/ai/chat-messages";
 import { getAI, logAIError } from "@/lib/ai/client";
+import { aiGate } from "@/lib/billing/gate";
 import { runAssistantTurn } from "@/lib/ai/agent";
 import type { AssistantContext } from "@/lib/ai/context-types";
 import type { ToolContext } from "@/lib/assistant/actions/types";
@@ -129,6 +130,9 @@ export async function generateReply(
 ): Promise<string> {
   const { messages, context } = await prepareReply(db, userId, conversation, channel);
   if (!getAI()) return demoReply(context);
+  // The incoming message is already stored, so it isn't counted twice.
+  const plan = await aiGate(db, userId, "advisor", { kind: "user", pendingMessage: true });
+  if (!plan.ok) return plan.message;
   try {
     const outcome = await runAssistantTurn({
       messages,

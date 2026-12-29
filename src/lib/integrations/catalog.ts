@@ -48,7 +48,7 @@ export function integrationCatalog(caps: ServerCapabilities): PlannedIntegration
   return [
     { key: "google_calendar", name: "Google Calendar", area: "calendar", description: "Two-way sync of your events, so plans fit around real commitments.", availability: when(caps.google), href: "/settings#integrations" },
     { key: "outlook_calendar", name: "Outlook Calendar", area: "calendar", description: "Microsoft 365 and Outlook.com calendars.", availability: "coming_soon" },
-    { key: "apple_calendar", name: "Apple Calendar", area: "calendar", description: "iCloud calendars, read on your iPhone by the Arovenna app.", availability: "coming_soon" },
+    { key: "apple_calendar", name: "Apple Calendar", area: "calendar", description: "iCloud calendars, read on your iPhone by the Arovenna app.", availability: "available", note: "Connect in the Arovenna app on your iPhone.", href: "/calendar" },
     { key: "apple_health", name: "Apple Health", area: "health", description: "Steps, activity, sleep and workouts from your iPhone and Apple Watch.", availability: "available", note: "Connect in the Arovenna app on your iPhone.", href: "/health#connections" },
     { key: "health_connect", name: "Health Connect", area: "health", description: "Steps, activity, sleep and workouts on Android.", availability: "available", note: "Connect in the Arovenna app on your Android phone.", href: "/health#connections" },
     { key: "samsung_health", name: "Samsung Health", area: "health", description: "Samsung phones and Galaxy Watch.", availability: "via", note: "Through Health Connect on Android." },

@@ -4,6 +4,7 @@ import { logError, logInfo } from "@/lib/observability/log";
 import { disconnectGoogleCalendar } from "@/lib/integrations/calendar/sync";
 import { plaidConfig } from "@/lib/env";
 import { disconnectConnection } from "@/lib/money/sync";
+import { cancelStripeForDeletion } from "@/lib/billing/stripe";
 
 /**
  * Permanently delete a user. Deleting the auth user cascades to every
@@ -25,6 +26,14 @@ export async function deleteUserAndData(admin: DB, userId: string): Promise<{ ok
     for (const b of (banks ?? []) as { id: string }[]) await disconnectConnection(cfg, admin, userId, b.id);
   } catch (err) {
     logError("account", "could not remove bank connections", { userId, message: (err as Error).message });
+  }
+  // End a web Pro subscription so it never bills again. If Stripe can't be
+  // reached, stop: deleting the account would leave a subscription nobody can cancel.
+  try {
+    await cancelStripeForDeletion(admin, userId);
+  } catch (err) {
+    logError("account", "could not cancel the Stripe subscription", { userId, message: (err as Error).message });
+    return { ok: false };
   }
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) {

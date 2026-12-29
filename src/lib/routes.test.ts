@@ -7,6 +7,7 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/api/native/web-session")).toBe(true);
     expect(isPublicPath("/api/integrations/fitness/sync")).toBe(true);
     expect(isPublicPath("/api/push/devices")).toBe(true);
+    expect(isPublicPath("/api/integrations/apple-calendar/sync")).toBe(true);
     expect(isPublicPath("/push-sw.js")).toBe(true);
   });
 

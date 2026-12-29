@@ -4,6 +4,8 @@ import { ruleBasedSummary } from "@/lib/review/stats";
 import type { AssistantPersona } from "@/lib/personalization";
 import { completeReply } from "./chat";
 import { getAI } from "./client";
+import type { DB } from "@/lib/data/db";
+import { aiGate } from "@/lib/billing/gate";
 import { assistantSystemPrompt } from "./prompts";
 
 /**
@@ -15,8 +17,11 @@ export async function summarizeWeek(
   persona: AssistantPersona,
   name: string | null,
   userId: string,
+  db: DB,
 ): Promise<{ summary: string; source: "ai" | "rules" }> {
   if (!stats.hasData || !getAI()) return { summary: ruleBasedSummary(stats), source: "rules" };
+  // AI reviews are part of Pro; Free gets the same numbers in the template.
+  if (!(await aiGate(db, userId, "planning")).ok) return { summary: ruleBasedSummary(stats), source: "rules" };
 
   const summary = await completeReply(
     [

@@ -64,6 +64,7 @@ export function CalendarApp({
   lastSyncedAt,
   isDemo,
   configured,
+  appleConnected = false,
 }: {
   view: CalendarView;
   date: string;
@@ -74,6 +75,7 @@ export function CalendarApp({
   lastSyncedAt: string | null;
   isDemo: boolean;
   configured: boolean;
+  appleConnected?: boolean;
 }) {
   const router = useRouter();
   const [panel, setPanel] = useState<Panel>(null);
@@ -195,7 +197,11 @@ export function CalendarApp({
           <Banner tone="info">Calendar sync is available in your own {brand.name} account. The shared demo never connects to a real calendar.</Banner>
         ) : state === "not_connected" ? (
           <Banner tone="info" action={canConnect ? <a href="/api/integrations/google/start" className={buttonClass("primary", "sm")}>Connect Google Calendar</a> : null}>
-            {canConnect ? "Connect Google Calendar to see your events here and let your assistant plan around them." : "Calendar sync isn't configured on this server yet."}
+            {appleConnected
+              ? "Apple Calendar events from your iPhone show here. Connect Google Calendar too if you use it."
+              : canConnect
+                ? "Connect Google Calendar to see your events here and let your assistant plan around them."
+                : "Calendar sync isn't configured on this server yet."}
           </Banner>
         ) : state === "reauth_required" ? (
           <Banner tone="warning" action={canConnect ? <a href="/api/integrations/google/start" className={buttonClass("primary", "sm")}>Reconnect</a> : null}>

@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { requireOnboardedUser } from "@/lib/auth";
 import { getAssistantActivity, getCheckIns, getCommitments, getGoals, getLatestPlan, getNotificationPreferences, getProgressSince, getTasksBetween, getTasksForDate } from "@/lib/data/queries";
 import { canReceiveSms } from "@/lib/notifications/scheduler";
-import { plaidConfig, requirePhoneVerification } from "@/lib/env";
+import { requirePhoneVerification } from "@/lib/env";
 import { isAIConfigured } from "@/lib/ai/client";
 import { summarizeGoalProgress } from "@/lib/progress";
 import { resolvePersonalization } from "@/lib/personalization";
@@ -176,10 +176,10 @@ export default async function HomePage() {
       next,
       routinesToday: routines.filter((r) => r.days_of_week.includes(dow)).length,
       remindersToday: remindersOn(reminders, dow).length,
-      calendarConnected: connected("google_calendar"),
+      calendarConnected: connected("google_calendar") || connected("apple_calendar"),
     }),
     healthArea({ today, days: healthDays, syncedFrom: fitness?.sources ?? [], workoutDates: fitness?.workouts.map((w) => w.date) ?? [] }),
-    financesArea(money, { banksAvailable: Boolean(plaidConfig()) && !isDemo }),
+    financesArea(money),
     progressArea({ climb, goals: [...summaries.values()], weekDone: week.done, weekPlanned: week.planned }),
   ];
 
@@ -226,14 +226,15 @@ export default async function HomePage() {
       fromCatalog("oura"),
     ],
     finances: [
-      { name: "Savings goals", status: "ready", href: "/money" },
-      { name: "Monthly budget", status: "ready", href: "/money" },
+      { name: "Accounts and balances", status: "ready", href: "/money#accounts-title" },
+      { name: "Log spending and income", status: "ready", href: "/money" },
+      { name: "Import a bank CSV", status: "ready", href: "/money" },
+      { name: "Monthly budget", status: "ready", href: "/money#budget-title" },
+      { name: "Savings goals", status: "ready", href: "/money#goals-title" },
       { name: "Savings what-if", status: "ready", href: "/money#whatif-title" },
-      { name: "Bank accounts (Plaid)", status: bankState, href: isDemo ? undefined : "/money" },
-      { name: "Income and spending", status: bankState },
-      { name: "Bills and upcoming expenses", status: bankState },
-      { name: "Monthly comparisons", status: bankState },
-      { name: "Net worth and investments", status: "coming_soon" },
+      { name: "Bills and recurring payments", status: "ready", href: "/money/recurring" },
+      { name: "Net worth", status: "ready", href: "/money" },
+      { name: "Link your bank (Pro)", status: bankState, href: isDemo ? undefined : "/money#accounts-title" },
     ],
     progress: [
       { name: "Goals and milestones", status: "ready", href: "/goals" },
@@ -290,7 +291,7 @@ export default async function HomePage() {
   const setup: SetupItem[] = [
     { key: "rhythm", title: "Your daily rhythm", body: "Wake, sleep and work hours, so plans fit real life.", href: "/settings#schedule", done: Boolean(profile.wake_time && profile.sleep_time) },
     { key: "goals", title: "Another goal or habit", body: "Arovenna works best with two or three.", href: "/goals?new=1", done: goals.length >= 2 },
-    { key: "calendar", title: "Connect your calendar", body: "Plan around what's already booked.", href: "/settings#integrations", done: connected("google_calendar") },
+    { key: "calendar", title: "Connect your calendar", body: "Plan around what's already booked.", href: "/settings#integrations", done: connected("google_calendar") || connected("apple_calendar") },
     { key: "health", title: "Health data", body: "Steps, sleep and workouts from your phone.", href: "/health", done: connected("apple_health") || connected("health_connect") },
     { key: "checkins", title: "Check-ins", body: `Let ${assistantName} reach you by text or email.`, href: "/settings#email-checkins", done: Boolean(prefs?.email_enabled) || canReceiveSms(profile, prefs, { requireVerified: false }) },
     { key: "advisor", title: "Meet your Advisor", body: "Give it a name and a voice that suits you.", href: "/settings#your-ai", done: Boolean(profile.assistant_name || profile.assistant_personality) },

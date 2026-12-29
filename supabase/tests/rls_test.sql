@@ -580,11 +580,6 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    update public.financial_accounts set current_balance = 1000000;
-    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
-  exception when insufficient_privilege then null;
-  end;
-  begin
     update public.recurring_payments set average_amount = 1 where id = '42000000-0000-0000-0000-000000000021';
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
@@ -595,13 +590,69 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    delete from public.financial_transactions;
+    insert into public.financial_goals (user_id, name, target_amount, account_id)
+      values ('00000000-0000-0000-0000-000000000021', 'Sneaky', 100, '41000000-0000-0000-0000-000000000022');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Bank-synced rows stay untouchable even though manual rows are writable (RLS filters them out).
+update public.financial_accounts set current_balance = 1000000;
+delete from public.financial_transactions;
+update public.financial_transactions set amount = 1000000;
+do $$ begin
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000021') <> 3240 then raise exception 'M1 changed a bank balance'; end if;
+  if (select count(*) from public.financial_transactions) <> 1 then raise exception 'M1 deleted a bank transaction'; end if;
+  if (select amount from public.financial_transactions limit 1) <> -15.49 then raise exception 'M1 changed a bank transaction'; end if;
+end $$;
+-- Manual tracking: one manual connection of their own, accounts and entries under it.
+insert into public.financial_connections (id, user_id, provider, item_id, institution_name)
+  values ('40000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000021', 'Added by you');
+insert into public.financial_accounts (id, user_id, connection_id, provider_account_id, name, type, current_balance)
+  values ('41000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', 'm-1', 'Cash', 'depository', 200);
+update public.financial_accounts set current_balance = 150 where id = '41000000-0000-0000-0000-000000000031';
+insert into public.financial_transactions (id, user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+  values ('43000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000031', 'manual:1', current_date, 'Lunch', 'lunch', -12, 'dining', 'manual');
+update public.financial_transactions set category = 'groceries' where id = '43000000-0000-0000-0000-000000000031';
+do $$ begin
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000031') <> 150 then raise exception 'M1 cannot update a manual balance'; end if;
+  if (select category from public.financial_transactions where id = '43000000-0000-0000-0000-000000000031') <> 'groceries' then raise exception 'M1 cannot edit a manual entry'; end if;
+  -- A second manual connection, someone else's manual id, a plaid row, a forged source or a foreign account are all refused.
+  begin
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'plaid', 'forged-item');
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
   end;
   begin
-    insert into public.financial_goals (user_id, name, target_amount, account_id)
-      values ('00000000-0000-0000-0000-000000000021', 'Sneaky', 100, '41000000-0000-0000-0000-000000000022');
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000022');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000021');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.financial_accounts (user_id, connection_id, provider_account_id, name, type)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000021', 'forged', 'Forged', 'depository');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000031', 'manual:2', current_date, 'x', 'x', 5, 'income', 'bank');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000021', 'manual:3', current_date, 'x', 'x', 5, 'income', 'manual');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.financial_transactions set merchant_website = 'https://evil.example' where id = '43000000-0000-0000-0000-000000000031';
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
   end;
@@ -621,6 +672,10 @@ end $$;
 update public.recurring_payments set decision = 'cancel';
 update public.financial_goals set target_amount = 1;
 delete from public.financial_budgets;
+update public.financial_transactions set amount = 1;
+delete from public.financial_transactions;
+update public.financial_accounts set current_balance = 1;
+delete from public.financial_accounts where user_id = '00000000-0000-0000-0000-000000000021';
 set role anon;
 do $$ begin
   begin
@@ -634,11 +689,13 @@ do $$ begin
   if (select decision from public.recurring_payments where id = '42000000-0000-0000-0000-000000000021') <> 'review' then raise exception 'M2 changed M1 recurring'; end if;
   if (select target_amount from public.financial_goals where user_id = '00000000-0000-0000-0000-000000000021') <> 10000 then raise exception 'M2 changed M1 goal'; end if;
   if (select count(*) from public.financial_budgets where user_id = '00000000-0000-0000-0000-000000000021') <> 1 then raise exception 'M2 deleted M1 budget'; end if;
+  if (select amount from public.financial_transactions where id = '43000000-0000-0000-0000-000000000031') <> -12 then raise exception 'M2 changed M1 manual entry'; end if;
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000031') <> 150 then raise exception 'M2 changed M1 manual account'; end if;
 end $$;
 -- Disconnecting an institution removes its accounts and transactions; deleting the account removes everything.
 delete from public.financial_connections where id = '40000000-0000-0000-0000-000000000021';
 do $$ begin
-  if exists (select 1 from public.financial_transactions where user_id = '00000000-0000-0000-0000-000000000021')
+  if exists (select 1 from public.financial_transactions where connection_id = '40000000-0000-0000-0000-000000000021')
      or exists (select 1 from public.financial_credentials where user_id = '00000000-0000-0000-0000-000000000021') then
     raise exception 'bank data survived disconnect';
   end if;
@@ -725,6 +782,8 @@ declare
   ob uuid := gen_random_uuid(); fc uuid := gen_random_uuid(); fa uuid := gen_random_uuid();
 begin
   insert into public.recurring_commitments (user_id, title, start_time, end_time) values (uid, 'Work', '09:00', '17:00');
+  insert into public.subscriptions (user_id, source, status, provider_subscription_id) values (uid, 'stripe', 'active', 'sub_' || tag);
+  insert into public.usage_alerts (user_id, month, kind) values (uid, date '2027-02-01', 'ai_cost');
   insert into public.goals (id, user_id, title, goal_type, period) values (g, uid, 'Read', 'recurring', 'week');
   insert into public.daily_plans (user_id, plan_date) values (uid, current_date);
   insert into public.tasks (user_id, goal_id, title, task_date) values (uid, g, 't', current_date);
@@ -789,7 +848,7 @@ declare
     'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'financial_accounts', 'financial_budgets', 'financial_connections',
     'financial_credentials', 'financial_goals', 'financial_income_profile', 'financial_transactions', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
     'goals', 'health_entries', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
-    'period_reviews', 'phone_verifications', 'profiles', 'push_devices', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'tasks', 'user_memories', 'weekly_reviews'];
+    'period_reviews', 'phone_verifications', 'profiles', 'push_devices', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'subscriptions', 'tasks', 'usage_alerts', 'user_memories', 'weekly_reviews'];
   found text[];
   r record;
   n int;
@@ -908,5 +967,64 @@ do $$ begin
 end $$;
 reset role;
 delete from auth.users where id in ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2');
+
+-- ---------------------------------------------------------------------------
+-- Plans and billing
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000c1', 'plan-a@example.com'),
+  ('00000000-0000-0000-0000-0000000000c2', 'plan-b@example.com');
+
+-- The server records a subscription for A.
+insert into public.subscriptions (user_id, source, status, interval, current_period_end, provider_subscription_id)
+values ('00000000-0000-0000-0000-0000000000c1', 'stripe', 'active', 'month', now() + interval '30 days', 'sub_test_a');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+do $$ begin
+  if (select count(*) from public.subscriptions) <> 1 then raise exception 'A cannot read own subscription'; end if;
+  -- Nobody grants themselves Pro.
+  begin
+    insert into public.subscriptions (user_id, source, status, provider_subscription_id)
+    values ('00000000-0000-0000-0000-0000000000c1', 'manual', 'active', 'self-grant');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.subscriptions set current_period_end = now() + interval '10 years';
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.billing_events;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.usage_alerts;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ai_cost_since(now() - interval '30 days', null);
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+do $$ begin
+  if (select count(*) from public.subscriptions) <> 0 then raise exception 'B can see A subscription'; end if;
+end $$;
+reset role;
+
+-- Server sums work.
+do $$ begin
+  insert into public.ai_usage_events (user_id, feature, model, status, estimated_cost_usd)
+  values ('00000000-0000-0000-0000-0000000000c1', 'chat', 'x', 'ok', 0.25), ('00000000-0000-0000-0000-0000000000c2', 'chat', 'x', 'ok', 0.5);
+  if public.ai_cost_since(now() - interval '1 hour', '00000000-0000-0000-0000-0000000000c1') <> 0.25 then raise exception 'ai_cost_since per user wrong'; end if;
+  if public.ai_cost_since(now() - interval '1 hour', null) < 0.75 then raise exception 'ai_cost_since total wrong'; end if;
+end $$;
+delete from auth.users where id in ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c2');
 
 select 'RLS checks passed' as result;

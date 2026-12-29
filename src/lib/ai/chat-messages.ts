@@ -48,9 +48,9 @@ export function buildChatMessages(opts: {
  * Reply used when OPENAI_API_KEY is not configured. It is explicit about
  * being in demo mode and only reflects stored data back to the user.
  */
-export function demoReply(ctx: AssistantContext): string {
+export function demoReply(ctx: AssistantContext, note?: { intro: string; outro: string }): string {
   const lines: string[] = [
-    "AI replies are not configured yet (no OPENAI_API_KEY), so I can't give personalized advice. Here's what I currently know about you:",
+    note?.intro ?? "AI replies are not configured yet (no OPENAI_API_KEY), so I can't give personalized advice. Here's what I currently know about you:",
   ];
   if (ctx.goals.length) {
     lines.push(`- Top goals: ${ctx.goals.slice(0, 3).map((g) => `${g.title} (${g.progress})`).join("; ")}`);
@@ -62,6 +62,6 @@ export function demoReply(ctx: AssistantContext): string {
   if (ctx.schedule.freeMinutesRemainingToday != null) {
     lines.push(`- Free time left today: about ${ctx.schedule.freeMinutesRemainingToday} minutes.`);
   }
-  lines.push("Add an OpenAI API key to enable real conversations.");
+  lines.push(note?.outro ?? "Add an OpenAI API key to enable real conversations.");
   return lines.join("\n");
 }

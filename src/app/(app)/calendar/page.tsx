@@ -43,6 +43,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       days={data.days}
       state={data.state}
       lastSyncedAt={data.lastSyncedAt}
+      appleConnected={Boolean(data.apple)}
       isDemo={isDemo}
       configured={Boolean(googleOAuthConfig() && integrationsEncryptionKey() && supabaseServiceKey())}
     />
@@ -53,7 +54,10 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       <IntegrationList
         className="lg:grid-cols-3"
         items={integrationCatalog(serverCapabilities()).filter((i) => i.area === "calendar")}
-        live={{ google_calendar: data.state === "not_connected" ? null : data.state === "reauth_required" ? "needs_attention" : "connected" }}
+        live={{
+          google_calendar: data.state === "not_connected" ? null : data.state === "reauth_required" ? "needs_attention" : "connected",
+          apple_calendar: data.apple ? "connected" : null,
+        }}
       />
     </section>
     </>

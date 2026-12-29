@@ -36,13 +36,15 @@ export function EventDetailsView({
 }) {
   const [details, setDetails] = useState<EventDetails | null>(null);
   const [detailsError, setDetailsError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(Boolean(event.id));
+  const fromApple = event.source === "apple";
+  const [loading, setLoading] = useState(Boolean(event.id) && !fromApple);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    if (!event.id) return;
+    // Apple events have no notes or guests stored, and nothing to fetch.
+    if (!event.id || fromApple) return;
     let cancelled = false;
     getEventDetailsAction({ id: event.id })
       .then((res) => {
@@ -55,7 +57,7 @@ export function EventDetailsView({
     return () => {
       cancelled = true;
     };
-  }, [event.id]);
+  }, [event.id, fromApple]);
 
   const when =
     event.startsAt && event.endsAt
@@ -140,7 +142,11 @@ export function EventDetailsView({
         <p className="text-[13px] text-muted">{detailsError}</p>
       ) : null}
 
-      {!editable ? (
+      {fromApple ? (
+        <p className="rounded-2xl bg-surface-2/70 px-4 py-3 text-[14px] text-muted">
+          From Apple Calendar on your iPhone. Change it in the Calendar app and it updates here.
+        </p>
+      ) : !editable ? (
         <p className="rounded-2xl bg-surface-2/70 px-4 py-3 text-[14px] text-muted">
           You were invited{details?.organizer ? ` by ${details.organizer}` : ""}, so only the organizer can change this event.
         </p>

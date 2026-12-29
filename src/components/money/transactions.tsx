@@ -1,18 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Pencil } from "lucide-react";
 import { categoryLabel } from "@/lib/money/categories";
 import { shortDate } from "@/lib/money/format";
 import { addDaysIso, type MoneyAccount, type MoneyTxn } from "@/lib/money/summary";
 import { Badge } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import type { EntrySource } from "@/lib/money/data";
 import { Sheet } from "@/components/ui/sheet";
 import { Amount } from "./amount";
+import { EntrySheet, type ManualAccount } from "./manual";
 
 export interface TxnDetail extends MoneyTxn {
   name: string;
   authorizedDate: string | null;
+  /** Where it came from: a linked bank (read-only), logged by hand, or an imported CSV. */
+  source?: EntrySource;
 }
+
+const SOURCE_LABEL: Record<EntrySource, string> = { bank: "From your bank", manual: "Logged by you", import: "Imported from CSV" };
 
 function dayLabel(date: string, today: string) {
   if (date === today) return "Today";
@@ -21,8 +28,9 @@ function dayLabel(date: string, today: string) {
 }
 
 /** Transactions grouped by day; a row opens its details. */
-export function TransactionList({ txns, accounts, today }: { txns: TxnDetail[]; accounts: MoneyAccount[]; today: string }) {
+export function TransactionList({ txns, accounts, today, manualAccounts = [] }: { txns: TxnDetail[]; accounts: MoneyAccount[]; today: string; manualAccounts?: ManualAccount[] }) {
   const [open, setOpen] = useState<TxnDetail | null>(null);
+  const [editing, setEditing] = useState<TxnDetail | null>(null);
   const accountName = (id: string) => {
     const a = accounts.find((x) => x.id === id);
     return a ? `${a.name}${a.mask ? ` ••${a.mask}` : ""}` : "Account";
@@ -77,8 +85,8 @@ export function TransactionList({ txns, accounts, today }: { txns: TxnDetail[]; 
                 <dd className="mt-1">{shortDate(open.date, today)}</dd>
               </div>
               <div>
-                <dt className="type-eyebrow">Status</dt>
-                <dd className="mt-1">{open.pending ? "Pending" : "Posted"}</dd>
+                <dt className="type-eyebrow">{open.source && open.source !== "bank" ? "Source" : "Status"}</dt>
+                <dd className="mt-1">{open.source && open.source !== "bank" ? SOURCE_LABEL[open.source] : open.pending ? "Pending" : "Posted"}</dd>
               </div>
               <div>
                 <dt className="type-eyebrow">Category</dt>
@@ -89,7 +97,7 @@ export function TransactionList({ txns, accounts, today }: { txns: TxnDetail[]; 
                 <dd className="mt-1">{accountName(open.accountId)}</dd>
               </div>
               <div className="col-span-2">
-                <dt className="type-eyebrow">On your statement</dt>
+                <dt className="type-eyebrow">{open.source === "manual" ? "Description" : "On your statement"}</dt>
                 <dd className="mt-1 break-words font-mono text-[13px] text-muted">{open.name}</dd>
               </div>
               {open.authorizedDate && open.authorizedDate !== open.date ? (
@@ -99,6 +107,18 @@ export function TransactionList({ txns, accounts, today }: { txns: TxnDetail[]; 
                 </div>
               ) : null}
             </dl>
+            {open.source && open.source !== "bank" ? (
+              <Button
+                variant="secondary"
+                className="self-start"
+                onClick={() => {
+                  setEditing(open);
+                  setOpen(null);
+                }}
+              >
+                <Pencil className="size-4" aria-hidden /> Edit or delete
+              </Button>
+            ) : null}
             {open.merchantWebsite ? (
               <a href={open.merchantWebsite} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent hover:underline">
                 Open merchant <ArrowUpRight className="size-4" aria-hidden />
@@ -106,6 +126,14 @@ export function TransactionList({ txns, accounts, today }: { txns: TxnDetail[]; 
             ) : null}
           </div>
         </Sheet>
+      ) : null}
+      {editing ? (
+        <EntrySheet
+          entry={{ id: editing.id, name: editing.merchantName, amount: editing.amount, category: editing.category, date: editing.date, accountId: editing.accountId }}
+          accounts={manualAccounts.some((a) => a.id === editing.accountId) ? manualAccounts : [...manualAccounts, ...accounts.filter((a) => a.id === editing.accountId)]}
+          today={today}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
     </>
   );
