@@ -37,6 +37,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
   const m = computeMoney(base, today, period);
   const configured = Boolean(plaidConfig() && integrationsEncryptionKey()) && !isDemo;
   const { banks, manual, tracking: connected } = moneySources(base);
+  const hasBalances = base.accounts.some((a) => a.currentBalance !== null);
   const manualAccounts = manual ? base.accounts.filter((a) => a.connectionId === manual.id) : [];
   const importing = banks.some((c) => c.status === "connected" && c.history !== "complete");
   const ov = m.overview;
@@ -70,6 +71,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
       <div className="flex flex-col gap-14">
         {connected ? (
           <section aria-labelledby="overview-title" className="grid animate-fade-in gap-10 md:grid-cols-[1.25fr_1fr]">
+            {hasBalances ? (
             <div>
               <p id="overview-title" className="type-eyebrow">
                 {ov.netWorth !== null ? "Net worth" : "Across your accounts"}
@@ -99,6 +101,16 @@ export default async function MoneyPage({ searchParams }: PageProps<"/money">) {
               </ul>
               {ov.netWorth === null ? <p className="mt-3 max-w-[40ch] text-[13px] text-muted">Add your credit cards and loans too, and this becomes your net worth.</p> : null}
             </div>
+            ) : (
+              // Only spending logged so far, no balances: lead with the month, not a $0 balance.
+              <div>
+                <p id="overview-title" className="type-eyebrow">
+                  Spent this month
+                </p>
+                <p className="type-display type-num mt-2 text-[56px] leading-[0.95] sm:text-[72px]">{money(m.thisMonth.spending)}</p>
+                <p className="mt-5 max-w-[40ch] text-[13px] text-muted">Add your accounts with their balances, and this becomes your net worth.</p>
+              </div>
+            )}
             <div className="border-hairline md:border-l md:pl-10">
               <p className="type-eyebrow">This month</p>
               <dl className="type-num mt-3 flex flex-col gap-3">
