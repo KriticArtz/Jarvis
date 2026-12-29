@@ -17,7 +17,7 @@ export function NativeSettingsLink() {
   if (!shell) return null;
   return (
     <a href="/native/settings" className={buttonClass("secondary", "md", "w-full")}>
-      <Smartphone className="size-4" aria-hidden /> This phone: Face ID, notifications, health sync
+      <Smartphone className="size-4 shrink-0" aria-hidden /> This phone: lock, notifications, health
     </a>
   );
 }
