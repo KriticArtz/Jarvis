@@ -78,7 +78,7 @@ const hhmm = (v: string | null | undefined) => (v ? v.slice(0, 5) : "");
  * slots. Quiet hours (shared with texts) always win, and nothing is sent while
  * email check-ins are off.
  */
-export function EmailScheduleForm({ schedule, quietHours }: { schedule: EmailSchedule; quietHours: string | null }) {
+export function EmailScheduleForm({ schedule, quietHours, dailyCheckIns }: { schedule: EmailSchedule; quietHours: string | null; dailyCheckIns?: number | null }) {
   const [state, action] = useActionState<ActionResult, FormData>(saveEmailSchedule, { ok: false });
   const err = state.fieldErrors ?? {};
   const slots = [
@@ -111,6 +111,7 @@ export function EmailScheduleForm({ schedule, quietHours }: { schedule: EmailSch
       ))}
       <p className="text-sm text-muted">
         Times are in your timezone (Profile below).{quietHours ? ` Nothing is sent during quiet hours (${quietHours}).` : ""}
+        {dailyCheckIns ? ` Your plan includes ${dailyCheckIns} check-ins a day, by push and email together.` : ""}
       </p>
       <FormMessage tone={state.ok ? "success" : "error"}>{state.ok ? state.message : state.error}</FormMessage>
       <div>

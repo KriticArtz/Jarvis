@@ -34,6 +34,7 @@ import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { IntegrationList, type LiveState } from "@/components/brand/integration-list";
 import { SettingsSectionNav } from "@/components/settings/section-nav";
 import { getEntitlement } from "@/lib/billing/entitlement";
+import { PLAN_LIMITS } from "@/lib/billing/plans";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -148,7 +149,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
               {prefs ? (
                 <div className="mt-5 border-t border-hairline pt-5">
                   <h3 className="mb-3 text-sm font-semibold">When to check in</h3>
-                  <EmailScheduleForm schedule={prefs} quietHours={quietHoursLabel(prefs.quiet_hours_start, prefs.quiet_hours_end)} />
+                  <EmailScheduleForm
+                    schedule={prefs}
+                    quietHours={quietHoursLabel(prefs.quiet_hours_start, prefs.quiet_hours_end)}
+                    dailyCheckIns={plan.earlyAccess && plan.plan === "free" ? null : PLAN_LIMITS[plan.tier].checkInsPerDay}
+                  />
                 </div>
               ) : null}
               {sentEmails.data?.length ? (
@@ -313,7 +318,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
               ? "Pro is on. See your usage, renewal date and how to manage it."
               : plan.earlyAccess
                 ? `Every feature is included until ${brand.name} launches. When plans start, you'll hear from us first; nothing is ever charged without your OK.`
-                : "Free covers everything you do yourself. Pro adds the advisor all day, AI plans, texts, email check-ins and bank linking."}
+                : "Free covers everything you do yourself, plus daily check-ins from the advisor. Pro adds the advisor all day, AI plans, texting and bank linking."}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/billing" className="text-[14px] font-medium text-accent hover:underline">
