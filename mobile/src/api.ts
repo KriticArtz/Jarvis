@@ -1,6 +1,7 @@
 import { accessToken } from "./auth";
 import { config } from "./config";
 import type { HealthProvider, SyncPayload } from "./health/types";
+import type { CalendarSyncPayload } from "./calendar/normalize";
 
 /**
  * Client for the existing Arovenna native endpoints (/api/integrations/fitness/*).
@@ -49,6 +50,11 @@ export const api = {
   report: (provider: HealthProvider, issue: "permission_denied" | "sync_failed") =>
     call<{ reported: boolean }>("/api/integrations/fitness/status", { method: "POST", body: { provider, issue } }),
   disconnect: (provider: HealthProvider) => call<{ disconnected: boolean }>("/api/integrations/fitness/disconnect", { method: "POST", body: { provider } }),
+  /** Apple Calendar (iPhone), read on the device. */
+  calendarStatus: () => call<{ connected: boolean; lastSyncedAt: string | null }>("/api/integrations/apple-calendar/status", { method: "GET" }),
+  calendarConnect: () => call<{ connected: boolean }>("/api/integrations/apple-calendar/connect", { method: "POST", body: {} }),
+  calendarSync: (payload: CalendarSyncPayload) => call<unknown>("/api/integrations/apple-calendar/sync", { method: "POST", body: payload }),
+  calendarDisconnect: () => call<unknown>("/api/integrations/apple-calendar/disconnect", { method: "POST", body: {} }),
   /** Push notifications for this phone (Expo push token). */
   registerPush: (token: string, platform: "ios" | "android", label?: string) =>
     call<{ registered: boolean }>("/api/push/devices", { method: "POST", body: { kind: "expo", token, platform, ...(label ? { label: label.slice(0, 80) } : {}) } }),

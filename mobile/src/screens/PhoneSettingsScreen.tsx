@@ -4,6 +4,8 @@ import Constants from "expo-constants";
 import { biometrics, lockEnabled, setLockEnabled, type Biometrics } from "../lock";
 import { enablePush, disablePush, pushStatus, sendTestPush, type PushResult } from "../push";
 import { healthSource } from "../health";
+import { api } from "../api";
+import { calendarSupported, connectCalendar, disconnectCalendar, syncCalendarNow, type CalendarResult } from "../calendar";
 import { Button, Pill } from "../ui/brand";
 import { SERIF, useColors } from "../ui/theme";
 
@@ -27,13 +29,24 @@ export function PhoneSettingsScreen({ onClose, onOpenHealth, onPushChanged }: { 
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const health = healthSource();
+  const [cal, setCal] = useState<{ connected: boolean; lastSyncedAt: string | null } | null>(null);
+  const [calNote, setCalNote] = useState<CalendarResult | null>(null);
 
   const load = useCallback(async () => {
     const [p, b, l] = await Promise.all([pushStatus(), biometrics(), lockEnabled()]);
     setPush(p);
     setBio(b);
     setLocked(l);
+    if (calendarSupported) setCal(await api.calendarStatus().catch(() => ({ connected: false, lastSyncedAt: null })));
   }, []);
+
+  const runCal = async (name: string, fn: () => Promise<CalendarResult>) => {
+    setBusy(name);
+    setCalNote(null);
+    setCalNote(await fn().catch(() => ({ ok: false as const, message: "Something went wrong. Check your connection and try again." })));
+    setCal(await api.calendarStatus().catch(() => cal));
+    setBusy(null);
+  };
 
   useEffect(() => {
     void load();
@@ -106,6 +119,30 @@ export function PhoneSettingsScreen({ onClose, onOpenHealth, onPushChanged }: { 
                 trackColor={{ true: c.accent, false: c.surface2 }}
               />
             </View>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: c.surface }]}>
+            <View style={styles.row}>
+              <Text style={[styles.title, { color: c.text }]}>{calendarSupported ? "Apple Calendar" : "Calendar"}</Text>
+              {calendarSupported && cal ? <Pill label={cal.connected ? "Connected" : "Not connected"} tone={cal.connected ? "success" : "neutral"} c={c} /> : null}
+            </View>
+            {calendarSupported ? (
+              <>
+                <Text style={[styles.body, { color: c.muted }]}>Your events from the Calendar app, so plans fit around them. Read-only: Arovenna never changes your calendar.</Text>
+                {cal?.lastSyncedAt ? <Text style={[styles.small, { color: c.muted }]}>Last synced {new Date(cal.lastSyncedAt).toLocaleString()}</Text> : null}
+                {!cal?.connected ? (
+                  <Button label={busy === "cal" ? "Connecting…" : "Connect Apple Calendar"} c={c} disabled={!!busy || !cal} onPress={() => void runCal("cal", connectCalendar)} />
+                ) : (
+                  <>
+                    <Button label={busy === "cal" ? "Syncing…" : "Sync now"} variant="secondary" c={c} disabled={!!busy} onPress={() => void runCal("cal", syncCalendarNow)} />
+                    <Button label={busy === "caloff" ? "Disconnecting…" : "Disconnect and delete synced events"} variant="ghost" c={c} disabled={!!busy} onPress={() => void runCal("caloff", disconnectCalendar)} />
+                  </>
+                )}
+                {calNote ? <Text style={[styles.small, { color: calNote.ok ? c.success : c.danger }]}>{calNote.message}</Text> : null}
+              </>
+            ) : (
+              <Text style={[styles.body, { color: c.muted }]}>Connect Google Calendar in Arovenna on the web (Settings → Integrations), and your events show here too.</Text>
+            )}
           </View>
 
           <Pressable accessibilityRole="button" onPress={onOpenHealth} style={({ pressed }) => [styles.card, { backgroundColor: c.surface, opacity: pressed ? 0.85 : 1 }]}>

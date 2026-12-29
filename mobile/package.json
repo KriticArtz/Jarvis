@@ -16,6 +16,7 @@
     "@supabase/supabase-js": "^2.117.2",
     "expo": "~57.0.26",
     "expo-build-properties": "~57.0.22",
+    "expo-calendar": "~57.0.5",
     "expo-constants": "~57.0.20",
     "expo-dev-client": "~57.0.19",
     "expo-device": "~57.0.2",

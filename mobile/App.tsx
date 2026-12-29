@@ -7,6 +7,7 @@ import type { Session } from "@supabase/supabase-js";
 import { signOut, supabase } from "./src/auth";
 import { configProblem } from "./src/config";
 import { syncIfDue } from "./src/sync";
+import { forgetCalendar, syncCalendarIfDue } from "./src/calendar";
 import { forgetPushDevice, pathFromResponse, refreshPushRegistration, type PushResult } from "./src/push";
 import { clearLock, lockEnabled, RELOCK_AFTER_MS } from "./src/lock";
 import { forget as forgetPurchases, identify as identifyPurchases } from "./src/purchases";
@@ -59,10 +60,14 @@ function Shell() {
   useEffect(() => {
     if (!session) return;
     void syncIfDue();
+    void syncCalendarIfDue();
     void refreshPushRegistration();
     void identifyPurchases(session.user.id);
     const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") void syncIfDue();
+      if (s === "active") {
+        void syncIfDue();
+        void syncCalendarIfDue();
+      }
     });
     return () => sub.remove();
   }, [session]);
@@ -103,6 +108,7 @@ function Shell() {
     void (async () => {
       await forgetPushDevice();
       await forgetPurchases();
+      await forgetCalendar();
       await clearLock();
       await signOut();
     })();

@@ -50,6 +50,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.VIBRATE",
+      // Calendars on Android come through Google Calendar on the web, not the device.
+      "android.permission.READ_CALENDAR",
+      "android.permission.WRITE_CALENDAR",
     ],
   },
   plugins: [
@@ -75,6 +78,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         color: "#10261c",
         // APNs environment: development builds use the sandbox.
         mode: process.env.EAS_BUILD_PROFILE === "development" ? "development" : "production",
+      },
+    ],
+    [
+      "expo-calendar",
+      {
+        // Read-only: Arovenna shows Apple Calendar events and never changes them.
+        calendarPermission: "Arovenna reads your calendar so your plans fit around your events. It never changes your calendar.",
+        // Reminders aren't used: no permission string.
+        remindersPermission: false,
       },
     ],
     [

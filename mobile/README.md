@@ -22,7 +22,11 @@ layer does what a browser can't:
   fallback and a privacy cover in the app switcher (`src/lock`).
 - **Share sheet** for progress (web `ShareButton` → native `Share`).
 - **Offline screen** that recovers by itself when the connection returns.
-- **This phone** (native settings: notifications, app lock, health sync),
+- **Apple Calendar (iPhone)**: reads events read-only with EventKit (past 7
+  days, next 30) and syncs them to `/api/integrations/apple-calendar/*` on
+  open and foreground, at most every 30 minutes (`src/calendar`). Android
+  users connect Google Calendar on the web instead.
+- **This phone** (native settings: notifications, app lock, Apple Calendar, health sync),
   opened from Settings in the app.
 - **Pro subscriptions** through Apple / Google billing via RevenueCat, when
   `/upgrade` or `/billing` asks (`src/purchases.ts`).
