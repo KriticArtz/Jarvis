@@ -176,7 +176,7 @@ export default async function HomePage() {
       next,
       routinesToday: routines.filter((r) => r.days_of_week.includes(dow)).length,
       remindersToday: remindersOn(reminders, dow).length,
-      calendarConnected: connected("google_calendar"),
+      calendarConnected: connected("google_calendar") || connected("apple_calendar"),
     }),
     healthArea({ today, days: healthDays, syncedFrom: fitness?.sources ?? [], workoutDates: fitness?.workouts.map((w) => w.date) ?? [] }),
     financesArea(money, { banksAvailable: Boolean(plaidConfig()) && !isDemo }),
@@ -290,7 +290,7 @@ export default async function HomePage() {
   const setup: SetupItem[] = [
     { key: "rhythm", title: "Your daily rhythm", body: "Wake, sleep and work hours, so plans fit real life.", href: "/settings#schedule", done: Boolean(profile.wake_time && profile.sleep_time) },
     { key: "goals", title: "Another goal or habit", body: "Arovenna works best with two or three.", href: "/goals?new=1", done: goals.length >= 2 },
-    { key: "calendar", title: "Connect your calendar", body: "Plan around what's already booked.", href: "/settings#integrations", done: connected("google_calendar") },
+    { key: "calendar", title: "Connect your calendar", body: "Plan around what's already booked.", href: "/settings#integrations", done: connected("google_calendar") || connected("apple_calendar") },
     { key: "health", title: "Health data", body: "Steps, sleep and workouts from your phone.", href: "/health", done: connected("apple_health") || connected("health_connect") },
     { key: "checkins", title: "Check-ins", body: `Let ${assistantName} reach you by text or email.`, href: "/settings#email-checkins", done: Boolean(prefs?.email_enabled) || canReceiveSms(profile, prefs, { requireVerified: false }) },
     { key: "advisor", title: "Meet your Advisor", body: "Give it a name and a voice that suits you.", href: "/settings#your-ai", done: Boolean(profile.assistant_name || profile.assistant_personality) },
