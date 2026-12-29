@@ -205,3 +205,29 @@ See `.env.example`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 `INTEGRATIONS_ENCRYPTION_KEY`, and `NEXT_PUBLIC_APP_URL` (used for the
 redirect URI). Without them, Settings shows the calendar as "Not configured on
 this server" and nothing else changes.
+
+## Apple Calendar (iPhone app)
+
+Websites can't sign in to iCloud calendars, so the iPhone app reads them with
+EventKit (`expo-calendar`) and syncs them here. Apple events are read-only in
+Arovenna (changed in Apple Calendar); the advisor and the Calendar page see
+them alongside Google events. Android users connect Google Calendar on the web.
+
+All routes take `Authorization: Bearer <Supabase access token>`; anonymous
+(demo/guest) users are refused.
+
+| Route | Body | Result |
+|---|---|---|
+| `POST /api/integrations/apple-calendar/connect` | `{}` | `{ connected: true }` |
+| `POST /api/integrations/apple-calendar/disconnect` | `{}` | deletes the connection and every stored Apple event |
+| `GET /api/integrations/apple-calendar/status` | | `{ connected, lastSyncedAt }` |
+| `POST /api/integrations/apple-calendar/sync` | `{ from, to, events }` | `{ ok, saved, removed }`; 409 if not connected |
+
+`from`/`to` are ISO datetimes with an offset, at most 45 days apart (the app
+sends the past 7 and next 30 days). The batch is the full truth for the
+window: Apple events starting inside it that aren't in the batch are deleted.
+Each event: `{ id, calendarId, title, startsAt, endsAt, allDay, startDate?,
+endDate?, timeZone?, location?, isBusy? }`; `id` is unique per occurrence
+(`${eventIdentifier}:${occurrenceStart}`), all-day `endDate` is exclusive.
+Limits: 1,500 events, 1 MB. Cancelled and declined events are left out. Notes,
+attendees and URLs are never sent. Code: `src/lib/integrations/apple-calendar/`.

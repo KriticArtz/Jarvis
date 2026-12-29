@@ -11,7 +11,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
  * Phone verification status + flow. Only rendered when verification is
  * enabled, required, or already done (see Settings page).
  */
-export function PhoneVerification({ verified, mode, required }: { verified: boolean; mode: "off" | "test"; required: boolean }) {
+export function PhoneVerification({ verified, mode, required }: { verified: boolean; mode: "off" | "test" | "twilio"; required: boolean }) {
   const [sent, setSent] = useState<VerificationActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   const [state, confirm] = useActionState<VerificationActionResult, FormData>(confirmVerificationCode, { ok: false });

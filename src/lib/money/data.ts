@@ -9,6 +9,8 @@ import { addDaysIso, budgetStatus, cashFlow, debtToIncome, overview, projectGoal
 
 export interface Connection {
   id: string;
+  /** plaid: a linked bank. manual: accounts and entries the person added by hand (at most one). */
+  provider: "plaid" | "manual";
   institutionName: string;
   status: "connected" | "reauth_required" | "error";
   lastSyncedAt: string | null;
@@ -38,15 +40,18 @@ export interface StoredGoal {
   status: string;
 }
 
+export type EntrySource = "bank" | "manual" | "import";
+export const entrySource = (v: unknown): EntrySource => (v === "manual" || v === "import" ? v : "bank");
+
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 export async function loadMoneyBase(db: DB, userId: string, opts: { since: string }) {
   const [connections, accounts, txns, recurring, goals, budgets, income] = await Promise.all([
-    db.from("financial_connections").select("id, institution_name, status, last_synced_at, history_status").eq("user_id", userId).order("created_at"),
+    db.from("financial_connections").select("id, provider, institution_name, status, last_synced_at, history_status").eq("user_id", userId).order("created_at"),
     db.from("financial_accounts").select("id, connection_id, name, type, subtype, mask, current_balance, available_balance, credit_limit").eq("user_id", userId).order("name"),
     db
       .from("financial_transactions")
-      .select("id, date, authorized_date, name, amount, category, merchant_key, merchant_name, pending, account_id, merchant_website")
+      .select("id, date, authorized_date, name, amount, category, merchant_key, merchant_name, pending, account_id, merchant_website, entry_source")
       .eq("user_id", userId)
       .gte("date", opts.since)
       .order("date", { ascending: false })
@@ -62,7 +67,7 @@ export async function loadMoneyBase(db: DB, userId: string, opts: { since: strin
   ]);
   return {
     connections: (connections.data ?? []).map(
-      (c): Connection => ({ id: String(c.id), institutionName: String(c.institution_name ?? "Bank"), status: c.status as Connection["status"], lastSyncedAt: (c.last_synced_at as string | null) ?? null, history: (c.history_status as Connection["history"]) ?? "complete" }),
+      (c): Connection => ({ id: String(c.id), provider: c.provider === "manual" ? "manual" : "plaid", institutionName: String(c.institution_name ?? "Bank"), status: c.status as Connection["status"], lastSyncedAt: (c.last_synced_at as string | null) ?? null, history: (c.history_status as Connection["history"]) ?? "complete" }),
     ),
     accounts: (accounts.data ?? []).map(
       (a): MoneyAccount => ({
@@ -78,8 +83,9 @@ export async function loadMoneyBase(db: DB, userId: string, opts: { since: strin
       }),
     ),
     txns: (txns.data ?? []).map(
-      (t): MoneyTxn & { name: string; authorizedDate: string | null } => ({
+      (t): MoneyTxn & { name: string; authorizedDate: string | null; source: EntrySource } => ({
         name: String(t.name),
+        source: entrySource(t.entry_source),
         authorizedDate: (t.authorized_date as string | null) ?? null,
         id: String(t.id),
         date: String(t.date),
@@ -132,6 +138,13 @@ export async function loadMoneyBase(db: DB, userId: string, opts: { since: strin
 }
 
 export type MoneyBase = Awaited<ReturnType<typeof loadMoneyBase>>;
+
+/** Linked banks, the hand-kept connection (if any), and whether there's anything to show. */
+export function moneySources(base: Pick<MoneyBase, "connections" | "accounts" | "txns">) {
+  const banks = base.connections.filter((c) => c.provider === "plaid");
+  const manual = base.connections.find((c) => c.provider === "manual") ?? null;
+  return { banks, manual, tracking: base.accounts.length > 0 || base.txns.length > 0 };
+}
 
 /** The whole command center, computed. */
 export function computeMoney(base: MoneyBase, today: string, period: Period) {

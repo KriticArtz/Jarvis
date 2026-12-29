@@ -580,11 +580,6 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    update public.financial_accounts set current_balance = 1000000;
-    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
-  exception when insufficient_privilege then null;
-  end;
-  begin
     update public.recurring_payments set average_amount = 1 where id = '42000000-0000-0000-0000-000000000021';
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
@@ -595,13 +590,69 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    delete from public.financial_transactions;
+    insert into public.financial_goals (user_id, name, target_amount, account_id)
+      values ('00000000-0000-0000-0000-000000000021', 'Sneaky', 100, '41000000-0000-0000-0000-000000000022');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- Bank-synced rows stay untouchable even though manual rows are writable (RLS filters them out).
+update public.financial_accounts set current_balance = 1000000;
+delete from public.financial_transactions;
+update public.financial_transactions set amount = 1000000;
+do $$ begin
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000021') <> 3240 then raise exception 'M1 changed a bank balance'; end if;
+  if (select count(*) from public.financial_transactions) <> 1 then raise exception 'M1 deleted a bank transaction'; end if;
+  if (select amount from public.financial_transactions limit 1) <> -15.49 then raise exception 'M1 changed a bank transaction'; end if;
+end $$;
+-- Manual tracking: one manual connection of their own, accounts and entries under it.
+insert into public.financial_connections (id, user_id, provider, item_id, institution_name)
+  values ('40000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000021', 'Added by you');
+insert into public.financial_accounts (id, user_id, connection_id, provider_account_id, name, type, current_balance)
+  values ('41000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', 'm-1', 'Cash', 'depository', 200);
+update public.financial_accounts set current_balance = 150 where id = '41000000-0000-0000-0000-000000000031';
+insert into public.financial_transactions (id, user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+  values ('43000000-0000-0000-0000-000000000031', '00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000031', 'manual:1', current_date, 'Lunch', 'lunch', -12, 'dining', 'manual');
+update public.financial_transactions set category = 'groceries' where id = '43000000-0000-0000-0000-000000000031';
+do $$ begin
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000031') <> 150 then raise exception 'M1 cannot update a manual balance'; end if;
+  if (select category from public.financial_transactions where id = '43000000-0000-0000-0000-000000000031') <> 'groceries' then raise exception 'M1 cannot edit a manual entry'; end if;
+  -- A second manual connection, someone else's manual id, a plaid row, a forged source or a foreign account are all refused.
+  begin
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'plaid', 'forged-item');
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
   end;
   begin
-    insert into public.financial_goals (user_id, name, target_amount, account_id)
-      values ('00000000-0000-0000-0000-000000000021', 'Sneaky', 100, '41000000-0000-0000-0000-000000000022');
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000022');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_connections (user_id, provider, item_id) values ('00000000-0000-0000-0000-000000000021', 'manual', 'manual:00000000-0000-0000-0000-000000000021');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.financial_accounts (user_id, connection_id, provider_account_id, name, type)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000021', 'forged', 'Forged', 'depository');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000031', 'manual:2', current_date, 'x', 'x', 5, 'income', 'bank');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.financial_transactions (user_id, connection_id, account_id, provider_transaction_id, date, name, merchant_key, amount, category, entry_source)
+      values ('00000000-0000-0000-0000-000000000021', '40000000-0000-0000-0000-000000000031', '41000000-0000-0000-0000-000000000021', 'manual:3', current_date, 'x', 'x', 5, 'income', 'manual');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.financial_transactions set merchant_website = 'https://evil.example' where id = '43000000-0000-0000-0000-000000000031';
     raise exception 'EXPECTED_FAILURE_NOT_RAISED';
   exception when insufficient_privilege then null;
   end;
@@ -621,6 +672,10 @@ end $$;
 update public.recurring_payments set decision = 'cancel';
 update public.financial_goals set target_amount = 1;
 delete from public.financial_budgets;
+update public.financial_transactions set amount = 1;
+delete from public.financial_transactions;
+update public.financial_accounts set current_balance = 1;
+delete from public.financial_accounts where user_id = '00000000-0000-0000-0000-000000000021';
 set role anon;
 do $$ begin
   begin
@@ -634,11 +689,13 @@ do $$ begin
   if (select decision from public.recurring_payments where id = '42000000-0000-0000-0000-000000000021') <> 'review' then raise exception 'M2 changed M1 recurring'; end if;
   if (select target_amount from public.financial_goals where user_id = '00000000-0000-0000-0000-000000000021') <> 10000 then raise exception 'M2 changed M1 goal'; end if;
   if (select count(*) from public.financial_budgets where user_id = '00000000-0000-0000-0000-000000000021') <> 1 then raise exception 'M2 deleted M1 budget'; end if;
+  if (select amount from public.financial_transactions where id = '43000000-0000-0000-0000-000000000031') <> -12 then raise exception 'M2 changed M1 manual entry'; end if;
+  if (select current_balance from public.financial_accounts where id = '41000000-0000-0000-0000-000000000031') <> 150 then raise exception 'M2 changed M1 manual account'; end if;
 end $$;
 -- Disconnecting an institution removes its accounts and transactions; deleting the account removes everything.
 delete from public.financial_connections where id = '40000000-0000-0000-0000-000000000021';
 do $$ begin
-  if exists (select 1 from public.financial_transactions where user_id = '00000000-0000-0000-0000-000000000021')
+  if exists (select 1 from public.financial_transactions where connection_id = '40000000-0000-0000-0000-000000000021')
      or exists (select 1 from public.financial_credentials where user_id = '00000000-0000-0000-0000-000000000021') then
     raise exception 'bank data survived disconnect';
   end if;

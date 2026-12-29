@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronRight, Plus, RefreshCw } from "lucide-react";
 import { disconnectInstitution, refreshMoney } from "@/lib/actions/money";
 import { money } from "@/lib/money/format";
 import type { MoneyAccount } from "@/lib/money/summary";
@@ -11,8 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { ConnectBankButton } from "./connect-bank";
+import { AccountSheet, type ManualAccount } from "./manual";
 
 const TYPE_LABEL: Record<MoneyAccount["type"], string> = { depository: "Cash", credit: "Credit card", loan: "Loan", investment: "Investments", other: "Other" };
+
+function manualLabel(a: MoneyAccount): string {
+  if (a.type === "depository") return a.subtype === "savings" ? "Savings" : a.subtype === "cash" ? "Cash" : "Checking";
+  return TYPE_LABEL[a.type];
+}
 
 function synced(iso: string | null): string {
   if (!iso) return "Not synced yet";
@@ -23,8 +29,15 @@ function synced(iso: string | null): string {
   return hours < 48 ? `Synced ${hours} hr ago` : `Synced ${Math.round(hours / 24)} days ago`;
 }
 
-/** Connected institutions and their accounts, with refresh / reconnect / disconnect. */
-export function AccountsSection({ connections, accounts, configured }: { connections: Connection[]; accounts: MoneyAccount[]; configured: boolean }) {
+/**
+ * Accounts: the ones you keep by hand ("Added by you", editable), and linked
+ * banks (read-only) with refresh / reconnect / disconnect.
+ */
+export function AccountsSection({ connections: all, accounts, configured }: { connections: Connection[]; accounts: MoneyAccount[]; configured: boolean }) {
+  const connections = all.filter((c) => c.provider === "plaid");
+  const manualConn = all.find((c) => c.provider === "manual");
+  const manual = manualConn ? accounts.filter((a) => a.connectionId === manualConn.id) : [];
+  const [editing, setEditing] = useState<ManualAccount | "new" | null>(null);
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -51,17 +64,47 @@ export function AccountsSection({ connections, accounts, configured }: { connect
           <h2 id="accounts-title" className="text-title font-semibold">
             Accounts
           </h2>
-          <p className="text-[14px] text-muted">Read-only. We can see balances and transactions — never move money.</p>
+          <p className="text-[14px] text-muted">Nothing here can move money. Linked banks are read-only.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setEditing("new")}>
+            <Plus className="size-4" aria-hidden /> Add account
+          </Button>
           {connections.length ? (
             <Button variant="secondary" onClick={() => refresh()} disabled={pending}>
               <RefreshCw className="size-4" aria-hidden /> Refresh
             </Button>
           ) : null}
-          <ConnectBankButton configured={configured} variant={connections.length ? "secondary" : "primary"} label={connections.length ? "Add an institution" : undefined} />
+          <ConnectBankButton configured={configured} variant="secondary" label={connections.length ? "Link another bank" : undefined} pro />
         </div>
       </div>
+      {manual.length ? (
+        <div className={connections.length ? "mb-8" : undefined} data-institution="Added by you">
+          <h3 className="mb-2 text-[16px] font-semibold">Added by you</h3>
+          <ul className="divide-y divide-hairline border-y border-hairline">
+            {manual.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(a)}
+                  className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-surface-2/50 focus-visible:bg-surface-2 focus-visible:outline-none"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-medium">{a.name}</span>
+                    <span className="block text-[13px] text-muted">{a.subtype === "spending" ? "Spending you log without an account" : manualLabel(a)}</span>
+                  </span>
+                  <span className="flex items-center gap-2 text-right">
+                    <span className={a.currentBalance === null ? "text-[13px] text-muted" : "type-num text-[15px] font-medium"}>
+                      {a.currentBalance === null ? "Balance not tracked" : money(a.type === "credit" || a.type === "loan" ? -Math.abs(a.currentBalance) : a.currentBalance, { cents: true })}
+                    </span>
+                    <ChevronRight className="size-4 text-muted" aria-hidden />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {connections.length ? (
         <div className="flex flex-col gap-8">
           {connections.map((c) => {
@@ -117,9 +160,10 @@ export function AccountsSection({ connections, accounts, configured }: { connect
             );
           })}
         </div>
-      ) : (
-        <p className="text-[15px] text-muted">No accounts connected yet.</p>
+      ) : manual.length ? null : (
+        <p className="text-[15px] text-muted">No accounts yet. Add one by hand, or link your bank with Pro.</p>
       )}
+      {editing ? <AccountSheet account={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
       {removing ? (
         <Sheet
           open
