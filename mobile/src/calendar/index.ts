@@ -53,15 +53,16 @@ export async function syncCalendarNow(): Promise<CalendarResult> {
   if ((await calendarPermission()) !== "granted") return { ok: false, message: "Calendar access is off. Allow it in Settings → Privacy & Security → Calendars → Arovenna." };
   try {
     const payload = await readEvents();
+    let res: { saved: number };
     try {
-      await api.calendarSync(payload);
+      res = await api.calendarSync(payload);
     } catch (err) {
       if (!(err instanceof ApiError) || err.status !== 409) throw err;
       await api.calendarConnect();
-      await api.calendarSync(payload);
+      res = await api.calendarSync(payload);
     }
     await SecureStore.setItemAsync(LAST_SYNC_KEY, new Date().toISOString());
-    const n = payload.events.length;
+    const n = typeof res.saved === "number" ? res.saved : payload.events.length;
     return { ok: true, message: `Synced ${n} event${n === 1 ? "" : "s"}.` };
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return { ok: false, message: "Please sign in again." };

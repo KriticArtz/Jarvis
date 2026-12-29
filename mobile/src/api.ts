@@ -53,8 +53,8 @@ export const api = {
   /** Apple Calendar (iPhone), read on the device. */
   calendarStatus: () => call<{ connected: boolean; lastSyncedAt: string | null }>("/api/integrations/apple-calendar/status", { method: "GET" }),
   calendarConnect: () => call<{ connected: boolean }>("/api/integrations/apple-calendar/connect", { method: "POST", body: {} }),
-  calendarSync: (payload: CalendarSyncPayload) => call<unknown>("/api/integrations/apple-calendar/sync", { method: "POST", body: payload }),
-  calendarDisconnect: () => call<unknown>("/api/integrations/apple-calendar/disconnect", { method: "POST", body: {} }),
+  calendarSync: (payload: CalendarSyncPayload) => call<{ ok: true; saved: number; removed: number }>("/api/integrations/apple-calendar/sync", { method: "POST", body: payload }),
+  calendarDisconnect: () => call<{ disconnected: boolean }>("/api/integrations/apple-calendar/disconnect", { method: "POST", body: {} }),
   /** Push notifications for this phone (Expo push token). */
   registerPush: (token: string, platform: "ios" | "android", label?: string) =>
     call<{ registered: boolean }>("/api/push/devices", { method: "POST", body: { kind: "expo", token, platform, ...(label ? { label: label.slice(0, 80) } : {}) } }),
