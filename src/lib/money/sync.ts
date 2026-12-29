@@ -25,7 +25,7 @@ export type SyncFailure = "not_configured" | "not_found" | "reauth_required" | "
 async function accessTokenFor(admin: DB, userId: string, connectionId: string): Promise<{ token: string; cursor: string | null; itemId: string } | null> {
   const key = integrationsEncryptionKey();
   if (!key) return null;
-  const { data: conn } = await admin.from("financial_connections").select("id, item_id").eq("id", connectionId).eq("user_id", userId).maybeSingle();
+  const { data: conn } = await admin.from("financial_connections").select("id, item_id").eq("id", connectionId).eq("user_id", userId).eq("provider", "plaid").maybeSingle();
   if (!conn) return null;
   const { data: cred } = await admin.from("financial_credentials").select("access_token_enc, sync_cursor").eq("connection_id", connectionId).eq("user_id", userId).maybeSingle();
   const token = unseal(key, purpose(userId, String(conn.item_id)), cred?.access_token_enc as string | undefined);
@@ -39,7 +39,7 @@ export async function linkToken(cfg: PlaidConfig, admin: DB, userId: string, rec
       if (!access) return { ok: false, reason: "not_found" };
       return { ok: true, token: await createLinkToken(cfg, userId, access.token) };
     }
-    const { count } = await admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId);
+    const { count } = await admin.from("financial_connections").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("provider", "plaid");
     if ((count ?? 0) >= MAX_CONNECTIONS) return { ok: false, reason: "limit" };
     return { ok: true, token: await createLinkToken(cfg, userId) };
   } catch (err) {

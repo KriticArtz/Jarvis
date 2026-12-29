@@ -270,9 +270,9 @@ describe("formatting", () => {
 
 describe("assistant money context (read-only summary)", () => {
   const base = (over: Partial<import("./data").MoneyBase> = {}): import("./data").MoneyBase => ({
-    connections: [{ id: "c", institutionName: "Chase", status: "connected", lastSyncedAt: null, history: "complete" }],
+    connections: [{ id: "c", provider: "plaid", institutionName: "Chase", status: "connected", lastSyncedAt: null, history: "complete" }],
     accounts: [acct("depository", 3240), acct("investment", 6100), acct("credit", 918)],
-    txns: [tx("2026-10-01", 3200, "income", "Acme"), tx("2026-10-03", -1284, "shopping", "Store")].map((t) => ({ ...t, name: t.merchantName, authorizedDate: null })),
+    txns: [tx("2026-10-01", 3200, "income", "Acme"), tx("2026-10-03", -1284, "shopping", "Store")].map((t) => ({ ...t, name: t.merchantName, authorizedDate: null, source: "bank" as const })),
     recurring: Array.from({ length: 20 }, (_, i) => ({
       id: `r${i}`,
       merchantKey: `m${i}`,
@@ -318,7 +318,7 @@ describe("assistant money context (read-only summary)", () => {
     const history = [
       tx("2026-06-20", -40, "dining"), // partial first month: excluded
       ...["07", "08", "09"].flatMap((mo) => [tx(`2026-${mo}-01`, 3000, "income"), tx(`2026-${mo}-05`, -600, "groceries"), tx(`2026-${mo}-09`, -300, "dining")]),
-    ].map((t) => ({ ...t, name: t.merchantName, authorizedDate: null }));
+    ].map((t) => ({ ...t, name: t.merchantName, authorizedDate: null, source: "bank" as const }));
     const m = buildMoneyContext(base({ txns: history }), today)!;
     expect(m.typicalMonth).toMatchObject({ months: 3, income: 3000, spending: 900 });
     expect(m.typicalMonth!.topCategories[0]).toMatchObject({ amount: 600 });

@@ -85,7 +85,7 @@ async function refresh(connectionId: string | undefined, afterReconnect: boolean
   const ctx = await bankContext();
   if (!ctx.ok) return ctx.error;
   if (connectionId !== undefined && !uuid.safeParse(connectionId).success) return { ok: false, error: FAILURE.not_found };
-  const q = ctx.admin.from("financial_connections").select("id, last_synced_at, status").eq("user_id", ctx.session.userId);
+  const q = ctx.admin.from("financial_connections").select("id, last_synced_at, status").eq("user_id", ctx.session.userId).eq("provider", "plaid");
   const { data: conns } = connectionId ? await q.eq("id", connectionId) : await q;
   if (!conns?.length) return { ok: false, error: FAILURE.not_found };
   const due = conns.filter((c) => (afterReconnect && c.status !== "connected") || !c.last_synced_at || Date.now() - Date.parse(String(c.last_synced_at)) > MIN_SYNC_INTERVAL_MS);
