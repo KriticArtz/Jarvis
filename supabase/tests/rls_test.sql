@@ -824,6 +824,7 @@ begin
   insert into public.health_entries (user_id, entry_date, kind, sleep_minutes) values (uid, current_date, 'sleep', 450);
   insert into public.reminders (user_id, title, remind_at, goal_id) values (uid, 'Stretch', '07:30', g);
   insert into public.period_reviews (user_id, period, period_start, went_well) values (uid, 'month', date_trunc('month', current_date)::date, 'ok');
+  insert into public.push_devices (user_id, kind, token, platform) values (uid, 'expo', 'ExponentPushToken[' || tag || '-device-0001]', 'ios');
 end
 $f$;
 
@@ -847,7 +848,7 @@ declare
     'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'financial_accounts', 'financial_budgets', 'financial_connections',
     'financial_credentials', 'financial_goals', 'financial_income_profile', 'financial_transactions', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
     'goals', 'health_entries', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
-    'period_reviews', 'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'subscriptions', 'tasks', 'usage_alerts', 'user_memories', 'weekly_reviews'];
+    'period_reviews', 'phone_verifications', 'profiles', 'push_devices', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'subscriptions', 'tasks', 'usage_alerts', 'user_memories', 'weekly_reviews'];
   found text[];
   r record;
   n int;
@@ -932,6 +933,40 @@ begin
 end $$;
 delete from public.waitlist_signups;
 delete from public.waitlist_attempts;
+
+-- push_devices: server-written, owner-readable only; push history fits public.notifications.
+reset role;
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000f1', 'push-a@example.com'),
+  ('00000000-0000-0000-0000-0000000000f2', 'push-b@example.com');
+insert into public.push_devices (user_id, kind, token, platform, p256dh, auth_secret) values
+  ('00000000-0000-0000-0000-0000000000f1', 'expo', 'ExponentPushToken[aaaaaaaaaaaaaaaa]', 'ios', null, null),
+  ('00000000-0000-0000-0000-0000000000f2', 'web', 'https://push.example/endpoint-b', 'web', 'k', 'a');
+do $$ begin
+  begin
+    insert into public.push_devices (user_id, kind, token, platform) values ('00000000-0000-0000-0000-0000000000f2', 'web', 'https://push.example/no-keys', 'web');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when check_violation then null;
+  end;
+end $$;
+insert into public.notifications (user_id, channel, kind, body, dedupe_key) values ('00000000-0000-0000-0000-0000000000f1', 'push', 'reminder', 'Stretch', 'push:reminder:x:2026-12-29');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f1', false);
+do $$ begin
+  if (select count(*) from public.push_devices) <> 1 then raise exception 'A sees push devices that are not theirs'; end if;
+  begin
+    insert into public.push_devices (user_id, kind, token, platform) values ('00000000-0000-0000-0000-0000000000f1', 'expo', 'ExponentPushToken[bbbbbbbbbbbbbbbb]', 'ios');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.push_devices;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+delete from auth.users where id in ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2');
 
 -- ---------------------------------------------------------------------------
 -- Plans and billing

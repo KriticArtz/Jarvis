@@ -5,7 +5,7 @@ import { estimateCostUsd, type TokenUsage } from "./pricing";
 import { checkUsageAlert } from "@/lib/billing/gate";
 
 /** What a model call was for. Stored with every usage event. */
-export type AIFeature = "chat" | "sms_reply" | "email_reply" | "email_check_in" | "plan" | "insight" | "weekly_review" | "conversation_summary" | "onboarding";
+export type AIFeature = "chat" | "sms_reply" | "email_reply" | "email_check_in" | "plan" | "insight" | "weekly_review" | "conversation_summary" | "onboarding" | "push_check_in";
 
 export interface AICallMeta {
   /** Owner of the request; null only for calls not tied to a user. */

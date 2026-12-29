@@ -198,12 +198,13 @@ export type NotificationKind =
   | "evening_checkin"
   | "assistant_reply"
   | "test"
-  | "system";
+  | "system"
+  | "reminder";
 
 export interface NotificationRecord {
   id: string;
   user_id: string;
-  channel: "sms";
+  channel: "sms" | "push";
   kind: NotificationKind;
   body: string;
   status: "queued" | "sent" | "failed" | "skipped" | "test";

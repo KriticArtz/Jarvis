@@ -33,6 +33,7 @@ import { integrationCatalog } from "@/lib/integrations/catalog";
 import { serverCapabilities } from "@/lib/integrations/capabilities";
 import { IntegrationList, type LiveState } from "@/components/brand/integration-list";
 import { SettingsSectionNav } from "@/components/settings/section-nav";
+import { NativeSettingsLink } from "@/components/shell/native-settings-link";
 import { getEntitlement } from "@/lib/billing/entitlement";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -69,7 +70,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     getCommitments(supabase, userId),
     getNotificationPreferences(supabase, userId),
     getMemories(supabase, userId, 50),
-    supabase.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
+    supabase.from("notifications").select("*").eq("user_id", userId).eq("channel", "sms").order("created_at", { ascending: false }).limit(10),
     getConnections(supabase, userId),
     supabase.from("calendar_events").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("status", "cancelled").gte("ends_at", new Date().toISOString()),
     searchParams,
@@ -117,6 +118,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       <div className="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <SettingsSectionNav />
       <div className="flex min-w-0 flex-col gap-5">
+        <NativeSettingsLink />
         <Card id="your-ai" className="bg-assistant">
           <CardHeader title="Your AI" subtitle="Name your assistant and choose how it talks to you. Changes apply everywhere — chat, plans, reviews and texts." />
           <AssistantIdentityForm name={personalization.assistantName} personality={personalization.personality} />

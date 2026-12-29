@@ -348,6 +348,37 @@ export function turnstileSecretKey(): string | undefined {
   return read("TURNSTILE_SECRET_KEY");
 }
 
+/**
+ * Push notifications.
+ *   PUSH_MODE        "live" (default) sends; "disabled" sends nothing.
+ *   WEB_PUSH_*       VAPID keys for browsers (`npx web-push generate-vapid-keys`).
+ *                    Without them, push works in the phone app only.
+ *   EXPO_ACCESS_TOKEN optional; only needed if "enhanced push security" is on in Expo.
+ * Expo's push service and Web Push are both free.
+ */
+export type PushMode = "disabled" | "live";
+
+export function pushMode(): PushMode {
+  return read("PUSH_MODE")?.toLowerCase() === "disabled" ? "disabled" : "live";
+}
+
+export interface WebPushConfig {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+export function webPushConfig(): WebPushConfig | null {
+  const publicKey = read("WEB_PUSH_PUBLIC_KEY");
+  const privateKey = read("WEB_PUSH_PRIVATE_KEY");
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject: read("WEB_PUSH_SUBJECT") ?? "mailto:support@arovenna.com" };
+}
+
+export function expoAccessToken(): string | undefined {
+  return read("EXPO_ACCESS_TOKEN");
+}
+
 function readNumber(name: string, fallback: number): number {
   const n = Number(read(name));
   return Number.isFinite(n) && n >= 0 && read(name) !== undefined ? n : fallback;
