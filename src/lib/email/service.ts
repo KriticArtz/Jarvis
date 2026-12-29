@@ -1,4 +1,5 @@
 import "server-only";
+import { emailGate } from "@/lib/billing/gate";
 import { randomBytes } from "node:crypto";
 import type { DB } from "@/lib/data/db";
 import { appUrl, emailMode, resendConfig, type EmailMode } from "@/lib/env";
@@ -54,6 +55,9 @@ export async function emailEligibility(admin: DB, userId: string): Promise<Eligi
   if (error || !user) return { ok: false, reason: "Account not found." };
   if (user.is_anonymous) return { ok: false, reason: "Email isn't available in the demo." };
   if (!user.email || !user.email_confirmed_at) return { ok: false, reason: "Confirm your email address first." };
+  // Email check-ins and replies are part of Pro.
+  const plan = await emailGate(admin, userId);
+  if (!plan.ok) return { ok: false, reason: plan.message };
   return { ok: true, email: user.email.toLowerCase(), dailyLimit: Number(prefs.email_daily_limit) || 6 };
 }
 

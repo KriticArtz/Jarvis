@@ -725,6 +725,8 @@ declare
   ob uuid := gen_random_uuid(); fc uuid := gen_random_uuid(); fa uuid := gen_random_uuid();
 begin
   insert into public.recurring_commitments (user_id, title, start_time, end_time) values (uid, 'Work', '09:00', '17:00');
+  insert into public.subscriptions (user_id, source, status, provider_subscription_id) values (uid, 'stripe', 'active', 'sub_' || tag);
+  insert into public.usage_alerts (user_id, month, kind) values (uid, date '2027-02-01', 'ai_cost');
   insert into public.goals (id, user_id, title, goal_type, period) values (g, uid, 'Read', 'recurring', 'week');
   insert into public.daily_plans (user_id, plan_date) values (uid, current_date);
   insert into public.tasks (user_id, goal_id, title, task_date) values (uid, g, 't', current_date);
@@ -788,7 +790,7 @@ declare
     'daily_insights', 'daily_plans', 'email_inbound', 'email_outbound', 'financial_accounts', 'financial_budgets', 'financial_connections',
     'financial_credentials', 'financial_goals', 'financial_income_profile', 'financial_transactions', 'fitness_daily_summaries', 'fitness_workouts', 'goal_progress',
     'goals', 'health_entries', 'inbound_messages', 'integration_connections', 'integration_credentials', 'notification_preferences', 'notifications',
-    'period_reviews', 'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'tasks', 'user_memories', 'weekly_reviews'];
+    'period_reviews', 'phone_verifications', 'profiles', 'recurring_commitments', 'recurring_payments', 'reminders', 'saved_milestones', 'subscriptions', 'tasks', 'usage_alerts', 'user_memories', 'weekly_reviews'];
   found text[];
   r record;
   n int;
@@ -873,5 +875,64 @@ begin
 end $$;
 delete from public.waitlist_signups;
 delete from public.waitlist_attempts;
+
+-- ---------------------------------------------------------------------------
+-- Plans and billing
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000c1', 'plan-a@example.com'),
+  ('00000000-0000-0000-0000-0000000000c2', 'plan-b@example.com');
+
+-- The server records a subscription for A.
+insert into public.subscriptions (user_id, source, status, interval, current_period_end, provider_subscription_id)
+values ('00000000-0000-0000-0000-0000000000c1', 'stripe', 'active', 'month', now() + interval '30 days', 'sub_test_a');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+do $$ begin
+  if (select count(*) from public.subscriptions) <> 1 then raise exception 'A cannot read own subscription'; end if;
+  -- Nobody grants themselves Pro.
+  begin
+    insert into public.subscriptions (user_id, source, status, provider_subscription_id)
+    values ('00000000-0000-0000-0000-0000000000c1', 'manual', 'active', 'self-grant');
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.subscriptions set current_period_end = now() + interval '10 years';
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.billing_events;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.usage_alerts;
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ai_cost_since(now() - interval '30 days', null);
+    raise exception 'EXPECTED_FAILURE_NOT_RAISED';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+do $$ begin
+  if (select count(*) from public.subscriptions) <> 0 then raise exception 'B can see A subscription'; end if;
+end $$;
+reset role;
+
+-- Server sums work.
+do $$ begin
+  insert into public.ai_usage_events (user_id, feature, model, status, estimated_cost_usd)
+  values ('00000000-0000-0000-0000-0000000000c1', 'chat', 'x', 'ok', 0.25), ('00000000-0000-0000-0000-0000000000c2', 'chat', 'x', 'ok', 0.5);
+  if public.ai_cost_since(now() - interval '1 hour', '00000000-0000-0000-0000-0000000000c1') <> 0.25 then raise exception 'ai_cost_since per user wrong'; end if;
+  if public.ai_cost_since(now() - interval '1 hour', null) < 0.75 then raise exception 'ai_cost_since total wrong'; end if;
+end $$;
+delete from auth.users where id in ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c2');
 
 select 'RLS checks passed' as result;

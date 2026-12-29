@@ -318,3 +318,72 @@ export function waitlistOwnerEmails(): string[] {
 export function turnstileSecretKey(): string | undefined {
   return read("TURNSTILE_SECRET_KEY");
 }
+
+function readNumber(name: string, fallback: number): number {
+  const n = Number(read(name));
+  return Number.isFinite(n) && n >= 0 && read(name) !== undefined ? n : fallback;
+}
+
+/**
+ * Spending caps across everyone, per calendar month (UTC). Past a cap the
+ * app falls back to its templates (AI) or stops sending (texts) until the
+ * month ends, so a bug or abuse can never run up an open-ended bill. Set
+ * the same numbers as hard limits in the OpenAI and Twilio dashboards.
+ */
+export function aiMonthlyBudgetUsd(): number {
+  return readNumber("AI_MONTHLY_BUDGET_USD", 150);
+}
+
+export function smsMonthlyBudgetTexts(): number {
+  return readNumber("SMS_MONTHLY_BUDGET_TEXTS", 3000);
+}
+
+export interface StripeConfig {
+  secretKey: string;
+  webhookSecret: string | undefined;
+  prices: { month: string; year: string };
+}
+
+/**
+ * Stripe (web payments for Pro). STRIPE_SECRET_KEY plus the two recurring
+ * Price ids are required to sell; STRIPE_WEBHOOK_SECRET (whsec_...) is
+ * required to record purchases. Without them the upgrade button says Pro
+ * isn't on sale yet.
+ */
+export function stripeConfig(): StripeConfig | null {
+  const secretKey = read("STRIPE_SECRET_KEY");
+  const month = read("STRIPE_PRICE_PRO_MONTHLY");
+  const year = read("STRIPE_PRICE_PRO_YEARLY");
+  if (!secretKey || !month || !year) return null;
+  return { secretKey, webhookSecret: read("STRIPE_WEBHOOK_SECRET"), prices: { month, year } };
+}
+
+/** Override for the Stripe API origin. Only for automated tests against a local mock (loopback, never production). */
+export function stripeApiBaseUrl(): string {
+  return testBaseURL(read("STRIPE_API_TEST_BASE_URL"), read("VERCEL_ENV")) ?? "https://api.stripe.com";
+}
+
+/**
+ * RevenueCat (App Store and Google Play subscriptions). The webhook's
+ * Authorization header must equal REVENUECAT_WEBHOOK_AUTH. The entitlement
+ * that means Pro is REVENUECAT_ENTITLEMENT (default "pro").
+ */
+export function revenueCatConfig(): { webhookAuth: string; entitlement: string } | null {
+  const webhookAuth = read("REVENUECAT_WEBHOOK_AUTH");
+  if (!webhookAuth) return null;
+  return { webhookAuth, entitlement: read("REVENUECAT_ENTITLEMENT") ?? "pro" };
+}
+
+/**
+ * PLANS_ENFORCED=true turns on the Free limits (launch day). Until then
+ * everyone keeps every feature, as the Subscription policy promises, while
+ * usage is still metered and the spending caps still apply.
+ */
+export function plansEnforced(): boolean {
+  return read("PLANS_ENFORCED")?.toLowerCase() === "true";
+}
+
+/** Pro can be bought on the web: Stripe is set up and plans are on. */
+export function proOnSale(): boolean {
+  return plansEnforced() && stripeConfig() !== null && Boolean(stripeConfig()?.webhookSecret);
+}

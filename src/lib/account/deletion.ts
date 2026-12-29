@@ -18,7 +18,7 @@ export const DELETED_DATA = [
   "Check-ins, weekly reviews, monthly and annual reflections, and assistant notes",
   "All conversations with your assistant, including text messages and email check-ins",
   "Phone number, SMS consent and message history",
-  "AI usage records",
+  "AI usage records and plan details (a web Pro subscription is cancelled; App Store and Google Play subscriptions are managed in those stores)",
   "Connected calendars and fitness sources, their synced events and activity data (we also ask Google to revoke our access)",
   "Connected bank accounts, their balances and transactions, budgets and money goals (we also ask Plaid to remove the connection)",
 ];

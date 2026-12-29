@@ -1,5 +1,6 @@
 "use server";
 
+import { bankGate } from "@/lib/billing/gate";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
@@ -44,6 +45,11 @@ export async function createLinkToken(reconnectId?: string): Promise<ActionResul
   const ctx = await bankContext();
   if (!ctx.ok) return ctx.error;
   if (reconnectId !== undefined && !uuid.safeParse(reconnectId).success) return { ok: false, error: FAILURE.not_found };
+  // Linking a new bank is part of Pro (up to 3); reconnecting one already linked is always allowed.
+  if (reconnectId === undefined) {
+    const plan = await bankGate(ctx.admin, ctx.session.userId);
+    if (!plan.ok) return { ok: false, error: plan.message };
+  }
   const res = await linkToken(ctx.cfg, ctx.admin, ctx.session.userId, reconnectId);
   return res.ok ? { ok: true, linkToken: res.token } : { ok: false, error: FAILURE[res.reason] };
 }
@@ -56,6 +62,8 @@ export async function connectInstitution(publicToken: string): Promise<ActionRes
   if (!ctx.ok) return ctx.error;
   const parsed = publicTokenSchema.safeParse(publicToken);
   if (!parsed.success) return { ok: false, error: "That connection didn't complete. Please try again." };
+  const plan = await bankGate(ctx.admin, ctx.session.userId);
+  if (!plan.ok) return { ok: false, error: plan.message };
   const res = await connectItem(ctx.cfg, ctx.admin, ctx.session.userId, parsed.data);
   revalidatePath("/money", "layout");
   if (!res.ok) return { ok: false, error: FAILURE[res.reason] };
