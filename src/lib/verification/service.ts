@@ -1,10 +1,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import type { DB } from "@/lib/data/db";
-import { phoneVerificationMode, phoneVerificationSecret } from "@/lib/env";
+import { phoneVerificationMode, phoneVerificationSecret, twilioVerifyApiBaseUrl, twilioVerifyServiceSid } from "@/lib/env";
 import { logInfo, logWarn } from "@/lib/observability/log";
 import { CODE_TTL_MINUTES, MAX_ATTEMPTS, MAX_STARTS_PER_HOUR, evaluateCode, generateCode, hashCode, OUTCOME_MESSAGE, type VerificationRecord } from "./codes";
-import { TestVerificationProvider, type PhoneVerificationProvider } from "./provider";
+import { TestVerificationProvider, TwilioVerifyProvider, type PhoneVerificationProvider } from "./provider";
 
 // Test mode only: a per-process fallback so local development works without
 // extra setup (codes stop matching after a restart, which is fine locally).
@@ -17,7 +17,15 @@ function secret(): string {
 }
 
 export function getVerificationProvider(): PhoneVerificationProvider | null {
-  return phoneVerificationMode() === "test" ? new TestVerificationProvider(() => generateCode()) : null;
+  const mode = phoneVerificationMode();
+  if (mode === "test") return new TestVerificationProvider(() => generateCode());
+  if (mode === "twilio") {
+    const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
+    const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
+    const serviceSid = twilioVerifyServiceSid();
+    if (accountSid && authToken && serviceSid) return new TwilioVerifyProvider({ accountSid, authToken, serviceSid, baseUrl: twilioVerifyApiBaseUrl() });
+  }
+  return null;
 }
 
 export type StartOutcome =
@@ -28,8 +36,7 @@ export type StartOutcome =
  * Start verifying the user's current phone number. `admin` must be the
  * service-role client: phone_verifications is server-only.
  */
-export async function startPhoneVerification(admin: DB, userId: string): Promise<StartOutcome> {
-  const provider = getVerificationProvider();
+export async function startPhoneVerification(admin: DB, userId: string, provider: PhoneVerificationProvider | null = getVerificationProvider()): Promise<StartOutcome> {
   if (!provider) return { ok: false, error: "Phone verification isn't available yet." };
 
   const { data: profile } = await admin.from("profiles").select("phone, phone_verified_at").eq("id", userId).single();
@@ -41,6 +48,10 @@ export async function startPhoneVerification(admin: DB, userId: string): Promise
   if ((count ?? 0) >= MAX_STARTS_PER_HOUR) return { ok: false, error: "Too many codes requested. Please try again in an hour." };
 
   const started = await provider.start(profile.phone);
+  if ("error" in started) {
+    logWarn("verification", "provider refused start", { provider: provider.name });
+    return { ok: false, error: started.error };
+  }
   const { error } = await admin.from("phone_verifications").insert({
     user_id: userId,
     phone: profile.phone,
@@ -59,20 +70,32 @@ export async function startPhoneVerification(admin: DB, userId: string): Promise
 }
 
 /** Check a code; on success marks profiles.phone_verified_at. */
-export async function confirmPhoneVerification(admin: DB, userId: string, code: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!getVerificationProvider()) return { ok: false, error: "Phone verification isn't available yet." };
+export async function confirmPhoneVerification(
+  admin: DB,
+  userId: string,
+  code: string,
+  provider: PhoneVerificationProvider | null = getVerificationProvider(),
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!provider) return { ok: false, error: "Phone verification isn't available yet." };
   const [{ data: profile }, { data: record }] = await Promise.all([
     admin.from("profiles").select("phone").eq("id", userId).single(),
     admin
       .from("phone_verifications")
-      .select("id, phone, code_hash, attempts, max_attempts, expires_at, verified_at")
+      .select("id, phone, provider, code_hash, attempts, max_attempts, expires_at, verified_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
   ]);
 
-  const outcome = evaluateCode({ record: record as VerificationRecord | null, currentPhone: profile?.phone ?? null, code, secret: secret(), userId });
+  // A code sent by Twilio Verify is checked by Twilio; one from the test provider is checked here.
+  const providerChecks = Boolean(provider.check) && record?.provider === provider.name;
+  let outcome = evaluateCode({ record: record as VerificationRecord | null, currentPhone: profile?.phone ?? null, code, secret: secret(), userId, providerChecks });
+  if (outcome === "ready") {
+    const checked = await provider.check!(record!.phone as string, code.trim());
+    if (checked === "unavailable") return { ok: false, error: "Couldn't check the code right now. Please try again in a minute." };
+    outcome = checked === "approved" ? "verified" : checked === "expired" ? "expired" : "invalid_code";
+  }
   if (outcome === "verified") {
     const now = new Date().toISOString();
     await admin.from("phone_verifications").update({ verified_at: now }).eq("id", record!.id);
