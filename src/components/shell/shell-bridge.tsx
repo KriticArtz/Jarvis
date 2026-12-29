@@ -17,6 +17,9 @@ export function ShellBridge({ hiddenTabs = [] }: { hiddenTabs?: readonly string[
 
   useEffect(() => {
     if (!inShell()) return;
+    // The layout's inline script sets this before paint on a full load; an
+    // in-page navigation from a public page (login, demo) skips that script.
+    document.documentElement.dataset.shell = "";
     const { tabs, more } = phoneTabs(hiddenKey ? hiddenKey.split(",") : []);
     const toTab = (n: NavEntry): ShellTab => ({ key: n.key, label: n.label, href: n.href, active: isActivePath(pathname, n.match) });
     postToShell({ type: "nav", tabs: tabs.map(toTab), more: more.map(toTab) });
