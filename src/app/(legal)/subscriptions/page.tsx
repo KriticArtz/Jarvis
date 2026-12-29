@@ -32,9 +32,10 @@ function ProPolicy() {
       <h2>Free and Pro</h2>
       <p>
         {brand.name} Free costs nothing and covers everything you do yourself: goals, plans, your mountain, in-app check-ins, health
-        tracking, manual money tracking and the advisor ({PLAN_LIMITS.free.advisorPerDay} messages a day). {brand.name} Pro adds what{" "}
+        tracking, manual money tracking, the advisor ({PLAN_LIMITS.free.advisorPerDay} messages a day) and{" "}
+        {PLAN_LIMITS.free.checkInsPerDay} check-ins a day from the advisor by push notification and email. {brand.name} Pro adds what{" "}
         {brand.name} does for you: the advisor up to {PLAN_LIMITS.pro.advisorPerDay} messages a day, AI daily plans, insights and weekly
-        reviews, text check-ins (up to {PLAN_LIMITS.pro.textsPerMonth} texts a month), email check-ins, and linking up to{" "}
+        reviews, up to {PLAN_LIMITS.pro.checkInsPerDay} check-ins a day, text check-ins (up to {PLAN_LIMITS.pro.textsPerMonth} texts a month), and linking up to{" "}
         {PLAN_LIMITS.pro.banks} banks.
       </p>
 

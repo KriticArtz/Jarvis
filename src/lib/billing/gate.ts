@@ -6,7 +6,7 @@ import { logWarn } from "@/lib/observability/log";
 import type { SessionKind } from "@/lib/session-kind";
 import { localDate, monthStart, zonedTimeToUtc } from "@/lib/time";
 import { getEntitlement } from "./entitlement";
-import { decideAI, decideBank, decideEmail, decideText, type AIUse, type Decision } from "./limits";
+import { decideAI, decideBank, decideCheckIn, decideEmail, decideText, type AIUse, type Decision } from "./limits";
 import { PLAN_LIMITS, USAGE_ALERT_USD, type Tier } from "./plans";
 
 /*
@@ -115,6 +115,22 @@ export async function textGate(db: DB, userId: string): Promise<GateResult> {
 export async function emailGate(db: DB, userId: string): Promise<GateResult> {
   const tier = (await getEntitlement(db, userId, "user")).tier;
   return { ...decideEmail(tier), tier };
+}
+
+/**
+ * May the advisor start another check-in today (push or email)? Free gets
+ * 2 a day, Pro 6. Counts proactive emails and push notifications sent since
+ * local midnight. Texts are checked by textGate instead.
+ */
+export async function checkInGate(db: DB, userId: string): Promise<GateResult> {
+  const admin = createAdminClient() ?? db;
+  const [ent, clock] = await Promise.all([getEntitlement(db, userId, "user"), clockFor(admin, userId)]);
+  const [emails, pushes] = await Promise.all([
+    count(admin.from("email_outbound").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "check_in").in("status", ["queued", "sent", "test"]).gte("created_at", clock.dayStart)),
+    // Push notifications (phone app); before that migration this counts 0.
+    count(admin.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("channel", "push").in("status", ["queued", "sent", "test"]).gte("created_at", clock.dayStart)),
+  ]);
+  return { ...decideCheckIn(ent.tier, emails + pushes), tier: ent.tier };
 }
 
 export async function bankGate(db: DB, userId: string): Promise<GateResult> {

@@ -85,6 +85,14 @@ export function decideEmail(tier: Tier): Decision {
   return PLAN_LIMITS[tier].emailCheckIns ? { ok: true } : { ok: false, reason: "upgrade", message: "Email check-ins are part of Pro." };
 }
 
+/** Check-ins the advisor starts (push or email), per local day. */
+export function decideCheckIn(tier: Tier, sentToday: number): Decision {
+  const max = PLAN_LIMITS[tier].checkInsPerDay;
+  if (max <= 0) return { ok: false, reason: "upgrade", message: "Check-ins aren't available here." };
+  if (sentToday >= max) return { ok: false, reason: "daily_limit", message: `That's today's ${max} check-ins.` };
+  return { ok: true };
+}
+
 export function decideBank(tier: Tier, linked: number): Decision {
   const max = PLAN_LIMITS[tier].banks;
   if (max <= 0) return { ok: false, reason: "upgrade", message: "Linking a bank is part of Pro. Manual accounts and spending stay free." };

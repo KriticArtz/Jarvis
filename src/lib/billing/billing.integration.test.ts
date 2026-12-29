@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { DB } from "@/lib/data/db";
 import { getEntitlement } from "./entitlement";
-import { aiGate, bankGate, emailGate, getUsage, textGate } from "./gate";
+import { aiGate, bankGate, checkInGate, emailGate, getUsage, textGate } from "./gate";
 import { signStripePayload } from "./stripe-signature";
 
 const URL = process.env.INTEGRATION_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -70,7 +70,8 @@ describe.skipIf(!enabled)("plans (real Supabase)", () => {
     const ent = await getEntitlement(u.db, u.id, "user");
     expect(ent).toMatchObject({ tier: "free", plan: "free", earlyAccess: false, subscription: null });
     expect((await textGate(u.db, u.id)).ok).toBe(false);
-    expect((await emailGate(u.db, u.id)).ok).toBe(false);
+    expect((await emailGate(u.db, u.id)).ok).toBe(true);
+    expect((await checkInGate(u.db, u.id)).ok).toBe(true);
     expect((await bankGate(u.db, u.id)).ok).toBe(false);
     expect((await aiGate(u.db, u.id, "planning", { kind: "user" })).ok).toBe(false);
     expect((await aiGate(u.db, u.id, "advisor", { kind: "user" })).ok).toBe(true);

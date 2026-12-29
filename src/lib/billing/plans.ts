@@ -33,8 +33,15 @@ export interface PlanLimits {
   onboardingAIDrafts: number;
   /** Texts Arovenna sends (check-ins, reminders, replies) per calendar month. */
   textsPerMonth: number;
-  /** Email check-ins and advisor email replies. */
+  /** Email check-ins and advisor email replies (replies count as advisor messages). */
   emailCheckIns: boolean;
+  /**
+   * Check-ins the advisor starts by push notification or email, per local
+   * day. They cost almost nothing (push is free, an AI draft is about
+   * $0.0005), so Free gets them too: the advisor coming to you is the core
+   * of the product. Texts are separate (textsPerMonth).
+   */
+  checkInsPerDay: number;
   /** Linked banks (Plaid). Manual money tracking is always free. */
   banks: number;
   /**
@@ -52,7 +59,8 @@ export const PLAN_LIMITS: Record<Tier, PlanLimits> = {
     aiPlanning: false,
     onboardingAIDrafts: 3,
     textsPerMonth: 0,
-    emailCheckIns: false,
+    emailCheckIns: true,
+    checkInsPerDay: 2,
     banks: 0,
     aiCostCapUsd: 0.25,
   },
@@ -63,6 +71,7 @@ export const PLAN_LIMITS: Record<Tier, PlanLimits> = {
     onboardingAIDrafts: Number.POSITIVE_INFINITY,
     textsPerMonth: 60,
     emailCheckIns: true,
+    checkInsPerDay: 6,
     banks: 3,
     aiCostCapUsd: 6,
   },
@@ -74,6 +83,7 @@ export const PLAN_LIMITS: Record<Tier, PlanLimits> = {
     onboardingAIDrafts: 3,
     textsPerMonth: 0,
     emailCheckIns: false,
+    checkInsPerDay: 0,
     banks: 0,
     aiCostCapUsd: 0.5,
   },
@@ -86,7 +96,7 @@ export const USAGE_ALERT_USD = 3;
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
   free: [
     "Goals, plans and your mountain",
-    "A daily next step and in-app check-ins",
+    "Morning and evening check-ins from the advisor, by push and email",
     "Health tracking and manual money tracking",
     "The advisor, 3 messages a day",
   ],
@@ -94,7 +104,7 @@ export const PLAN_FEATURES: Record<PlanId, string[]> = {
     "Everything in Free",
     "The advisor, up to 50 messages a day",
     "AI daily plans, insights and weekly reviews",
-    "Text and email check-ins",
+    "Up to 6 check-ins a day, plus text check-ins",
     "Link up to 3 banks",
   ],
 };

@@ -1,5 +1,5 @@
 import "server-only";
-import { aiGate } from "@/lib/billing/gate";
+import { aiGate, checkInGate } from "@/lib/billing/gate";
 import type { DB } from "@/lib/data/db";
 import { getRecentMessages } from "@/lib/data/queries";
 import { loadAssistantContext } from "@/lib/ai/context";
@@ -65,6 +65,11 @@ export async function sendAccountabilityCheckIn(admin: DB, userId: string, conte
   if (!eligible.ok) return { status: "skipped", reason: eligible.reason };
 
   const kind = context.kind ?? "check_in";
+  // Daily check-in allowance (Free 2, Pro 6), checked before the AI draft is paid for.
+  if (kind === "check_in") {
+    const plan = await checkInGate(admin, userId);
+    if (!plan.ok) return { status: "skipped", reason: plan.message };
+  }
   const conversation = await getOrCreateEmailConversation(admin, userId);
   const { context: assistantContext } = await loadAssistantContext(admin, userId, { excludeConversationId: conversation.id });
   const draft = deps.draft ? await deps.draft(assistantContext) : await draftCheckIn(admin, userId, assistantContext, conversation, context.reason);

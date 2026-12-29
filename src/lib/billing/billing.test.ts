@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activeSubscription, grantsPro, PLAN_LIMITS, PRICES, withinMoneyBack } from "./plans";
-import { decideAI, decideBank, decideEmail, decideText, offersUpgrade, type AIUsageNumbers } from "./limits";
+import { decideAI, decideBank, decideCheckIn, decideEmail, decideText, offersUpgrade, type AIUsageNumbers } from "./limits";
 import { signStripePayload, verifyStripeSignature } from "./stripe-signature";
 import { mapStripeStatus, stripeSubscriptionRow } from "./stripe-map";
 import { candidateUserIds, changeFor, intervalFromProduct, storeSource } from "./revenuecat-map";
@@ -85,9 +85,14 @@ describe("texts, email and banks", () => {
     expect(decideText("pro", { ...t, textsMonth: 60 })).toMatchObject({ ok: false, reason: "monthly_limit" });
     expect(decideText("pro", { ...t, globalTextsMonth: 3000 })).toMatchObject({ ok: false, reason: "budget" });
   });
-  it("email check-ins are Pro", () => {
-    expect(decideEmail("free").ok).toBe(false);
+  it("email works on every plan; the advisor's own check-ins are capped per day", () => {
+    expect(decideEmail("free").ok).toBe(true);
     expect(decideEmail("pro").ok).toBe(true);
+    expect(decideCheckIn("free", 1).ok).toBe(true);
+    expect(decideCheckIn("free", 2)).toMatchObject({ ok: false, reason: "daily_limit" });
+    expect(decideCheckIn("pro", 5).ok).toBe(true);
+    expect(decideCheckIn("pro", 6).ok).toBe(false);
+    expect(decideCheckIn("demo", 0).ok).toBe(false);
   });
   it("banks: none on Free, 3 on Pro", () => {
     expect(decideBank("free", 0)).toMatchObject({ ok: false, reason: "upgrade" });
